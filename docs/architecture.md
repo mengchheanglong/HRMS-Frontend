@@ -1,0 +1,125 @@
+# Frontend architecture
+
+## 1. Structure
+
+```
+HRMS-Frontend/
+├── src/
+│   ├── app/
+│   │   ├── core/                     One instance, used by the whole app
+│   │   │   ├── services/             AuthService, SessionStore, NotificationCountStore, FileDownloadService
+│   │   │   ├── guards/               authGuard, guestGuard, permissionGuard, employeeGuard
+│   │   │   ├── interceptors/         authInterceptor, errorInterceptor
+│   │   │   └── config/               permissions.ts, navigation.ts, api.ts
+│   │   ├── shared/                   Reusable, knows no feature
+│   │   │   ├── components/
+│   │   │   ├── directives/
+│   │   │   ├── pipes/
+│   │   │   └── models/
+│   │   ├── layouts/                  WorkspaceLayout, AuthLayout, PublicLayout
+│   │   ├── features/                 17 features, same names as the backend modules
+│   │   ├── app.config.ts
+│   │   └── app.routes.ts
+│   ├── assets/
+│   ├── environments/
+│   └── styles.scss
+├── e2e/
+├── docs/
+├── .github/workflows/
+├── angular.json
+├── package.json
+├── Dockerfile
+├── nginx.conf
+├── AGENTS.md
+└── README.md
+```
+
+`docs/`, `README.md`, `AGENTS.md`, `.gitignore` and `.gitattributes` exist now. The foundation step adds the rest.
+
+## 2. Version baseline
+
+Latest stable releases checked on 21 December 2026.
+
+| Package | Baseline |
+| --- | --- |
+| Angular and Angular Material | 22.3.x |
+| TypeScript | 6.0.x, the range that the Angular 22.3 build tools accept |
+| Node.js | `^22.22.3`, `^24.15.0` or `>=26` |
+| Vitest | 5.x, supported by `@angular/build` 22.3 |
+| Apache ECharts | 6.x |
+| Playwright | 1.66.x |
+
+Commit `package-lock.json` and install with `npm ci`.
+
+## 3. Dependency rules
+
+```mermaid
+flowchart TD
+  F[features/*] --> S[shared]
+  F --> C[core]
+  L[layouts] --> S
+  L --> C
+  S -.->|session and lookups only| C
+```
+
+- A feature never imports another feature.
+- `shared` never imports a feature. It uses `core` only for `*hrmsCan`, which reads `SessionStore`, and for the lookup services behind the pickers.
+- Every feature is lazy loaded, so a public visitor does not download HR screens.
+
+## 4. Inside a feature
+
+| Folder | Holds | Example |
+| --- | --- | --- |
+| `pages/` | Routed components that load data and handle actions | `leave-request-list.page.ts` |
+| `components/` | Parts that take inputs and emit outputs, with no API calls | `leave-balance-card.component.ts` |
+| `services/` | `<feature>.api.ts` for HTTP and, when needed, `<feature>.store.ts` | `leave.api.ts` |
+| `models/` | Types that mirror the API, with the same names as the backend DTOs | `leave.model.ts` |
+| `routes.ts` | Exported route arrays | `LEAVE_ROUTES`, `LEAVE_ME_ROUTES` |
+
+Tests sit next to the file they test, as `*.spec.ts`. Class names are `LeaveRequestListPage`, `LeaveBalanceCardComponent` and `LeaveApi`. Selectors start with `hrms-`.
+
+## 5. State
+
+| State | Where |
+| --- | --- |
+| Signed-in user, roles, permissions | `SessionStore` in `core` |
+| Unread notification count | `NotificationCountStore` in `core` |
+| List filters, page and sort | URL query parameters, so reload and back work. Never put personal data there |
+| Data of one page | Signals in the page |
+| Data shared by several pages of a feature | A store in the feature, provided in its routes |
+| Form values | Reactive form |
+
+A store exposes read-only signals and methods. Server data is loaded again after a change; do not keep a second copy in sync by hand.
+
+## 6. Routing
+
+- `app.routes.ts` registers all route prefixes once, in the foundation step. Afterwards each owner edits only their own `routes.ts`.
+- `core/config/navigation.ts` also lists every menu entry from the start, each with its permission. The menu shows only what the user may open.
+- `authGuard` protects the workspace, `permissionGuard` checks `data.permissions` (any one of them), and `employeeGuard` protects `/me`.
+- An unknown path shows "Page not found". A missing permission shows "You do not have access".
+
+The route map is in [feature-ownership.md](feature-ownership.md#3-route-map).
+
+## 7. Shared parts
+
+Built in the foundation step. Ask Vy Seoul before creating something similar.
+
+| Part | Purpose |
+| --- | --- |
+| `hrms-page-header` | Title, breadcrumbs, main action |
+| `hrms-data-table` | Server paging and sorting, loading, empty and error states; cards on small screens |
+| `hrms-filter-bar` | Filters kept in the URL |
+| `hrms-status-chip` | One look for every status, with text as well as colour |
+| `hrms-form-field-errors` | Client and server field errors |
+| `hrms-employee-picker` | Search with `/employees/lookup` |
+| `hrms-department-select`, `hrms-position-select` | From `organization` |
+| `hrms-date-range` | Start and end with validation |
+| `hrms-file-upload` | Type and size check, progress |
+| `hrms-confirm-dialog`, `hrms-reason-dialog` | Confirmation, and decision with a reason |
+| `hrms-empty-state`, `hrms-error-state` | Standard messages with retry |
+| `hrms-chart` | ECharts wrapper: resize, theme, text alternative |
+| `hrms-csv-export-button` | Export with the current filters |
+| `*hrmsCan` | Shows content when the user has a permission |
+| `hrmsMoney`, `hrmsDate`, `hrmsDateTime`, `hrmsDays` | Display pipes |
+
+`hrms-employee-picker`, `hrms-department-select` and `hrms-position-select` call the API through small lookup services in `core/services`, because several features need them.
