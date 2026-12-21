@@ -2,7 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 import { Money } from '../models/api.model';
 import { formatIsoDate } from '../utils/dates';
 
-/** Shown for a missing value. */
+/** Shown for a missing value. Display it with hrms-value, which also tells screen readers. */
 export const NOT_SET = '—';
 
 const TIMESTAMP = new Intl.DateTimeFormat('en-GB', {

@@ -7,6 +7,7 @@ import { Component } from '@angular/core';
 import { ApiError } from '../../shared/models/api.model';
 import { CurrentUserResponse } from '../../shared/models/session.model';
 import { authGuard, employeeGuard, permissionGuard } from '../guards/session.guards';
+import { NotificationCountStore } from '../services/notification-count.store';
 import { SessionStore } from '../services/session.store';
 import { authInterceptor } from './auth.interceptor';
 import { errorInterceptor } from './error.interceptor';
@@ -81,13 +82,21 @@ describe('session handling', () => {
     expect(results).toEqual(['/api/v1/a', '/api/v1/b']);
   });
 
-  it('AUTH-05 ends the session on SESSION_REVOKED without trying to refresh', () => {
+  it('AUTH-05 ends the session on SESSION_REVOKED: clears the user and opens sign-in', async () => {
+    const notifications = TestBed.inject(NotificationCountStore);
+    notifications.refresh();
+    server.expectOne('/api/v1/me/notifications/unread-count').flush({ data: { count: 3 } });
+    expect(notifications.count()).toBe(3);
+    const harness = await RouterTestingHarness.create('/home');
     let error: unknown;
     http.get('/api/v1/a').subscribe({ error: (thrown: unknown) => (error = thrown) });
     server.expectOne('/api/v1/a').flush(failure('SESSION_REVOKED'), unauthorized);
     expect(error).toBeInstanceOf(ApiError);
     expect(session.isSignedIn()).toBe(false);
     expect(session.accessToken()).toBeNull();
+    expect(notifications.count()).toBe(0);
+    await harness.fixture.whenStable();
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/login?returnUrl=%2Fhome'));
   });
 
   it('keeps the session when the refresh fails because the network is down', () => {

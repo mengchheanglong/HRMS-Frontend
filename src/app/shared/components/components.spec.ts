@@ -12,6 +12,7 @@ import { CanDirective } from '../directives/can.directive';
 import { EmployeeSummary } from '../models/api.model';
 import { HRMS_DATE_FORMATS, HrmsDateAdapter } from '../utils/dates';
 import { dateOrder } from '../utils/forms';
+import { injectListQuery } from '../utils/list-query';
 import { ChartComponent } from './chart.component';
 import { CsvExportButtonComponent } from './csv-export-button.component';
 import { CellDirective, DataTableComponent, TableColumn } from './data-table.component';
@@ -74,6 +75,7 @@ interface Row {
   `,
 })
 class HostPage {
+  readonly list = injectListQuery('name,asc');
   readonly permission: Permission = 'payroll:manage';
   readonly filters = new FormGroup({
     q: new FormControl('', { nonNullable: true }),
@@ -130,6 +132,25 @@ describe('shared components', () => {
     vi.useRealTimers();
     expect(page.applied()).toEqual({ q: 'Sokha', status: 'INACTIVE' });
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/people?status=INACTIVE'));
+  });
+
+  it('keeps page, size and sort in the address, and a new filter returns to the first page', async () => {
+    const { list } = page;
+    const url = () => TestBed.inject(Router).url;
+    expect([list.page(), list.size(), list.sort()]).toEqual([0, 20, 'name,asc']);
+    list.setPage({ page: 2, size: 50 });
+    await vi.waitFor(() => expect(url()).toBe('/people?status=ACTIVE&page=2&size=50'));
+    expect([list.page(), list.size()]).toEqual([2, 50]);
+    list.setSort('name,desc');
+    await vi.waitFor(() => expect(list.sort()).toBe('name,desc'));
+    expect(list.page()).toBe(0);
+    list.setPage({ page: 1, size: 50 });
+    await vi.waitFor(() => expect(list.page()).toBe(1));
+    page.filters.controls.status.setValue('INACTIVE');
+    await vi.waitFor(() => expect(list.page()).toBe(0));
+    expect(url()).toContain('status=INACTIVE');
+    await harness.navigateByUrl('/people?page=-1&size=7');
+    expect([list.page(), list.size()]).toEqual([0, 20]);
   });
 
   it('shows the empty, error and content states of a table', () => {

@@ -60,11 +60,13 @@ flowchart TD
   F --> C[core]
   L[layouts] --> S
   L --> C
-  S -.->|session and lookups only| C
+  S -.->|session, lookups and downloads only| C
+  C -.->|types and helpers only| S
 ```
 
 - A feature never imports another feature.
-- `shared` never imports a feature. It uses `core` only for `*hrmsCan`, which reads `SessionStore`, and for the lookup services behind the pickers.
+- `shared` never imports a feature. It uses `core` only for `*hrmsCan`, which reads `SessionStore`, for the lookup services behind the pickers, and for `FileDownloadService` behind the CSV export button.
+- `core` uses only `shared/models` and `shared/utils`, never a shared component.
 - Every feature is lazy loaded, so a public visitor does not download HR screens.
 
 ## 4. Inside a feature
@@ -86,7 +88,7 @@ Tests sit next to the file they test, as `*.spec.ts`. Class names are `LeaveRequ
 | --- | --- |
 | Signed-in user, roles, permissions | `SessionStore` in `core` |
 | Unread notification count | `NotificationCountStore` in `core` |
-| List filters, page and sort | URL query parameters, so reload and back work. Never put personal data there |
+| List filters, page and sort | URL query parameters, through `hrms-filter-bar` and `injectListQuery()`, so reload and back work. Never put personal data there |
 | Data of one page | Signals in the page |
 | Data shared by several pages of a feature | A store in the feature, provided in its routes |
 | Form values | Reactive form |
@@ -97,7 +99,7 @@ A store exposes read-only signals and methods. Server data is loaded again after
 
 - `app.routes.ts` registers all route prefixes once, in the foundation step. Afterwards each owner edits only their own `routes.ts`.
 - `core/config/navigation.ts` also lists every menu entry from the start, each with its permission. The menu shows only what the user may open.
-- `authGuard` protects the workspace, `permissionGuard(Permissions.X, ...)` requires any one of its codes, and `employeeGuard` protects `/me`.
+- `authGuard` protects the workspace, `permissionGuard(Permissions.X, ...)` requires any one of its codes, and `employeeGuard` protects `/me`. The exception is `/me/tasks`, because a task can be assigned to an account without an employee.
 - An unknown path shows "Page not found". A missing permission shows "You do not have access".
 
 The route map is in [feature-ownership.md](feature-ownership.md#3-route-map).
@@ -111,6 +113,8 @@ Built in the foundation step. Ask Vy Seoul before creating something similar.
 | `hrms-page-header` | Title, breadcrumbs, main action |
 | `hrms-data-table` | Server paging and sorting, loading, empty and error states; cards on small screens |
 | `hrms-filter-bar` | Filters kept in the URL, except search text, which can hold a name |
+| `injectListQuery()` | Page, size and sort of a list, kept in the URL. Connect it to `hrms-data-table` |
+| `hrms-value` | A value, or a dash that screen readers announce as "Not set" |
 | `hrms-status-chip` | One look for every status, with text as well as colour |
 | `hrms-form-field-errors` | Client and server field errors |
 | `hrms-employee-picker` | Search with `/employees/lookup` |
