@@ -7,15 +7,16 @@ HRMS-Frontend/
 ├── src/
 │   ├── app/
 │   │   ├── core/                     One instance, used by the whole app
-│   │   │   ├── services/             AuthService, SessionStore, NotificationCountStore, FileDownloadService
-│   │   │   ├── guards/               authGuard, guestGuard, permissionGuard, employeeGuard
+│   │   │   ├── services/             AuthService, SessionStore, NotificationCountStore, FileDownloadService, LookupService
+│   │   │   ├── guards/               authGuard, guestGuard, permissionGuard, employeeGuard, unsavedChangesGuard
 │   │   │   ├── interceptors/         authInterceptor, errorInterceptor
 │   │   │   └── config/               permissions.ts, navigation.ts, api.ts
 │   │   ├── shared/                   Reusable, knows no feature
 │   │   │   ├── components/
 │   │   │   ├── directives/
 │   │   │   ├── pipes/
-│   │   │   └── models/
+│   │   │   ├── models/
+│   │   │   └── utils/                Dates, form errors, HTTP parameters
 │   │   ├── layouts/                  WorkspaceLayout, AuthLayout, PublicLayout
 │   │   ├── features/                 17 features, same names as the backend modules
 │   │   ├── app.config.ts
@@ -34,7 +35,7 @@ HRMS-Frontend/
 └── README.md
 ```
 
-`docs/`, `README.md`, `AGENTS.md`, `.gitignore` and `.gitattributes` exist now. The foundation step adds the rest.
+A feature starts with `routes.ts` and `mocks/` only. Add the other folders when you need them.
 
 ## 2. Version baseline
 
@@ -74,6 +75,7 @@ flowchart TD
 | `components/` | Parts that take inputs and emit outputs, with no API calls | `leave-balance-card.component.ts` |
 | `services/` | `<feature>.api.ts` for HTTP and, when needed, `<feature>.store.ts` | `leave.api.ts` |
 | `models/` | Types that mirror the API, with the same names as the backend DTOs | `leave.model.ts` |
+| `mocks/` | Development answers for endpoints that are not ready | `LEAVE_MOCKS` |
 | `routes.ts` | Exported route arrays | `LEAVE_ROUTES`, `LEAVE_ME_ROUTES` |
 
 Tests sit next to the file they test, as `*.spec.ts`. Class names are `LeaveRequestListPage`, `LeaveBalanceCardComponent` and `LeaveApi`. Selectors start with `hrms-`.
@@ -95,7 +97,7 @@ A store exposes read-only signals and methods. Server data is loaded again after
 
 - `app.routes.ts` registers all route prefixes once, in the foundation step. Afterwards each owner edits only their own `routes.ts`.
 - `core/config/navigation.ts` also lists every menu entry from the start, each with its permission. The menu shows only what the user may open.
-- `authGuard` protects the workspace, `permissionGuard` checks `data.permissions` (any one of them), and `employeeGuard` protects `/me`.
+- `authGuard` protects the workspace, `permissionGuard(Permissions.X, ...)` requires any one of its codes, and `employeeGuard` protects `/me`.
 - An unknown path shows "Page not found". A missing permission shows "You do not have access".
 
 The route map is in [feature-ownership.md](feature-ownership.md#3-route-map).
@@ -108,14 +110,14 @@ Built in the foundation step. Ask Vy Seoul before creating something similar.
 | --- | --- |
 | `hrms-page-header` | Title, breadcrumbs, main action |
 | `hrms-data-table` | Server paging and sorting, loading, empty and error states; cards on small screens |
-| `hrms-filter-bar` | Filters kept in the URL |
+| `hrms-filter-bar` | Filters kept in the URL, except search text, which can hold a name |
 | `hrms-status-chip` | One look for every status, with text as well as colour |
 | `hrms-form-field-errors` | Client and server field errors |
 | `hrms-employee-picker` | Search with `/employees/lookup` |
 | `hrms-department-select`, `hrms-position-select` | From `organization` |
 | `hrms-date-range` | Start and end with validation |
 | `hrms-file-upload` | Type and size check, progress |
-| `hrms-confirm-dialog`, `hrms-reason-dialog` | Confirmation, and decision with a reason |
+| `Dialogs.confirm()`, `Dialogs.askReason()` | Confirmation, and decision with a reason |
 | `hrms-empty-state`, `hrms-error-state` | Standard messages with retry |
 | `hrms-chart` | ECharts wrapper: resize, theme, text alternative |
 | `hrms-csv-export-button` | Export with the current filters |

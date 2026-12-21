@@ -1,0 +1,102 @@
+@use '@angular/material' as mat;
+@use '@fontsource-variable/noto-sans';
+@use '@fontsource-variable/noto-sans-khmer';
+@use '@fontsource/material-icons-outlined';
+
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: mat.$azure-palette,
+      typography: "'Noto Sans Variable', 'Noto Sans Khmer Variable', system-ui, sans-serif",
+      density: 0,
+    )
+  );
+
+  // Status colours. Each pair has a contrast of at least 4.5 to 1.
+  --hrms-success: #14532d;
+  --hrms-success-surface: #dcfce7;
+  --hrms-warning: #713f12;
+  --hrms-warning-surface: #fef3c7;
+  --hrms-danger: #7f1d1d;
+  --hrms-danger-surface: #fee2e2;
+  --hrms-neutral: #374151;
+  --hrms-neutral-surface: #e5e7eb;
+
+  --hrms-space-1: 0.25rem;
+  --hrms-space-2: 0.5rem;
+  --hrms-space-3: 0.75rem;
+  --hrms-space-4: 1rem;
+  --hrms-space-6: 1.5rem;
+  --hrms-space-8: 2rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+}
+
+a {
+  color: var(--mat-sys-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 2px;
+}
+
+.material-icons-outlined {
+  font-family: 'Material Icons Outlined';
+  font-feature-settings: 'liga';
+  font-style: normal;
+  font-weight: normal;
+  letter-spacing: normal;
+  line-height: 1;
+  text-transform: none;
+  white-space: nowrap;
+  direction: ltr;
+}
+
+// Layout helpers for feature pages.
+.hrms-form {
+  display: grid;
+  gap: var(--hrms-space-4);
+  max-width: 60rem;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.hrms-form-wide {
+  grid-column: 1 / -1;
+}
+
+.hrms-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hrms-space-2);
+
+  @media (max-width: 599px) {
+    > * {
+      flex: 1 1 100%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    transition-duration: 0.01ms;
+  }
+}

@@ -1,0 +1,18 @@
+h1 {
+  margin: 0 0 var(--hrms-space-4);
+  font: var(--mat-sys-headline-small);
+}
+
+form {
+  display: grid;
+  gap: var(--hrms-space-4);
+}
+
+.failure {
+  margin: 0;
+  color: var(--mat-sys-error);
+
+  &:empty {
+    display: none;
+  }
+}

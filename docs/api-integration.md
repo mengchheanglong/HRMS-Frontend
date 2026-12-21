@@ -19,12 +19,13 @@ The client always calls the relative path `/api/v1`. In development the Angular 
 ## 3. Shared types
 
 ```ts
+// shared/models/api.model.ts
 export interface ApiResponse<T> { data: T; }
 export interface PageMeta { page: number; size: number; totalElements: number; totalPages: number; }
 export interface PagedResponse<T> { data: T[]; meta: PageMeta; }
-export interface FieldError { field: string; code: string; message: string; }
-export interface ApiError {
-  code: string; message: string; fieldErrors: FieldError[]; requestId: string; timestamp: string;
+export interface FieldError { field: string | null; code: string; message: string; }
+export class ApiError extends Error {
+  status: number; code: string; fieldErrors: FieldError[]; requestId: string | null;
 }
 export interface Money { amount: string; currency: 'USD' | 'KHR'; }
 ```
@@ -87,4 +88,4 @@ Do not repeat a failed `POST` automatically, except after a token refresh.
 
 ## 8. Working before the API is ready
 
-Set `useMocks` in the development environment file. An interceptor then answers from `features/<feature>/mocks/`, using the examples in the backend feature file. Production builds exclude the mocks. Remove each mock when its real endpoint is merged.
+Set `useMocks` to true in `src/environments/environment.development.ts`, but do not commit it. An interceptor then answers from the list in `features/<feature>/mocks/index.ts`, using the examples in the backend feature file. Production builds exclude the mocks. Remove each mock when its real endpoint is merged.

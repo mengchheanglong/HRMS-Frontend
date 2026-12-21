@@ -1,0 +1,65 @@
+<a class="skip" href="#content" (click)="skipToContent($event)">Skip to content</a>
+
+<mat-toolbar>
+  @if (!isWide()) {
+    <button matIconButton type="button" aria-label="Open the menu" (click)="menu.open()">
+      <mat-icon>menu</mat-icon>
+    </button>
+  }
+  <a class="brand" routerLink="/home">KIT HRMS</a>
+  <span class="space"></span>
+  <a
+    matIconButton
+    routerLink="/notifications"
+    [attr.aria-label]="unread() ? 'Notifications, ' + unread() + ' unread' : 'Notifications'"
+  >
+    <mat-icon
+      aria-hidden="true"
+      [matBadge]="unread() > 99 ? '99+' : unread()"
+      [matBadgeHidden]="unread() === 0"
+      >notifications</mat-icon
+    >
+  </a>
+  <button
+    matIconButton
+    type="button"
+    aria-label="Open the account menu"
+    [matMenuTriggerFor]="account"
+  >
+    <mat-icon>account_circle</mat-icon>
+  </button>
+  <mat-menu #account="matMenu">
+    <p class="account" (click)="$event.stopPropagation()">{{ session.displayName() }}</p>
+    <a mat-menu-item routerLink="/change-password">Change password</a>
+    <button mat-menu-item type="button" (click)="signOut()">Sign out</button>
+  </mat-menu>
+</mat-toolbar>
+
+<mat-sidenav-container>
+  <mat-sidenav #menu [mode]="isWide() ? 'side' : 'over'" [opened]="isWide()">
+    <nav aria-label="Main">
+      @for (group of groups(); track group.label) {
+        <h2>{{ group.label }}</h2>
+        <mat-nav-list [attr.aria-label]="group.label">
+          @for (item of group.items; track item.path) {
+            <a
+              mat-list-item
+              [routerLink]="item.path"
+              routerLinkActive
+              #active="routerLinkActive"
+              [activated]="active.isActive"
+              ariaCurrentWhenActive="page"
+              (click)="isWide() || menu.close()"
+            >
+              <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+              <span matListItemTitle>{{ item.label }}</span>
+            </a>
+          }
+        </mat-nav-list>
+      }
+    </nav>
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <main #content tabindex="-1"><router-outlet /></main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

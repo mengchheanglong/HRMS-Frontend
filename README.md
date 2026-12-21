@@ -4,7 +4,7 @@ Web client for the KIT Human Resource Management System (HRMS): HR, employee, ma
 
 The REST API is in [HRMS-Backend](https://github.com/mengchheanglong/HRMS-Backend), which also holds the [API contract](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/README.md).
 
-> **Status: planning.** This repository holds the agreed design. The Angular application is not scaffolded yet; the first job is the [foundation step](docs/feature-ownership.md#2-foundation-step). Commands marked *after foundation* do not work until it is merged.
+> **Status: foundation.** Sign-in, navigation, route guards and the shared components work. The feature pages are placeholders, to be built by their owners.
 
 ## Stack
 
@@ -39,7 +39,7 @@ The REST API is in [HRMS-Backend](https://github.com/mengchheanglong/HRMS-Backen
 - npm, Git
 - The backend running on `http://localhost:8080`, or mock data
 
-## Local setup (after foundation)
+## Local setup
 
 ```bash
 git clone https://github.com/mengchheanglong/HRMS-Frontend.git
@@ -48,16 +48,17 @@ npm ci
 npm start
 ```
 
-Open `http://localhost:4200`. The development server forwards `/api` to the backend, so no CORS setup is needed.
+Open `http://localhost:4200`. The development server forwards `/api` to the backend, so no CORS setup is needed. Sign in with a demo account from the [backend README](https://github.com/mengchheanglong/HRMS-Backend#local-setup).
 
-## Common commands (after foundation)
+## Common commands
 
 | Command | Purpose |
 | --- | --- |
 | `npm start` | Development server |
 | `npm test` | Unit tests |
 | `npm run build` | Production build |
-| `npm run e2e` | Playwright tests; needs the backend with demo data |
+| `npm run format` | Format the code; CI checks it |
+| `npm run e2e` | Playwright tests; needs the backend with demo data and `DEMO_PASSWORD` set to its value. Run `npx playwright install chromium` once |
 
 ## Rules that matter most
 
