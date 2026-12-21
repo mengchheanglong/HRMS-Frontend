@@ -1,0 +1,93 @@
+@if (error()) {
+  <hrms-error-state [error]="error()" (retry)="retry.emit()" />
+} @else if (!loading() && rows().length === 0) {
+  <hrms-empty-state [heading]="emptyHeading()" [message]="emptyMessage()">
+    <ng-content select="[emptyAction]" />
+  </hrms-empty-state>
+} @else {
+  <!-- The roles keep the table meaning when small screens show the rows as cards. -->
+  <table
+    role="table"
+    matSort
+    [matSortActive]="sortKey()"
+    [matSortDirection]="sortDirection()"
+    (matSortChange)="onSort($event)"
+    [attr.aria-busy]="loading()"
+  >
+    <caption class="cdk-visually-hidden">
+      {{
+        caption()
+      }}
+    </caption>
+    <thead role="rowgroup">
+      <tr role="row">
+        @for (column of columns(); track column.key) {
+          @if (column.sortable) {
+            <th
+              role="columnheader"
+              scope="col"
+              [mat-sort-header]="column.key"
+              [arrowPosition]="column.align === 'end' ? 'before' : 'after'"
+              [class.end]="column.align === 'end'"
+            >
+              {{ column.label }}
+            </th>
+          } @else {
+            <th role="columnheader" scope="col" [class.end]="column.align === 'end'">
+              {{ column.label }}
+            </th>
+          }
+        }
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      @if (loading()) {
+        @for (line of skeleton; track line) {
+          <tr role="row" class="skeleton" aria-hidden="true">
+            @for (column of columns(); track column.key) {
+              <td role="cell"><span></span></td>
+            }
+          </tr>
+        }
+      } @else {
+        @for (row of rows(); track row.id) {
+          <tr role="row">
+            @for (column of columns(); track column.key) {
+              <td role="cell" [class.end]="column.align === 'end'">
+                <span class="label" aria-hidden="true">{{ column.label }}</span>
+                @if (templates().get(column.key); as template) {
+                  <ng-container
+                    [ngTemplateOutlet]="template"
+                    [ngTemplateOutletContext]="{ $implicit: row }"
+                  />
+                } @else {
+                  <span>
+                    @if (column.value?.(row); as text) {
+                      {{ text }}
+                    } @else if (column.value?.(row) === 0) {
+                      0
+                    } @else {
+                      <span aria-hidden="true">—</span>
+                      <span class="cdk-visually-hidden">Not set</span>
+                    }
+                  </span>
+                }
+              </td>
+            }
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+  @if (meta(); as page) {
+    <mat-paginator
+      [length]="page.totalElements"
+      [pageIndex]="page.page"
+      [pageSize]="page.size"
+      [pageSizeOptions]="[20, 50, 100]"
+      [disabled]="loading()"
+      (page)="onPage($event)"
+    />
+  }
+}
+<p class="cdk-visually-hidden" aria-live="polite">{{ loading() ? 'Loading' : '' }}</p>

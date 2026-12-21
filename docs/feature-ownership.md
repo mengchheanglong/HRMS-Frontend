@@ -16,13 +16,13 @@ Each owner builds a feature in both repositories. Feature names are the same as 
 
 Owner: Vy Seoul. One small pull request, merged before feature work starts. It creates every file that would otherwise cause conflicts.
 
-- [ ] Angular workspace with routing, SCSS, strict mode, Angular Material theme, ECharts, Vitest and Playwright
-- [ ] `core/`: session, guards, interceptors, and all permission codes from [security.md](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/security.md#4-permission-matrix)
-- [ ] `shared/`: the parts listed in [architecture.md](architecture.md#7-shared-parts)
-- [ ] The three layouts, with responsive navigation
-- [ ] `app.routes.ts` with every prefix in section 3, and a `routes.ts` with a placeholder page in all 17 features
-- [ ] `navigation.ts` with every menu entry
-- [ ] Development proxy, mock data switch, `Dockerfile`, `nginx.conf`, CI workflow
+- [x] Angular workspace with routing, SCSS, strict mode, Angular Material theme, ECharts, Vitest and Playwright
+- [x] `core/`: session, guards, interceptors, and all permission codes from [security.md](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/security.md#4-permission-matrix)
+- [x] `shared/`: the parts listed in [architecture.md](architecture.md#7-shared-parts)
+- [x] The three layouts, with responsive navigation
+- [x] `app.routes.ts` with every prefix in section 3, and a `routes.ts` with a placeholder page in all 17 features
+- [x] `navigation.ts` with every menu entry
+- [x] Development proxy, mock data switch, `Dockerfile`, `nginx.conf`, CI workflow
 
 ## 3. Route map
 
