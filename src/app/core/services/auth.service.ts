@@ -5,6 +5,7 @@ import { catchError, finalize, map, Observable, of, shareReplay, switchMap, tap 
 import { ApiResponse } from '../../shared/models/api.model';
 import { CurrentUserResponse, TokenResponse } from '../../shared/models/session.model';
 import { API_URL } from '../config/api';
+import { NotificationCountStore } from './notification-count.store';
 import { SessionStore } from './session.store';
 
 @Injectable({ providedIn: 'root' })
@@ -12,6 +13,7 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly session = inject(SessionStore);
+  private readonly notifications = inject(NotificationCountStore);
   private refreshing: Observable<string> | null = null;
 
   signIn(username: string, password: string): Observable<CurrentUserResponse> {
@@ -71,9 +73,10 @@ export class AuthService {
       .subscribe();
   }
 
-  /** Clears the session and opens the sign-in page. */
+  /** Clears everything that belongs to the user and opens the sign-in page. */
   endSession(returnUrl?: string): void {
     this.session.clear();
+    this.notifications.clear();
     void this.router.navigate(['/login'], { queryParams: returnUrl ? { returnUrl } : {} });
   }
 }

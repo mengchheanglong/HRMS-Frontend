@@ -14,7 +14,9 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSortModule, Sort } from '@angular/material/sort';
 import { PageMeta } from '../models/api.model';
 import { EmptyStateComponent } from './empty-state.component';
+import { PAGE_SIZES } from '../utils/list-query';
 import { ErrorStateComponent } from './error-state.component';
+import { ValueComponent } from './value.component';
 
 export interface TableColumn<T> {
   /** Unique name. It is also the API sort field when `sortable` is true. */
@@ -42,6 +44,7 @@ export class CellDirective {
     MatSortModule,
     EmptyStateComponent,
     ErrorStateComponent,
+    ValueComponent,
   ],
   templateUrl: './data-table.component.html',
   styleUrl: './data-table.component.scss',
@@ -65,6 +68,7 @@ export class DataTableComponent<T extends { id: string }> {
   readonly sortChange = output<string>();
   readonly retry = output();
 
+  protected readonly pageSizes = PAGE_SIZES;
   protected readonly skeleton = [1, 2, 3, 4, 5];
   private readonly cells = contentChildren(CellDirective);
   protected readonly templates = computed(

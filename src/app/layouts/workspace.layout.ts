@@ -43,11 +43,10 @@ import { SessionStore } from '../core/services/session.store';
 })
 export class WorkspaceLayout {
   private readonly auth = inject(AuthService);
-  private readonly notifications = inject(NotificationCountStore);
   private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
 
   protected readonly session = inject(SessionStore);
-  protected readonly unread = this.notifications.count;
+  protected readonly unread = inject(NotificationCountStore).count;
   protected readonly isWide = toSignal(
     inject(BreakpointObserver)
       .observe('(min-width: 1024px)')
@@ -73,7 +72,6 @@ export class WorkspaceLayout {
   }
 
   protected signOut(): void {
-    this.notifications.clear();
     this.auth.signOut();
   }
 }

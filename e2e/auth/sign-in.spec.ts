@@ -30,6 +30,7 @@ test('AUTH-01 signs in, stays signed in after a reload, and signs out', async ({
 
 test('AUTH-01 explains a wrong password and keeps the username', async ({ page }) => {
   await page.goto('/login');
+  await expect(page.getByText('Fields marked * are required.')).toBeVisible();
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByText('Enter your username or email.')).toBeVisible();
   await expect(page.getByLabel('Username or email')).toBeFocused();

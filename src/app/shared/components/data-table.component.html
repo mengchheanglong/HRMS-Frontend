@@ -61,16 +61,7 @@
                     [ngTemplateOutletContext]="{ $implicit: row }"
                   />
                 } @else {
-                  <span>
-                    @if (column.value?.(row); as text) {
-                      {{ text }}
-                    } @else if (column.value?.(row) === 0) {
-                      0
-                    } @else {
-                      <span aria-hidden="true">—</span>
-                      <span class="cdk-visually-hidden">Not set</span>
-                    }
-                  </span>
+                  <hrms-value [text]="column.value?.(row)" />
                 }
               </td>
             }
@@ -84,7 +75,7 @@
       [length]="page.totalElements"
       [pageIndex]="page.page"
       [pageSize]="page.size"
-      [pageSizeOptions]="[20, 50, 100]"
+      [pageSizeOptions]="pageSizes"
       [disabled]="loading()"
       (page)="onPage($event)"
     />
