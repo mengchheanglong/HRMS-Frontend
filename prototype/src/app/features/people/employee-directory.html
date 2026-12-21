@@ -1,0 +1,109 @@
+@if (!allowed()) {
+  <hr-page-header title="Employees" />
+  <hr-forbidden description="Staff records are available to HR and to department managers for their own department." />
+} @else {
+  <hr-page-header [title]="isManager() ? 'Team' : 'Employees'" [breadcrumbs]="[{ label: 'People' }, { label: isManager() ? 'Team' : 'Employees' }]">
+    <ng-container description>
+      <span>{{ isManager() ? "Staff in " + managerDept + " only." : "Search staff records across all departments." }}</span>
+      <hr-demo-tag />
+    </ng-container>
+    @if (!isManager()) {
+      <a actions hrBtn size="lg" routerLink="/people/employees/new"><svg [lucideIcon]="icons.Plus"></svg> Add employee</a>
+    }
+  </hr-page-header>
+
+  <section aria-label="Employee list" class="card">
+    <div role="search" class="grid gap-2 border-b p-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))]">
+      <label class="relative sm:col-span-2 lg:col-span-1">
+        <span class="sr-only">Search by name, staff ID or email</span>
+        <svg [lucideIcon]="icons.Search" class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"></svg>
+        <input
+          type="search"
+          [value]="filters().q"
+          (input)="update({ q: $any($event.target).value })"
+          placeholder="Search name, staff ID or email"
+          class="h-9 w-full min-w-0 rounded-lg border border-input bg-card pr-2.5 pl-8 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
+        />
+      </label>
+      <hr-select label="Department" [options]="departmentOptions()" [value]="filters().department" (valueChange)="update({ department: $event, position: 'all' })" />
+      <hr-select label="Position" [options]="positionOptions()" [value]="filters().position" (valueChange)="update({ position: $event })" />
+      <hr-select label="Staff category" [options]="categoryOptions" [value]="filters().category" (valueChange)="update({ category: $event })" />
+      <hr-select label="Status" [options]="statusOptions" [value]="filters().status" (valueChange)="update({ status: $event })" />
+    </div>
+
+    @if (hasFilters()) {
+      <div class="flex items-center justify-between border-b px-4 py-2 text-xs text-muted-foreground">
+        <span>{{ filtered().length }} {{ filtered().length === 1 ? "match" : "matches" }}</span>
+        <button hrBtn variant="ghost" size="sm" (click)="reset()"><svg [lucideIcon]="icons.X"></svg> Reset filters</button>
+      </div>
+    }
+
+    @if (rows().length === 0) {
+      <hr-empty [icon]="icons.SearchX" title="No employees match these filters" description="Try a different name or staff ID, or reset the filters.">
+        <button hrBtn variant="outline" (click)="reset()">Reset filters</button>
+      </hr-empty>
+    } @else {
+      <div class="tbl-wrap hidden md:block">
+        <table class="tbl min-w-[860px]">
+          <caption class="sr-only">Employees</caption>
+          <thead>
+            <tr>
+              <th scope="col">Employee</th>
+              <th scope="col">Staff ID</th>
+              <th scope="col">Department</th>
+              <th scope="col">Position</th>
+              <th scope="col">Category</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (e of rows(); track e.id) {
+              <tr>
+                <td>
+                  <div class="flex items-center gap-3">
+                    <hr-avatar [person]="e" />
+                    <div class="min-w-0">
+                      <a [routerLink]="['/people/employees', e.id]" class="block truncate font-medium hover:text-primary hover:underline">{{ fullName(e) }}</a>
+                      <p class="truncate text-xs text-muted-foreground">{{ e.email }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="font-mono text-xs text-slate-600">{{ e.id }}</td>
+                <td class="text-slate-600">{{ deptName(e.departmentId) }}</td>
+                <td>
+                  {{ e.position }}
+                  <span class="block text-xs text-muted-foreground">{{ employmentTypeLabel[e.employmentType] }}</span>
+                </td>
+                <td class="text-slate-600">{{ categoryLabel[e.category] }}</td>
+                <td><hr-employment-status [status]="e.status" /></td>
+                <td class="text-right">
+                  <a hrBtn variant="ghost" size="sm" [routerLink]="['/people/employees', e.id]" [attr.aria-label]="'View ' + fullName(e)">View</a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <ul class="divide-y md:hidden">
+        @for (e of rows(); track e.id) {
+          <li>
+            <a [routerLink]="['/people/employees', e.id]" class="flex items-center gap-3 px-4 py-3 active:bg-muted">
+              <hr-avatar [person]="e" size="md" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <p class="truncate text-sm font-medium">{{ fullName(e) }}</p>
+                  <hr-employment-status [status]="e.status" />
+                </div>
+                <p class="truncate text-xs text-muted-foreground">{{ e.position }} · {{ deptName(e.departmentId) }}</p>
+                <p class="font-mono text-[11px] text-muted-foreground">{{ e.id }}</p>
+              </div>
+              <svg [lucideIcon]="icons.Chevron" class="size-4 text-muted-foreground"></svg>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+    <hr-pagination [page]="page()" [pageSize]="pageSize" [total]="filtered().length" noun="employees" (pageChange)="update({ page: '' + $event })" />
+  </section>
+}

@@ -1,0 +1,191 @@
+<hr-guarded path="/talent/training" title="Training">
+  <hr-page-header title="Training" [breadcrumbs]="[{ label: 'Talent' }, { label: 'Training' }]">
+    <ng-container description><span>Programs, applications, attendance, completion and certificates.</span><hr-demo-tag /></ng-container>
+    <button actions hrBtn size="lg" (click)="programDialog.set({})"><svg [lucideIcon]="icons.Plus"></svg> New program</button>
+  </hr-page-header>
+
+  <hr-tabs label="Training sections" [tabs]="tabs()" [(value)]="tab" />
+
+  @switch (tab()) {
+    @case ("programs") {
+      <section hrTabPanel="programs" class="!pt-4">
+        <hr-select class="mb-3 block w-full sm:w-60" label="Show" [options]="programStatusOptions" [(value)]="programStatus" />
+        @if (programs().length === 0) {
+          <div class="card"><hr-empty title="No programs to show" /></div>
+        } @else {
+          <ul class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            @for (p of programs(); track p.id) {
+              @let taken = seatsTaken(p);
+              @let pending = pendingCount(p);
+              @let mine = myEntry(p);
+              <li class="card flex flex-col p-4">
+                <div class="flex items-start justify-between gap-2">
+                  <h2 class="text-sm font-semibold">{{ p.title }}</h2>
+                  <hr-request-status [status]="p.status" />
+                </div>
+                <p class="mt-1 text-xs text-muted-foreground">{{ p.startDate === p.endDate ? formatDate(p.startDate) : formatDate(p.startDate, "dayMonth") + " – " + formatDate(p.endDate) }} · {{ p.provider }}</p>
+                <p class="mt-2 line-clamp-2 text-sm text-slate-700">{{ p.description }}</p>
+                <div class="mt-3">
+                  <span class="mb-1 flex justify-between text-xs"><span>{{ taken }} of {{ p.capacity }} seats · {{ audience[p.audience] }}</span></span>
+                  <span class="block h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" [attr.aria-valuenow]="taken" aria-valuemin="0" [attr.aria-valuemax]="p.capacity" [attr.aria-label]="'Seats taken for ' + p.title">
+                    <span class="block h-full rounded-full" [class]="taken >= p.capacity ? 'bg-pending-fg' : 'bg-primary'" [style.width.%]="(taken / p.capacity) * 100"></span>
+                  </span>
+                </div>
+                <div class="mt-4 flex flex-wrap items-center gap-2 pt-1">
+                  @if (pending) {
+                    <hr-status tone="pending">{{ pending }} to approve</hr-status>
+                  }
+                  @if (mine) {
+                    <hr-status [tone]="mine.status === 'approved' ? 'success' : 'info'">{{ mine.status === "approved" ? "You're enrolled" : "You applied" }}</hr-status>
+                  }
+                  <span class="ml-auto flex gap-2">
+                    @if (canApply(p)) {
+                      <button hrBtn variant="outline" size="sm" (click)="apply(p)" [attr.aria-label]="'Apply for ' + p.title + ' yourself'">Apply</button>
+                    }
+                    <button hrBtn size="sm" (click)="selectedId.set(p.id)" [attr.aria-label]="'Manage ' + p.title">Manage</button>
+                  </span>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+
+    @case ("participation") {
+      <section hrTabPanel="participation" class="!pt-4">
+        <div class="card">
+          <hr-toolbar>
+            <hr-search label="Search by name or staff ID" placeholder="Search name or staff ID" [value]="pq()" (valueChange)="pq.set($event); pPage.set(1)" />
+            <hr-select class="sm:w-60" label="Show" [options]="pFilterOptions" [value]="pFilter()" (valueChange)="pFilter.set($event); pPage.set(1)" />
+          </hr-toolbar>
+          @if (pRows().length === 0) {
+            <hr-empty title="No participation matches these filters" />
+          } @else {
+            <div class="tbl-wrap">
+              <table class="tbl min-w-[880px]">
+                <caption class="sr-only">Training participation</caption>
+                <thead>
+                  <tr><th scope="col">Employee</th><th scope="col">Program</th><th scope="col">Dates</th><th scope="col">Source</th><th scope="col">Status</th><th scope="col">Certificate</th></tr>
+                </thead>
+                <tbody>
+                  @for (row of pRows(); track row.program.id + row.x.employeeId) {
+                    <tr>
+                      <td><hr-person [employee]="row.employee" [sub]="deptName(row.employee!.departmentId)" /></td>
+                      <td>{{ row.program.title }}</td>
+                      <td>{{ formatDate(row.program.startDate) }}</td>
+                      <td class="text-slate-600">{{ row.x.assignedByHr ? "Assigned by HR" : "Applied" }}</td>
+                      <td>
+                        @if (row.x.completed) {
+                          <hr-status tone="success">Completed</hr-status>
+                        } @else if (row.x.status === "applied") {
+                          <hr-status tone="pending">Waiting for approval</hr-status>
+                        } @else if (row.x.attendance === "absent") {
+                          <hr-status tone="error">Absent</hr-status>
+                        } @else {
+                          <hr-status tone="info">Enrolled</hr-status>
+                        }
+                      </td>
+                      <td class="text-slate-600">{{ row.x.certificate ?? "—" }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+          <hr-pagination [page]="pCurrent()" [pageSize]="pageSize" [total]="participation().length" noun="records" (pageChange)="pPage.set($event)" />
+        </div>
+      </section>
+    }
+  }
+
+  @if (selected(); as p) {
+    @let started = p.startDate <= today;
+    <hr-detail-sheet [title]="p.title" [description]="p.provider + ' · ' + seatsTaken(p) + ' of ' + p.capacity + ' seats'" (closed)="selectedId.set(null); completing.set(null)">
+      <p class="text-sm text-slate-700">{{ p.description }}</p>
+      <p class="mt-2 text-xs text-muted-foreground">{{ formatDate(p.startDate, "long") }}{{ p.endDate !== p.startDate ? " – " + formatDate(p.endDate, "long") : "" }} · {{ audience[p.audience] }}</p>
+
+      @if (p.status === "open" || p.status === "in_progress") {
+        <form class="mt-4 flex flex-col gap-2 rounded-lg border border-dashed p-3 sm:flex-row sm:items-end" (submit)="$event.preventDefault(); assign(p)" aria-label="Assign a participant">
+          <div class="flex-1">
+            <label class="text-xs font-medium" for="tr-assign">Assign as professional development</label>
+            <select hrInput id="tr-assign" name="assign" [ngModel]="assignId()" (ngModelChange)="assignId.set($event)">
+              <option value="">Select employee</option>
+              @for (e of assignable(p); track e.id) {
+                <option [value]="e.id">{{ e.firstName }} {{ e.lastName }} · {{ deptName(e.departmentId) }}</option>
+              }
+            </select>
+          </div>
+          <button hrBtn type="submit" variant="outline" [disabled]="seatsTaken(p) >= p.capacity"><svg [lucideIcon]="icons.Assign"></svg> Assign</button>
+        </form>
+      }
+
+      <h3 class="mt-5 mb-2 text-sm font-semibold">Participants</h3>
+      @if (p.participants.length === 0) {
+        <p class="text-sm text-muted-foreground">No one yet.</p>
+      } @else {
+        <ul class="divide-y rounded-lg border">
+          @for (x of sortedParticipants(p); track x.employeeId) {
+            <li class="flex flex-col gap-2 px-3 py-2.5 sm:flex-row sm:items-center">
+              <hr-person class="min-w-0 flex-1" [employee]="person(x.employeeId)" [sub]="x.assignedByHr ? 'Assigned by HR' : x.appliedDate ? 'Applied ' + formatDate(x.appliedDate, 'dayMonth') : 'Applied'" />
+              <span class="flex flex-wrap items-center gap-1.5">
+                @if (x.status === "applied") {
+                  @if (x.employeeId === me().id) {
+                    <span class="text-xs text-muted-foreground">Your own application</span>
+                  } @else {
+                    <button hrBtn variant="ghost" size="sm" (click)="rejecting.set(x)">Reject</button>
+                    <button hrBtn variant="outline" size="sm" (click)="approve(p, x)" [disabled]="seatsTaken(p) >= p.capacity">Approve</button>
+                  }
+                } @else if (x.status === "rejected") {
+                  <hr-status tone="error">Rejected</hr-status>
+                } @else if (x.completed) {
+                  <hr-status tone="success">Completed</hr-status>
+                  @if (x.certificate) {
+                    <span class="inline-flex items-center gap-1 text-xs text-muted-foreground"><svg [lucideIcon]="icons.Award" class="size-3.5"></svg>{{ x.certificate }}</span>
+                  }
+                } @else if (!started) {
+                  <hr-status tone="info">Enrolled</hr-status>
+                } @else {
+                  <span class="inline-flex rounded-lg border p-0.5" role="group" [attr.aria-label]="'Attendance for ' + nameOf(x.employeeId)">
+                    <button type="button" class="rounded-md px-2 py-0.5 text-xs" [class]="x.attendance === 'attended' ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'" [attr.aria-pressed]="x.attendance === 'attended'" (click)="attendance(p, x, 'attended')">Attended</button>
+                    <button type="button" class="rounded-md px-2 py-0.5 text-xs" [class]="x.attendance === 'absent' ? 'bg-destructive text-white' : 'hover:bg-muted'" [attr.aria-pressed]="x.attendance === 'absent'" (click)="attendance(p, x, 'absent')">Absent</button>
+                  </span>
+                  @if (x.attendance === "attended") {
+                    <button hrBtn variant="outline" size="sm" (click)="openComplete(x)">Complete</button>
+                  }
+                }
+              </span>
+              @if (completing()?.employeeId === x.employeeId) {
+                <form class="flex w-full items-end gap-2 sm:basis-full" (submit)="$event.preventDefault(); complete()">
+                  <div class="flex-1">
+                    <label class="text-xs font-medium" [for]="'cert-' + x.employeeId">Certificate reference (optional)</label>
+                    <input hrInput [id]="'cert-' + x.employeeId" name="cert" [ngModel]="certificate()" (ngModelChange)="certificate.set($event)" />
+                  </div>
+                  <button hrBtn type="button" variant="ghost" size="sm" (click)="completing.set(null)">Cancel</button>
+                  <button hrBtn type="submit" size="sm">Save</button>
+                </form>
+              }
+            </li>
+          }
+        </ul>
+      }
+
+      <ng-container footer>
+        @if (p.status === "open") {
+          <button hrBtn variant="ghost" (click)="setStatus(p, 'cancelled')">Cancel program</button>
+          <button hrBtn variant="outline" (click)="programDialog.set({ program: p })"><svg [lucideIcon]="icons.Pencil"></svg> Edit</button>
+          <button hrBtn (click)="setStatus(p, 'in_progress')" [disabled]="!started" [attr.title]="started ? null : 'Starts ' + formatDate(p.startDate)">Start program</button>
+        } @else if (p.status === "in_progress") {
+          <button hrBtn (click)="setStatus(p, 'completed')">Mark program completed</button>
+        }
+      </ng-container>
+    </hr-detail-sheet>
+  }
+
+  @if (rejecting()) {
+    <hr-reason-dialog title="Reject application" description="The employee will see this reason." submitLabel="Reject application" [destructive]="true" [reasonRequired]="true" (confirmed)="reject($event)" (closed)="rejecting.set(null)" />
+  }
+  @if (programDialog(); as d) {
+    <hr-program-dialog [program]="d.program" (closed)="programDialog.set(null)" />
+  }
+</hr-guarded>

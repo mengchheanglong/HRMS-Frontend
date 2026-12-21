@@ -1,0 +1,282 @@
+@if (employee(); as e) {
+  <hr-page-header class="!mb-4" title="Employee profile" [breadcrumbs]="[...crumbs(), { label: fullName(e) }]" />
+
+  <section aria-label="Profile summary" class="card p-5">
+    <div class="flex flex-col gap-5 md:flex-row md:items-start">
+      <hr-avatar [person]="e" size="lg" />
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="text-xl font-semibold tracking-tight">{{ fullName(e) }}</h2>
+          <hr-employment-status [status]="e.status" />
+          <hr-demo-tag text="Fictional record" />
+        </div>
+        @if (e.nameKh) {
+          <p lang="km" class="mt-0.5 text-sm text-muted-foreground">{{ e.nameKh }}</p>
+        }
+        <p class="mt-1 text-sm text-slate-700">{{ e.position }} · {{ deptName(e.departmentId) }}</p>
+        <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
+          <div class="min-w-0"><dt class="text-xs text-muted-foreground">Staff ID</dt><dd class="mt-0.5 truncate font-mono">{{ e.id }}</dd></div>
+          <div class="min-w-0">
+            <dt class="text-xs text-muted-foreground">Category</dt>
+            <dd class="mt-0.5 truncate">{{ categoryLabel[e.category] }} · {{ employmentTypeLabel[e.employmentType] }}</dd>
+          </div>
+          <div class="min-w-0"><dt class="text-xs text-muted-foreground">Hire date</dt><dd class="mt-0.5 truncate">{{ formatDate(e.hireDate) }} ({{ service() }})</dd></div>
+          @if (e.status === "inactive") {
+            <div class="min-w-0">
+              <dt class="text-xs text-muted-foreground">Deactivated</dt>
+              <dd class="mt-0.5 truncate">{{ formatDate(lastChange().effectiveDate) }} · {{ lastChange().reason }}</dd>
+            </div>
+          } @else {
+            <div class="min-w-0">
+              <dt class="text-xs text-muted-foreground">Today</dt>
+              <dd class="mt-0.5 truncate"><hr-status [tone]="attendance[e.attendanceToday].tone">{{ attendance[e.attendanceToday].label }}</hr-status></dd>
+            </div>
+          }
+        </dl>
+        <div class="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
+          <a [href]="'mailto:' + e.email" class="inline-flex items-center gap-1.5 text-slate-600 hover:text-primary"><svg [lucideIcon]="icons.Mail" class="size-4"></svg>{{ e.email }}</a>
+          <span class="inline-flex items-center gap-1.5 text-slate-600"><svg [lucideIcon]="icons.Phone" class="size-4"></svg>{{ e.phone }}</span>
+        </div>
+      </div>
+      @if (isHr()) {
+        <div class="flex shrink-0 flex-wrap gap-2">
+          <a hrBtn variant="outline" [routerLink]="['/people/employees', e.id, 'edit']"><svg [lucideIcon]="icons.Pencil"></svg> Edit profile</a>
+          @if (e.status === "active") {
+            <button hrBtn variant="destructive" (click)="deactivating.set(true)"><svg [lucideIcon]="icons.Minus"></svg> Deactivate</button>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <hr-tabs class="mt-6" label="Profile sections" [tabs]="tabs()" [(value)]="tab" />
+
+  @switch (tab()) {
+    @case ("overview") {
+      <section hrTabPanel="overview" class="grid gap-4 lg:grid-cols-2">
+        <hr-panel title="Personal and contact details">
+          <dl hrDetailList>
+            <div hrDetail label="Full name">{{ fullName(e) }}</div>
+            <div hrDetail label="Name in Khmer"><span lang="km">{{ dash(e.nameKh) }}</span></div>
+            <div hrDetail label="Work email">{{ e.email }}</div>
+            <div hrDetail label="Phone">{{ e.phone }}</div>
+            <div hrDetail label="Address">{{ dash(e.address) }}</div>
+          </dl>
+        </hr-panel>
+        <hr-panel title="Current assignment">
+          <dl hrDetailList>
+            <div hrDetail label="Department">{{ deptName(e.departmentId) }}</div>
+            <div hrDetail label="Position">{{ e.position }}</div>
+            <div hrDetail label="Reports to">{{ dash(managerName()) }}</div>
+            <div hrDetail label="Employment type">{{ employmentTypeLabel[e.employmentType] }}</div>
+            <div hrDetail label="Contract">
+              @if (activeContract(); as c) {
+                {{ contractType[c.type] }}
+                <span class="text-muted-foreground">· {{ c.endDate ? "ends " + formatDate(c.endDate) : "no end date" }}</span>
+              } @else {
+                No active contract
+              }
+            </div>
+          </dl>
+        </hr-panel>
+        <hr-panel title="Emergency contact">
+          <dl hrDetailList>
+            <div hrDetail label="Name">{{ e.emergencyContact.name }}</div>
+            <div hrDetail label="Relationship">{{ e.emergencyContact.relationship }}</div>
+            <div hrDetail label="Phone">{{ e.emergencyContact.phone }}</div>
+          </dl>
+        </hr-panel>
+        @if (e.academic; as a) {
+          <hr-panel title="Academic summary">
+            <dl hrDetailList>
+              <div hrDetail label="Lecturer rank">{{ a.rank }}</div>
+              <div hrDetail label="Highest qualification">{{ dash(highestQualification()) }}</div>
+              <div hrDetail label="Teachable subjects">{{ dash(subjectList()) }}</div>
+            </dl>
+          </hr-panel>
+        }
+      </section>
+    }
+    @case ("employment") {
+      <section hrTabPanel="employment" class="grid gap-4 lg:grid-cols-2">
+        <hr-panel
+          class="lg:col-span-2"
+          title="Contracts"
+          description="Employment terms only · compensation is visible to authorized payroll users"
+          actionLabel="Contracts module"
+          actionHref="/people/contracts"
+          bodyClass="p-0"
+        >
+          @if (contracts().length === 0) {
+            <hr-empty title="No contracts recorded" description="Add one from the Contracts module." />
+          } @else {
+            <div class="tbl-wrap">
+              <table class="tbl min-w-[640px]">
+                <caption class="sr-only">Contracts</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Type</th>
+                    <th scope="col">Start</th>
+                    <th scope="col">End</th>
+                    <th scope="col">Terms</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (c of contracts(); track c.id) {
+                    <tr>
+                      <td class="font-medium">{{ contractType[c.type] }}</td>
+                      <td>{{ formatDate(c.startDate) }}</td>
+                      <td>
+                        {{ formatDate(c.endDate) }}
+                        @if (c.status === "active" && c.days !== null && c.days <= 60) {
+                          <span class="ml-2 text-xs text-pending-fg">in {{ c.days }} days</span>
+                        }
+                      </td>
+                      <td class="text-slate-600">{{ c.terms }}</td>
+                      <td><hr-status [tone]="c.status === 'active' ? 'success' : 'neutral'">{{ c.status === "active" ? "Active" : "Ended" }}</hr-status></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </hr-panel>
+        <hr-panel title="Assignment history" description="Department and position with effective dates"><hr-timeline [items]="assignmentItems()" /></hr-panel>
+        <hr-panel title="Status history" description="Changes are retained, never overwritten"><hr-timeline [items]="statusItems()" /></hr-panel>
+      </section>
+    }
+    @case ("academic") {
+      @if (e.academic; as a) {
+        <section hrTabPanel="academic" class="grid gap-4 lg:grid-cols-3">
+          <hr-panel title="Lecturer rank">
+            <p class="text-lg font-semibold">{{ a.rank }}</p>
+            <p class="mt-1 text-sm text-muted-foreground">Effective {{ formatDate(a.rankEffectiveDate) }} · {{ employmentTypeLabel[e.employmentType] }}</p>
+          </hr-panel>
+          <hr-panel class="lg:col-span-2" title="Teachable subjects" description="Internal codes, no AMS data required">
+            @if (a.subjects.length === 0) {
+              <p class="text-sm text-muted-foreground">No subjects recorded.</p>
+            } @else {
+              <ul class="flex flex-wrap gap-2">
+                @for (s of a.subjects; track s.code) {
+                  <li class="inline-flex items-center gap-2 rounded-lg border bg-background px-2.5 py-1 text-sm"><span class="font-mono text-xs text-muted-foreground">{{ s.code }}</span>{{ s.name }}</li>
+                }
+              </ul>
+            }
+          </hr-panel>
+          <hr-panel class="lg:col-span-3" title="Qualifications" bodyClass="p-0">
+            <div class="tbl-wrap">
+              <table class="tbl min-w-[620px]">
+                <caption class="sr-only">Qualifications</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Degree</th>
+                    <th scope="col">Field</th>
+                    <th scope="col">Institution</th>
+                    <th scope="col" class="num">Year</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (q of qualifications(); track q.degree + q.year) {
+                    <tr>
+                      <td class="font-medium">
+                        <span class="flex items-center gap-2">
+                          {{ q.degree }}
+                          @if (q.highest) {
+                            <span class="inline-flex items-center gap-1 text-xs font-normal text-primary"><svg [lucideIcon]="icons.Check" class="size-3.5"></svg> Highest</span>
+                          }
+                        </span>
+                      </td>
+                      <td class="text-slate-600">{{ q.field }}</td>
+                      <td class="text-slate-600">{{ q.institution }}</td>
+                      <td class="num">{{ q.year }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </hr-panel>
+          <hr-panel class="lg:col-span-3" title="Certifications" bodyClass="p-0">
+            @if (a.certifications.length === 0) {
+              <hr-empty class="!py-8" title="No certifications recorded" />
+            } @else {
+              <div class="tbl-wrap">
+                <table class="tbl min-w-[620px]">
+                  <caption class="sr-only">Certifications</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Certification</th>
+                      <th scope="col">Issuer</th>
+                      <th scope="col">Issued</th>
+                      <th scope="col">Expires</th>
+                      <th scope="col">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (c of a.certifications; track c.name) {
+                      @let s = certStatus(c);
+                      <tr>
+                        <td class="font-medium">{{ c.name }}</td>
+                        <td class="text-slate-600">{{ c.issuer }}</td>
+                        <td>{{ formatDate(c.issuedDate) }}</td>
+                        <td>{{ formatDate(c.expiryDate) }}</td>
+                        <td><hr-status [tone]="s.tone">{{ s.label }}</hr-status></td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </hr-panel>
+        </section>
+      }
+    }
+    @case ("documents") {
+      <section hrTabPanel="documents">
+        @if (isHr()) {
+          <hr-panel title="Staff documents" description="Private · PDF or image files · size limits to be confirmed by the team" bodyClass="p-0">
+            <div class="flex flex-col gap-2 border-b px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <p class="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <svg [lucideIcon]="icons.Lock" class="size-3.5"></svg> Visible to authorized HR users only. Downloads require server authorization.
+              </p>
+              <button hrBtn variant="outline" size="sm" disabled title="File upload is not connected in the prototype"><svg [lucideIcon]="icons.Upload"></svg> Upload document · not connected</button>
+            </div>
+            @if (e.documents.length === 0) {
+              <hr-empty [icon]="icons.File" title="No documents yet" description="Uploaded CVs, IDs and certificates will be listed here." />
+            } @else {
+              <ul class="divide-y">
+                @for (d of e.documents; track d.id) {
+                  <li class="flex items-center gap-3 px-4 py-3">
+                    <span class="inline-flex size-9 items-center justify-center rounded-lg bg-muted text-slate-600"><svg [lucideIcon]="d.fileType === 'PDF' ? icons.File : icons.Image" class="size-4"></svg></span>
+                    <div class="min-w-0 flex-1">
+                      <p class="truncate text-sm font-medium">{{ d.name }}</p>
+                      <p class="text-xs text-muted-foreground">{{ d.category }} · {{ d.fileType }} · {{ d.sizeKb }} KB</p>
+                    </div>
+                    <span class="hidden items-center gap-1.5 text-xs text-muted-foreground sm:inline-flex"><svg [lucideIcon]="icons.Calendar" class="size-3.5"></svg>{{ formatDate(d.uploadedDate) }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </hr-panel>
+        } @else {
+          <hr-forbidden description="Private staff documents are available to authorized HR users only." />
+        }
+      </section>
+    }
+  }
+
+  @if (isHr() && deactivating()) {
+    <hr-deactivate-dialog [employee]="e" (closed)="deactivating.set(false)" />
+  }
+} @else {
+  <hr-page-header [title]="exists() ? 'Employee profile' : 'Employee not found'" [breadcrumbs]="crumbs()" />
+  @if (exists()) {
+    <hr-forbidden description="This record is outside your permitted scope. Managers see their own department; HR sees all staff." />
+  } @else {
+    <div class="card">
+      <hr-empty [icon]="icons.UserX" [title]="'No employee with staff ID ' + id()" description="Check the staff ID, or find the person from the employee directory.">
+        <a hrBtn variant="outline" routerLink="/people/employees">Go to directory</a>
+      </hr-empty>
+    </div>
+  }
+}

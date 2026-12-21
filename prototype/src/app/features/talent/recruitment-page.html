@@ -1,0 +1,247 @@
+<hr-guarded path="/talent/recruitment" title="Recruitment">
+  <hr-page-header title="Recruitment" [breadcrumbs]="[{ label: 'Talent' }, { label: 'Recruitment' }]">
+    <ng-container description><span>Job openings, applicant stages, interviews and hiring.</span><hr-demo-tag /></ng-container>
+    <button actions hrBtn variant="outline" size="lg" (click)="jobDialog.set({})"><svg [lucideIcon]="icons.Job"></svg> New job</button>
+    <button actions hrBtn size="lg" (click)="addingApplicant.set(true)" [disabled]="!hasPublished()"><svg [lucideIcon]="icons.Person"></svg> Record applicant</button>
+  </hr-page-header>
+
+  <hr-tabs label="Recruitment sections" [tabs]="tabs()" [(value)]="tab" />
+
+  @switch (tab()) {
+    @case ("pipeline") {
+      <section hrTabPanel="pipeline" class="!pt-4">
+        <div class="mb-3 flex flex-wrap items-end gap-3">
+          <hr-select class="w-full sm:w-80" label="Job" [options]="jobOptions()" [(value)]="jobFilter" />
+          <label class="flex items-center gap-2 pb-2 text-sm">
+            <input type="checkbox" class="size-4 accent-[var(--primary)]" [ngModel]="showRejected()" (ngModelChange)="showRejected.set($event)" /> Show rejected ({{ rejected().length }})
+          </label>
+        </div>
+
+        <div class="grid gap-3 lg:grid-cols-5">
+          @for (col of columns(); track col.stage) {
+            <section class="rounded-xl border bg-muted/40" [attr.aria-label]="stageLabel[col.stage] + ', ' + col.items.length + ' applicants'">
+              <h2 class="flex items-center justify-between px-3 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                {{ stageLabel[col.stage] }} <span class="rounded-full bg-card px-1.5 py-0.5 tabular-nums ring-1 ring-border">{{ col.items.length }}</span>
+              </h2>
+              <ul class="space-y-2 px-2 pb-2">
+                @for (a of col.items; track a.id) {
+                  <li>
+                    <button type="button" (click)="selectedId.set(a.id)" class="w-full rounded-lg border bg-card p-2.5 text-left shadow-xs transition-colors hover:border-primary/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+                      <span class="flex items-center gap-2">
+                        <hr-avatar [person]="a" />
+                        <span class="min-w-0">
+                          <span class="block truncate text-sm font-medium">{{ fullName(a) }}</span>
+                          <span class="block truncate text-xs text-muted-foreground">{{ jobOf(a.jobId)?.title }}</span>
+                        </span>
+                      </span>
+                      <span class="mt-2 flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground">
+                        Applied {{ formatDate(a.appliedDate, "dayMonth") }}
+                        @if (a.interviews.length; as n) {
+                          @let last = a.interviews[n - 1];
+                          <hr-status [tone]="outcome[last.outcome].tone">Interview {{ formatDate(last.date, "dayMonth") }}</hr-status>
+                        }
+                        @if (a.convertedEmployeeId) {
+                          <hr-status tone="success">Employee</hr-status>
+                        }
+                      </span>
+                    </button>
+                  </li>
+                } @empty {
+                  <li class="px-1 py-3 text-center text-xs text-muted-foreground">None</li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+
+        @if (showRejected()) {
+          <section class="card mt-4" aria-labelledby="rejected-title">
+            <h2 id="rejected-title" class="border-b px-4 py-3 text-sm font-semibold">Rejected</h2>
+            @if (rejected().length === 0) {
+              <p class="px-4 py-4 text-sm text-muted-foreground">No rejected applicants for this selection.</p>
+            } @else {
+              <ul class="divide-y text-sm">
+                @for (a of rejected(); track a.id) {
+                  <li>
+                    <button type="button" (click)="selectedId.set(a.id)" class="flex w-full flex-wrap items-center gap-x-3 gap-y-0.5 px-4 py-2.5 text-left hover:bg-muted/50">
+                      <span class="font-medium">{{ fullName(a) }}</span>
+                      <span class="text-muted-foreground">{{ jobOf(a.jobId)?.title }}</span>
+                      <span class="ml-auto text-xs text-muted-foreground">{{ a.history.at(-1)?.note }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
+      </section>
+    }
+
+    @case ("jobs") {
+      <section hrTabPanel="jobs" class="!pt-4">
+        <div class="card tbl-wrap">
+          <table class="tbl min-w-[900px]">
+            <caption class="sr-only">Job openings</caption>
+            <thead>
+              <tr>
+                <th scope="col">Job</th>
+                <th scope="col">Department</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="num">Applicants</th>
+                <th scope="col">Opened</th>
+                <th scope="col">Closes</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (j of jobs(); track j.id) {
+                @let count = applicantsFor(j.id);
+                <tr>
+                  <td>
+                    <p class="font-medium">{{ j.title }}</p>
+                    <p class="text-xs text-muted-foreground">{{ j.category === "academic" ? "Academic" : "Non-academic" }} · {{ j.employmentType === "full_time" ? "Full-time" : "Part-time" }}</p>
+                  </td>
+                  <td class="text-slate-600">{{ deptName(j.departmentId) }}</td>
+                  <td><hr-request-status [status]="j.status" /></td>
+                  <td class="num">{{ count.total }}<span class="block text-xs text-muted-foreground">{{ count.active }} active</span></td>
+                  <td>{{ formatDate(j.openedDate) }}</td>
+                  <td>{{ j.closingDate ? formatDate(j.closingDate) : "Open-ended" }}</td>
+                  <td class="text-right">
+                    <div class="flex justify-end gap-1">
+                      <button hrBtn variant="ghost" size="icon-sm" (click)="jobDialog.set({ job: j })" [attr.aria-label]="'Edit ' + j.title"><svg [lucideIcon]="icons.Pencil"></svg></button>
+                      @if (j.status === "published") {
+                        <button hrBtn variant="outline" size="sm" (click)="setStatus(j, 'closed')">Close</button>
+                      } @else {
+                        <button hrBtn variant="outline" size="sm" (click)="setStatus(j, 'published')">{{ j.status === "draft" ? "Publish" : "Reopen" }}</button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-2 text-xs text-muted-foreground">Published jobs would appear on the public careers page with its application form. That page, its rate limits and file scanning need the server and are not built in the prototype.</p>
+      </section>
+    }
+  }
+
+  @if (selected(); as a) {
+    @let next = nextStage(a);
+    @let blocker = next ? actions.stageBlocker(a, next) : null;
+    <hr-detail-sheet [title]="fullName(a)" [description]="(jobOf(a.jobId)?.title ?? '') + ' · ' + a.id" (closed)="selectedId.set(null); outcomeFor.set(null)">
+      <ol class="mb-5 flex flex-wrap gap-1" aria-label="Stage">
+        @for (s of board; track s) {
+          <li class="rounded-full px-2 py-0.5 text-xs" [class]="s === a.stage ? 'bg-primary text-primary-foreground' : a.stage !== 'rejected' && board.indexOf(s) < board.indexOf(a.stage) ? 'bg-selected text-primary' : 'bg-muted text-muted-foreground'" [attr.aria-current]="s === a.stage ? 'step' : null">
+            {{ stageLabel[s] }}
+          </li>
+        }
+        @if (a.stage === "rejected") {
+          <li class="rounded-full bg-error-bg px-2 py-0.5 text-xs text-error-fg" aria-current="step">Rejected</li>
+        }
+      </ol>
+      <dl hrDetailList>
+        <div hrDetail label="Email">{{ a.email }}</div>
+        <div hrDetail label="Phone">{{ a.phone }}</div>
+        <div hrDetail label="Source">{{ a.source }}</div>
+        <div hrDetail label="Applied">{{ formatDate(a.appliedDate) }}</div>
+        <div hrDetail label="CV">
+          <button type="button" class="inline-flex items-center gap-1 text-primary underline-offset-2 hover:underline" (click)="cvNotice()"><svg [lucideIcon]="icons.File" class="size-3.5"></svg>{{ a.cvFileName }}</button>
+          <span class="block text-xs text-muted-foreground">Download not connected</span>
+        </div>
+        @if (a.convertedEmployeeId) {
+          <div hrDetail label="Employee"><a class="text-primary underline" [routerLink]="['/people/employees', a.convertedEmployeeId]">{{ a.convertedEmployeeId }}</a></div>
+        }
+      </dl>
+
+      <h3 class="mt-6 mb-2 text-sm font-semibold">Interviews</h3>
+      @for (iv of a.interviews; track $index) {
+        <div class="mb-2 rounded-lg border p-3 text-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-medium">{{ formatDate(iv.date, "long") }} · {{ iv.time }}</span>
+            <hr-status [tone]="outcome[iv.outcome].tone">{{ outcome[iv.outcome].label }}</hr-status>
+          </div>
+          <p class="text-xs text-muted-foreground">Panel: {{ iv.panel }}</p>
+          @if (iv.notes) {
+            <p class="mt-1.5 text-slate-700">{{ iv.notes }}</p>
+          }
+          @if (iv.outcome === "pending" && a.stage === "interview") {
+            @if (outcomeFor() === $index) {
+              <div class="mt-3 grid gap-2">
+                <label class="text-xs font-medium" [for]="'iv-out-' + $index">Outcome</label>
+                <select hrInput [id]="'iv-out-' + $index" [ngModel]="outcomeValue()" (ngModelChange)="outcomeValue.set($event)">
+                  <option value="passed">Passed</option>
+                  <option value="not_passed">Not passed</option>
+                </select>
+                <label class="text-xs font-medium" [for]="'iv-notes-' + $index">Notes (HR and panel only)</label>
+                <textarea hrInput [id]="'iv-notes-' + $index" rows="3" [ngModel]="outcomeNotes()" (ngModelChange)="outcomeNotes.set($event)"></textarea>
+                <div class="flex justify-end gap-2">
+                  <button hrBtn variant="ghost" size="sm" (click)="outcomeFor.set(null)">Cancel</button>
+                  <button hrBtn size="sm" (click)="saveOutcome(a)">Save outcome</button>
+                </div>
+              </div>
+            } @else {
+              <button hrBtn variant="outline" size="sm" class="mt-2" (click)="openOutcome($index)">Record outcome</button>
+            }
+          }
+        </div>
+      } @empty {
+        <p class="text-sm text-muted-foreground">No interviews yet.</p>
+      }
+      @if (a.stage === "interview") {
+        <form class="mt-3 grid gap-2 rounded-lg border border-dashed p-3 sm:grid-cols-[1fr_7rem]" (submit)="$event.preventDefault(); schedule(a)" aria-label="Schedule an interview">
+          <p class="text-sm font-medium sm:col-span-2"><svg [lucideIcon]="icons.Calendar" class="mr-1 inline size-4"></svg>Schedule an interview</p>
+          <div>
+            <label class="text-xs font-medium" for="iv-date">Date</label>
+            <input hrInput id="iv-date" type="date" [min]="today" [ngModel]="ivDate()" (ngModelChange)="ivDate.set($event)" name="ivDate" [attr.aria-invalid]="ivErrors()['date'] ? true : null" />
+          </div>
+          <div>
+            <label class="text-xs font-medium" for="iv-time">Time</label>
+            <input hrInput id="iv-time" type="time" [ngModel]="ivTime()" (ngModelChange)="ivTime.set($event)" name="ivTime" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="text-xs font-medium" for="iv-panel">Panel</label>
+            <input hrInput id="iv-panel" [ngModel]="ivPanel()" (ngModelChange)="ivPanel.set($event)" name="ivPanel" [attr.aria-invalid]="ivErrors()['panel'] ? true : null" />
+            @for (msg of [ivErrors()["date"], ivErrors()["time"], ivErrors()["panel"]]; track $index) {
+              @if (msg) {
+                <p role="alert" class="mt-1 text-xs text-destructive">{{ msg }}</p>
+              }
+            }
+          </div>
+          <div class="flex justify-end sm:col-span-2"><button hrBtn type="submit" size="sm" variant="outline">Schedule</button></div>
+        </form>
+      }
+
+      <h3 class="mt-6 mb-3 text-sm font-semibold">Stage history</h3>
+      <hr-timeline [items]="history(a)" />
+
+      <ng-container footer>
+        @if (next && blocker) {
+          <p class="mr-auto text-xs text-muted-foreground">{{ blocker }}</p>
+        }
+        @if (a.stage !== "hired" && a.stage !== "rejected") {
+          <button hrBtn variant="outline" (click)="rejecting.set(true)">Reject</button>
+        }
+        @if (next) {
+          <button hrBtn (click)="advance(a)" [disabled]="!!blocker">Move to {{ stageLabel[next] }}</button>
+        }
+        @if (a.stage === "hired" && !a.convertedEmployeeId) {
+          <button hrBtn (click)="converting.set(a)">Create employee record</button>
+        }
+      </ng-container>
+    </hr-detail-sheet>
+  }
+
+  @if (rejecting()) {
+    <hr-reason-dialog title="Reject applicant" description="The reason is kept in the stage history. Applicants are not notified by the prototype." submitLabel="Reject applicant" [destructive]="true" [reasonRequired]="true" (confirmed)="reject($event)" (closed)="rejecting.set(false)" />
+  }
+  @if (converting(); as a) {
+    <hr-convert-dialog [applicant]="a" (closed)="converting.set(null)" />
+  }
+  @if (jobDialog(); as d) {
+    <hr-job-dialog [job]="d.job" (closed)="jobDialog.set(null)" />
+  }
+  @if (addingApplicant()) {
+    <hr-applicant-dialog [defaultJobId]="defaultJob()" (closed)="addingApplicant.set(false)" />
+  }
+</hr-guarded>

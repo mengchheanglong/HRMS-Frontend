@@ -1,0 +1,181 @@
+<hr-page-header title="HR overview" [breadcrumbs]="[{ label: 'Overview' }, { label: 'HR workspace' }]">
+  <ng-container description>
+    <span>Manage your workforce and today's priorities.</span>
+    <span aria-hidden="true" class="hidden text-border sm:inline">|</span>
+    <time [attr.datetime]="today">{{ todayLabel }}</time>
+    <hr-demo-tag />
+  </ng-container>
+  <a actions hrBtn size="lg" routerLink="/people/employees/new"><svg [lucideIcon]="icons.Plus"></svg> Add employee</a>
+</hr-page-header>
+
+<section aria-label="Key figures" class="grid grid-cols-2 gap-4 xl:grid-cols-4">
+  <hr-stat-card label="Active staff" [value]="active().length" [icon]="icons.Users" [hint]="'Across ' + departments().length + ' departments'" />
+  <hr-stat-card label="Academic staff" [value]="academic()" [icon]="icons.Grad" [hint]="pct(academic(), active().length) + '% of active staff'" />
+  <hr-stat-card
+    label="Non-academic staff"
+    [value]="active().length - academic()"
+    [icon]="icons.Staff"
+    [hint]="pct(active().length - academic(), active().length) + '% of active staff'"
+  />
+  <hr-stat-card
+    label="Pending approvals"
+    [value]="requests().length"
+    [icon]="icons.Queue"
+    [hint]="counts().leave + ' leave · ' + counts().overtime + ' overtime · ' + counts().document + ' document'"
+  />
+</section>
+
+<div class="mt-4 grid gap-4 lg:grid-cols-5">
+  <hr-panel class="lg:col-span-2" title="Attendance today" description="Scheduled staff only · statuses do not overlap" actionLabel="View attendance" actionHref="/time/attendance">
+    @let a = attendance();
+    @if (a.scheduled === 0) {
+      <hr-empty title="No one is scheduled today" description="Attendance appears here on scheduled workdays." />
+    } @else {
+      <p class="flex items-baseline gap-1.5">
+        <span class="text-3xl font-semibold tabular-nums">{{ a.values["present"] }}</span>
+        <span class="text-sm text-muted-foreground">of {{ a.scheduled }} scheduled staff present</span>
+      </p>
+      <div class="mt-4 flex h-2.5 overflow-hidden rounded-full bg-muted" role="img" [attr.aria-label]="a.label">
+        @for (s of segments; track s.key) {
+          <span [class]="s.className" [style.width.%]="(a.values[s.key] / a.scheduled) * 100"></span>
+        }
+      </div>
+      <dl class="mt-4 divide-y">
+        @for (s of segments; track s.key) {
+          <div class="flex items-center justify-between py-2 text-sm">
+            <dt class="flex items-center gap-2 text-slate-600"><span aria-hidden="true" class="size-2 rounded-full" [class]="s.className"></span>{{ s.label }}</dt>
+            <dd class="tabular-nums">
+              <span class="font-medium">{{ a.values[s.key] }}</span>
+              <span class="ml-2 inline-block w-9 text-right text-xs text-muted-foreground">{{ pct(a.values[s.key], a.scheduled) }}%</span>
+            </dd>
+          </div>
+        }
+      </dl>
+      <p class="mt-2 text-xs text-muted-foreground">{{ a.notScheduled }} part-time staff are not scheduled today and are excluded.</p>
+    }
+  </hr-panel>
+
+  <hr-panel class="lg:col-span-3" title="Headcount by department" description="Active staff" actionLabel="View organization" actionHref="/people/organization">
+    <div class="mb-4 flex gap-4 text-xs text-muted-foreground">
+      <span class="flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full bg-primary"></span> Academic</span>
+      <span class="flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full bg-[#b7d4c2]"></span> Non-academic</span>
+    </div>
+    <ul class="flex flex-col gap-3.5">
+      @for (r of headcount(); track r.id) {
+        <li>
+          <a
+            routerLink="/people/employees"
+            [queryParams]="{ department: r.id }"
+            class="group grid grid-cols-[minmax(0,9.5rem)_1fr_2.5rem] items-center gap-3 rounded text-sm sm:grid-cols-[11rem_1fr_2.5rem]"
+            [attr.aria-label]="r.name + ': ' + r.total + ' staff, ' + r.academic + ' academic, ' + r.nonAcademic + ' non-academic'"
+          >
+            <span class="truncate text-slate-600 group-hover:text-foreground">{{ r.name }}</span>
+            <span class="flex h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+              <span class="flex h-full" [style.width.%]="r.width">
+                <span class="bg-primary" [style.width.%]="r.acadPct"></span>
+                <span class="bg-[#b7d4c2]" [style.width.%]="r.nonPct"></span>
+              </span>
+            </span>
+            <span class="text-right font-medium tabular-nums">{{ r.total }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </hr-panel>
+</div>
+
+<div class="mt-4 grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+  <hr-panel title="Pending requests" description="Assigned to HR, including fallback approvals" actionLabel="Open leave queue" actionHref="/time/leave" bodyClass="p-0">
+    @if (requests().length === 0) {
+      <hr-empty title="You're all caught up" description="New requests assigned to HR will appear here." />
+    } @else {
+      <ul class="divide-y">
+        @for (r of requests(); track r.id) {
+          @let p = person(r.employeeId);
+          @let m = meta[r.kind];
+          <li class="flex items-start gap-3 px-4 py-3">
+            <span class="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-slate-600">
+              <svg [lucideIcon]="m.icon" class="size-4"></svg><span class="sr-only">{{ m.label }} request</span>
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-medium">{{ p ? fullName(p) : r.employeeId }}</p>
+              <p class="truncate text-xs text-muted-foreground">{{ r.summary }}</p>
+              <p class="mt-1 text-[11px] text-muted-foreground">{{ r.assignment }} · submitted {{ formatDate(r.submittedDate, "dayMonth") }}</p>
+            </div>
+            <a hrBtn variant="outline" size="sm" [routerLink]="r.href" [attr.aria-label]="'Review ' + m.label.toLowerCase() + ' request from ' + (p ? fullName(p) : r.employeeId)">Review</a>
+          </li>
+        }
+      </ul>
+    }
+  </hr-panel>
+
+  <hr-panel
+    title="Upcoming contract expirations"
+    [description]="'Next ' + leadDays() + ' days (lead time set in HR settings)'"
+    actionLabel="View contracts"
+    actionHref="/people/contracts"
+    bodyClass="p-0"
+  >
+    @if (expiring().length === 0) {
+      <hr-empty title="No contracts ending soon" [description]="'Nothing expires in the next ' + leadDays() + ' days.'" />
+    } @else {
+      <ul class="divide-y">
+        @for (r of expiring(); track r.employee.id) {
+          <li>
+            <a [routerLink]="['/people/employees', r.employee.id]" class="flex items-center gap-3 px-4 py-3 hover:bg-muted/60">
+              <hr-avatar [person]="r.employee" />
+              <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-medium">{{ fullName(r.employee) }}</p>
+                <p class="truncate text-xs text-muted-foreground">{{ r.employee.position }} · ends {{ formatDate(r.endDate) }}</p>
+              </div>
+              <hr-status [tone]="expiryTone(r.days)">{{ r.days }} days</hr-status>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  </hr-panel>
+
+  <hr-panel class="lg:col-span-2 xl:col-span-1" title="Recent announcements" actionLabel="All announcements" actionHref="/announcements" bodyClass="p-0">
+    <ul class="divide-y">
+      @for (a of announcements; track a.id) {
+        <li class="px-4 py-3">
+          <div class="flex items-baseline justify-between gap-3">
+            <p class="text-sm font-medium">{{ a.title }}</p>
+            <time [attr.datetime]="a.publishedDate" class="shrink-0 text-xs text-muted-foreground">{{ formatDate(a.publishedDate, "dayMonth") }}</time>
+          </div>
+          <p class="mt-0.5 text-xs leading-relaxed text-muted-foreground">{{ a.body }}</p>
+          <p class="mt-1 text-[11px] text-muted-foreground">Audience: {{ a.audience }}</p>
+        </li>
+      }
+    </ul>
+  </hr-panel>
+</div>
+
+<hr-panel class="mt-4" title="Recruitment" [description]="vacancies().length + ' published vacancies'" actionLabel="Open recruitment" actionHref="/talent/recruitment" bodyClass="p-0">
+  <div class="tbl-wrap">
+    <table class="tbl min-w-[520px]">
+      <caption class="sr-only">Published vacancies</caption>
+      <thead>
+        <tr>
+          <th scope="col">Vacancy</th>
+          <th scope="col">Department</th>
+          <th scope="col" class="num">Applicants</th>
+          <th scope="col" class="num">In interview</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (v of vacancies(); track v.id) {
+          <tr>
+            <td class="font-medium">{{ v.title }}</td>
+            <td class="text-slate-600">{{ deptName(v.departmentId) }}</td>
+            <td class="num">{{ v.applicants }}</td>
+            <td class="num">{{ v.inInterview }}</td>
+            <td><hr-status tone="success">Published</hr-status></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</hr-panel>
