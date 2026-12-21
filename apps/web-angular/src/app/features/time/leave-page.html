@@ -1,0 +1,313 @@
+<hr-guarded path="/time/leave" title="Leave">
+  <hr-page-header [title]="isHr() ? 'Leave' : 'Leave calendar'" [breadcrumbs]="[{ label: 'Time' }, { label: 'Leave' }]">
+    <ng-container description>
+      <span>{{ isHr() ? "Requests, balances, the department calendar and leave types." : "Your department's leave requests and calendar." }}</span><hr-demo-tag />
+    </ng-container>
+    <button actions hrBtn size="lg" (click)="requesting.set(true)"><svg [lucideIcon]="icons.Add"></svg> Request my leave</button>
+  </hr-page-header>
+
+  <hr-tabs label="Leave sections" [tabs]="tabs()" [(value)]="tab" />
+
+  @switch (tab()) {
+    @case ("requests") {
+      <section hrTabPanel="requests" class="!pt-4">
+        <div class="card">
+          <hr-toolbar>
+            <hr-select class="sm:w-44" label="Status" [options]="statusOptions" [value]="status()" (valueChange)="setFilter(status, $event)" />
+            @if (isHr()) {
+              <hr-select class="sm:w-56" label="Department" [options]="deptOptions()" [value]="dept()" (valueChange)="setFilter(dept, $event)" />
+            }
+            <hr-select class="sm:w-48" label="Leave type" [options]="typeOptions()" [value]="type()" (valueChange)="setFilter(type, $event)" />
+          </hr-toolbar>
+          @if (pageRows().length === 0) {
+            <hr-empty title="No leave requests match these filters" [description]="status() === 'pending' ? 'Nothing is waiting for a decision.' : 'Change the filters to see more.'" />
+          } @else {
+            <div class="tbl-wrap">
+              <table class="tbl min-w-[980px]">
+                <caption class="sr-only">Leave requests</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Employee</th>
+                    <th scope="col">Leave</th>
+                    <th scope="col">Dates</th>
+                    <th scope="col" class="num">Days</th>
+                    <th scope="col">Approver</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (r of pageRows(); track r.id) {
+                    @let p = person(r.employeeId);
+                    <tr>
+                      <td><hr-person [employee]="p" [sub]="p ? deptName(p.departmentId) : ''" /></td>
+                      <td>
+                        <p>{{ typeName(r.typeId) }}</p>
+                        <p class="font-mono text-xs text-muted-foreground">{{ r.id }}</p>
+                      </td>
+                      <td>{{ dateRange(r.start, r.end, r.halfDay) }}</td>
+                      <td class="num">{{ r.days }}</td>
+                      <td>
+                        <p>{{ approver(r) }}</p>
+                        <p class="text-xs text-muted-foreground">{{ r.assignmentNote }}</p>
+                      </td>
+                      <td><hr-request-status [status]="r.status" /></td>
+                      <td class="text-right">
+                        <button hrBtn variant="ghost" size="sm" (click)="selectedId.set(r.id)" [attr.aria-label]="'Open ' + r.id">
+                          {{ r.status === "pending" && actions.canDecide(r).allowed ? "Review" : "View" }}
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+          <hr-pagination [page]="current()" [pageSize]="pageSize" [total]="filtered().length" noun="requests" (pageChange)="page.set($event)" />
+        </div>
+      </section>
+    }
+
+    @case ("calendar") {
+      <section hrTabPanel="calendar" class="!pt-4">
+        <div class="card">
+          <div class="flex flex-wrap items-center gap-2 border-b p-3">
+            <button hrBtn variant="outline" size="icon-sm" (click)="shiftMonth(-1)" aria-label="Previous month"><svg [lucideIcon]="icons.Prev"></svg></button>
+            <h2 class="min-w-36 text-center text-sm font-semibold" aria-live="polite">{{ monthLabel() }}</h2>
+            <button hrBtn variant="outline" size="icon-sm" (click)="shiftMonth(1)" aria-label="Next month"><svg [lucideIcon]="icons.Next"></svg></button>
+            @if (isHr()) {
+              <hr-select class="ml-auto w-full sm:w-56" label="Department" [options]="deptOptions()" [(value)]="calDept" />
+            }
+            <p class="flex w-full items-center gap-3 text-xs text-muted-foreground sm:w-auto" [class.sm:ml-auto]="!isHr()">
+              <span class="inline-flex items-center gap-1"><span class="size-2.5 rounded-sm bg-selected ring-1 ring-primary/30"></span> Approved</span>
+              <span class="inline-flex items-center gap-1"><span class="size-2.5 rounded-sm border border-dashed border-pending-fg"></span> Pending</span>
+            </p>
+          </div>
+
+          <!-- Month grid (large screens) -->
+          <div class="hidden lg:block" role="table" [attr.aria-label]="'Leave calendar, ' + monthLabel()">
+            <div class="grid grid-cols-7 border-b text-xs font-medium text-muted-foreground" role="row">
+              @for (w of weekdays; track w) {
+                <div class="px-2 py-1.5" role="columnheader">{{ w }}</div>
+              }
+            </div>
+            @for (week of weeks(); track week[0].date) {
+              <div class="grid grid-cols-7 border-b last:border-b-0" role="row">
+                @for (day of week; track day.date) {
+                  <div role="cell" class="min-h-24 border-r p-1.5 last:border-r-0" [class.bg-muted/40]="!day.inMonth" [class.bg-pending-bg/40]="day.holiday">
+                    <p class="mb-1 flex items-center justify-between text-xs" [class.text-muted-foreground]="!day.inMonth">
+                      <span [class]="day.date === today ? 'grid size-5 place-items-center rounded-full bg-primary font-semibold text-primary-foreground' : ''">{{ +day.date.slice(8) }}</span>
+                      @if (day.holiday) {
+                        <span class="truncate pl-1 text-[11px] text-pending-fg" [title]="day.holiday">{{ day.holiday }}</span>
+                      }
+                    </p>
+                    <ul class="space-y-0.5">
+                      @for (e of day.entries.slice(0, 3); track e.request.id) {
+                        <li>
+                          <button
+                            type="button"
+                            (click)="selectedId.set(e.request.id)"
+                            class="block w-full truncate rounded px-1 py-0.5 text-left text-[11px] hover:ring-1 hover:ring-primary/40"
+                            [class]="e.request.status === 'approved' ? 'bg-selected text-primary' : 'border border-dashed border-pending-fg text-pending-fg'"
+                            [attr.aria-label]="(e.person ? e.person.firstName + ' ' + e.person.lastName : '') + ', ' + typeName(e.request.typeId) + ', ' + e.request.status"
+                          >
+                            {{ e.person?.firstName }} {{ e.person?.lastName?.charAt(0) }}.@if (e.request.halfDay) { ½}
+                          </button>
+                        </li>
+                      }
+                      @if (day.entries.length > 3) {
+                        <li class="px-1 text-[11px] text-muted-foreground">+{{ day.entries.length - 3 }} more</li>
+                      }
+                    </ul>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Agenda (small screens) -->
+          <div class="lg:hidden">
+            @if (agenda().length === 0) {
+              <hr-empty title="No leave this month" />
+            } @else {
+              <ul class="divide-y">
+                @for (day of agenda(); track day.date) {
+                  <li class="p-3">
+                    <p class="text-sm font-medium">{{ formatDate(day.date, "long") }}</p>
+                    @if (day.holiday) {
+                      <p class="text-xs text-pending-fg">{{ day.holiday }}</p>
+                    }
+                    <ul class="mt-1.5 flex flex-wrap gap-1.5">
+                      @for (e of day.entries; track e.request.id) {
+                        <li>
+                          <button type="button" (click)="selectedId.set(e.request.id)" class="rounded px-2 py-0.5 text-xs" [class]="e.request.status === 'approved' ? 'bg-selected text-primary' : 'border border-dashed border-pending-fg text-pending-fg'">
+                            {{ e.person?.firstName }} {{ e.person?.lastName }} · {{ typeName(e.request.typeId) }}
+                          </button>
+                        </li>
+                      }
+                    </ul>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    @case ("balances") {
+      <section hrTabPanel="balances" class="!pt-4">
+        <div class="card">
+          <hr-toolbar>
+            <hr-search label="Search by name or staff ID" placeholder="Search name or staff ID" [value]="balQ()" (valueChange)="balQ.set($event); balPage.set(1)" />
+            <hr-select class="sm:w-56" label="Department" [options]="deptOptions()" [value]="balDept()" (valueChange)="balDept.set($event); balPage.set(1)" />
+          </hr-toolbar>
+          <div class="tbl-wrap">
+            <table class="tbl min-w-[820px]">
+              <caption class="sr-only">Leave balances: days available after pending requests, out of the year's total</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Employee</th>
+                  <th scope="col" class="num">Annual</th>
+                  <th scope="col" class="num">Sick</th>
+                  <th scope="col" class="num">Personal</th>
+                  <th scope="col"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of balPageRows(); track row.employee.id) {
+                  <tr>
+                    <td><hr-person [employee]="row.employee" [sub]="row.employee.id + ' · ' + deptName(row.employee.departmentId)" /></td>
+                    @for (c of row.cells; track c.typeId) {
+                      <td class="num">
+                        <span class="font-medium">{{ c.available }}</span><span class="text-muted-foreground"> / {{ c.total }}</span>
+                        @if (c.pending) {
+                          <span class="block text-[11px] text-pending-fg">{{ c.pending }} pending</span>
+                        }
+                        @if (c.adjusted) {
+                          <span class="block text-[11px] text-muted-foreground">Adjusted</span>
+                        }
+                      </td>
+                    }
+                    <td class="text-right">
+                      <button hrBtn variant="ghost" size="sm" (click)="adjusting.set(row.employee)"><svg [lucideIcon]="icons.Adjust"></svg> Adjust</button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <hr-pagination [page]="balCurrent()" [pageSize]="pageSize" [total]="balanceRows().length" noun="employees" (pageChange)="balPage.set($event)" />
+        </div>
+        <p class="mt-2 text-xs text-muted-foreground">Available = entitlement + adjustments − used − pending. Entitlements are demo values, not KIT policy.</p>
+      </section>
+    }
+
+    @case ("policies") {
+      <section hrTabPanel="policies" class="grid gap-4 !pt-4 lg:grid-cols-[2fr_1fr]">
+        <div class="card tbl-wrap">
+          <table class="tbl min-w-[640px]">
+            <caption class="border-b px-4 py-3 text-left text-sm font-semibold">Leave types <span class="ml-1 font-normal text-muted-foreground">· demo values; confirm with KIT policy</span></caption>
+            <thead>
+              <tr>
+                <th scope="col">Type</th>
+                <th scope="col">Pay</th>
+                <th scope="col" class="num">Entitlement</th>
+                <th scope="col">Note</th>
+                @if (isHr()) {
+                  <th scope="col"><span class="sr-only">Actions</span></th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of leaveTypes(); track t.id) {
+                <tr>
+                  <td class="font-medium">{{ t.name }}</td>
+                  <td><hr-status [tone]="t.paid ? 'success' : 'neutral'">{{ t.paid ? "Paid" : "Unpaid" }}</hr-status></td>
+                  <td class="num">{{ t.entitlementDays === null ? "No balance" : t.entitlementDays + " days" }}</td>
+                  <td class="text-xs text-muted-foreground">{{ t.note }}</td>
+                  @if (isHr()) {
+                    <td class="text-right">
+                      <button hrBtn variant="ghost" size="icon-sm" (click)="editingType.set(t)" [attr.aria-label]="'Edit ' + t.name"><svg [lucideIcon]="icons.Pencil"></svg></button>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <section class="card" aria-labelledby="holidays-title">
+          <div class="border-b px-4 py-3">
+            <h2 id="holidays-title" class="text-sm font-semibold">Holidays</h2>
+            <p class="text-xs text-muted-foreground">Draft calendar, excluded from leave days. Managed in HR settings (not built yet).</p>
+          </div>
+          <ul class="divide-y text-sm">
+            @for (h of holidays(); track h.id) {
+              <li class="flex justify-between gap-3 px-4 py-2">
+                <span>{{ h.name }}</span><span class="text-muted-foreground tabular-nums">{{ formatDate(h.date) }}</span>
+              </li>
+            }
+          </ul>
+        </section>
+      </section>
+    }
+  }
+
+  @if (selected(); as s) {
+    @let right = actions.canDecide(s);
+    @let cancelRight = actions.cancelRight(s);
+    <hr-detail-sheet [title]="typeName(s.typeId) + ' · ' + s.id" [description]="nameOf(s.employeeId)" (closed)="selectedId.set(null)">
+      <dl hrDetailList>
+        <div hrDetail label="Employee"><hr-person [employee]="person(s.employeeId)" /></div>
+        <div hrDetail label="Dates">{{ dateRange(s.start, s.end, s.halfDay) }}</div>
+        <div hrDetail label="Counted">{{ formatDays(s.days) }} of scheduled work</div>
+        <div hrDetail label="Reason">{{ s.reason }}</div>
+        <div hrDetail label="Approver">{{ approver(s) }} <span class="text-muted-foreground">· {{ s.assignmentNote }}</span></div>
+        <div hrDetail label="Status"><hr-request-status [status]="s.status" /></div>
+        @if (selectedBalance(); as b) {
+          <div hrDetail label="Balance">{{ formatDays(b.available) }} available after {{ formatDays(b.pending) }} pending · {{ formatDays(b.used) }} used</div>
+        }
+      </dl>
+      <h3 class="mt-6 mb-3 text-sm font-semibold">History</h3>
+      <hr-timeline [items]="history(s)" />
+
+      <ng-container footer>
+        @if (s.status === "pending" && !right.allowed) {
+          <p class="mr-auto text-xs text-muted-foreground">{{ right.reason }}</p>
+        }
+        @if (cancelRight.allowed) {
+          <button hrBtn variant="outline" (click)="cancelling.set(true)">{{ s.status === "approved" ? "Cancel leave" : "Withdraw request" }}</button>
+        }
+        @if (s.status === "pending" && right.allowed) {
+          <button hrBtn variant="outline" (click)="rejecting.set(true)">Reject</button>
+          <button hrBtn (click)="approve(s)">Approve</button>
+        }
+      </ng-container>
+    </hr-detail-sheet>
+  }
+
+  @if (rejecting()) {
+    <hr-reason-dialog title="Reject leave request" description="The employee will see this reason. No days are deducted." submitLabel="Reject request" [destructive]="true" [reasonRequired]="true" (confirmed)="reject($event)" (closed)="rejecting.set(false)" />
+  }
+  @if (cancelling(); as _) {
+    @let wasApproved = selected()?.status === "approved";
+    <hr-reason-dialog
+      [title]="wasApproved ? 'Cancel approved leave' : 'Withdraw request'"
+      [description]="wasApproved ? 'The days are restored to the balance once. The employee will see the reason.' : 'The reserved days are released.'"
+      [submitLabel]="wasApproved ? 'Cancel leave' : 'Withdraw request'"
+      [destructive]="true"
+      [reasonRequired]="wasApproved"
+      (confirmed)="cancel($event)"
+      (closed)="cancelling.set(false)"
+    />
+  }
+  @if (requesting()) {
+    <hr-leave-request-dialog (closed)="requesting.set(false)" />
+  }
+  @if (adjusting(); as e) {
+    <hr-balance-adjust-dialog [employee]="e" (closed)="adjusting.set(null)" />
+  }
+  @if (editingType(); as t) {
+    <hr-leave-type-dialog [type]="t" (closed)="editingType.set(null)" />
+  }
+</hr-guarded>

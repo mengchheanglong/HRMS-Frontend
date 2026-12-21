@@ -1,0 +1,119 @@
+<hr-guarded path="/time/attendance" title="Attendance">
+  <hr-page-header title="Attendance" [breadcrumbs]="[{ label: 'Time' }, { label: 'Attendance' }]">
+    <ng-container description>
+      <span>{{ isHr() ? "Daily attendance against each person's schedule. Corrections need a reason." : "Your department's attendance against each person's schedule." }}</span><hr-demo-tag />
+    </ng-container>
+  </hr-page-header>
+
+  <div class="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-5">
+    <hr-stat-card label="Checked in" [value]="counts().present" [icon]="icons.Present" hint="Scheduled and recorded" />
+    <hr-stat-card label="Late arrivals" [value]="counts().late" [icon]="icons.Late" [hint]="'After the ' + grace() + '-minute grace period'" />
+    <hr-stat-card label="Absent" [value]="counts().absent" [icon]="icons.Absent" hint="Scheduled, no record or leave" />
+    <hr-stat-card label="On approved leave" [value]="counts().leave" [icon]="icons.Absent" hint="From the leave module" />
+    @if (date() === today) {
+      <hr-stat-card label="Still checked in" [value]="counts().open" [icon]="icons.Open" hint="No check-out yet today" />
+    } @else {
+      <hr-stat-card label="Missing check-out" [value]="counts().missing" [icon]="icons.Missing" hint="Needs a correction" />
+    }
+  </div>
+
+  <section class="card" aria-label="Attendance records">
+    <hr-toolbar>
+      <hr-select class="sm:w-60" label="Date" [options]="dateOptions" [value]="date()" (valueChange)="setDate($event)" />
+      @if (isHr()) {
+        <hr-select class="sm:w-56" label="Department" [options]="deptOptions()" [value]="dept()" (valueChange)="setFilter(dept, $event)" />
+      }
+      <hr-select class="sm:w-48" label="Show" [options]="filterOptions()" [value]="filter()" (valueChange)="setFilter(filter, $event)" />
+      <hr-search label="Search by name or staff ID" placeholder="Search name or staff ID" [value]="q()" (valueChange)="setFilter(q, $event)" />
+    </hr-toolbar>
+    @if (holidayName(); as h) {
+      <p class="border-b bg-pending-bg/50 px-4 py-2 text-sm text-pending-fg">{{ h }} is a holiday. Nobody is expected to check in.</p>
+    }
+
+    @if (pageRows().length === 0) {
+      <hr-empty title="No one matches these filters" />
+    } @else {
+      <div class="tbl-wrap">
+        <table class="tbl min-w-[980px]">
+          <caption class="sr-only">Attendance for {{ formatDate(date(), "long") }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Employee</th>
+              <th scope="col">Schedule</th>
+              <th scope="col">In</th>
+              <th scope="col">Out</th>
+              <th scope="col" class="num">Worked</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of pageRows(); track r.employee.id) {
+              <tr>
+                <td><hr-person [employee]="r.employee" [sub]="deptName(r.employee.departmentId)" /></td>
+                <td class="text-slate-600 tabular-nums">
+                  {{ scheduleText(r.schedule) }}
+                  <span class="block text-xs text-muted-foreground">{{ r.schedule.days.length }} days/week</span>
+                </td>
+                <td class="tabular-nums">{{ r.record?.checkIn ?? "—" }}</td>
+                <td class="tabular-nums">{{ r.record?.checkOut ?? "—" }}</td>
+                <td class="num">{{ formatDuration(r.duration) }}</td>
+                <td>
+                  <div class="flex flex-wrap gap-1">
+                    @for (s of r.states; track s) {
+                      <hr-status [tone]="state[s].tone">{{ state[s].label }}</hr-status>
+                    }
+                    @if (r.record?.corrections?.length) {
+                      <hr-status tone="neutral">Corrected</hr-status>
+                    }
+                  </div>
+                </td>
+                <td class="text-right">
+                  <div class="flex justify-end gap-1">
+                    @if (isHr() && r.record && (r.record.status === "present" || r.record.status === "absent")) {
+                      <button hrBtn variant="ghost" size="sm" (click)="correcting.set({ record: r.record, employee: r.employee })" [attr.aria-label]="'Correct attendance for ' + r.employee.firstName + ' ' + r.employee.lastName">Correct</button>
+                    }
+                    <button hrBtn variant="link" size="sm" (click)="historyFor.set(r.employee)" [attr.aria-label]="'Attendance history for ' + r.employee.firstName + ' ' + r.employee.lastName">History</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <hr-pagination [page]="current()" [pageSize]="pageSize" [total]="filtered().length" noun="staff" (pageChange)="page.set($event)" />
+  </section>
+  <p class="mt-2 text-xs text-muted-foreground">Check-in and check-out happen in each person's own workspace (not built yet). The demo holds records for 14–21 Dec 2026 only.</p>
+
+  @if (historyFor(); as e) {
+    <hr-detail-sheet [title]="'Attendance · ' + e.firstName + ' ' + e.lastName" [description]="e.id + ' · ' + deptName(e.departmentId)" (closed)="historyFor.set(null)">
+      <ul class="divide-y text-sm">
+        @for (h of history(); track h.date) {
+          <li class="py-2.5">
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-medium">{{ weekdayName(h.date) }} {{ formatDate(h.date, "dayMonth") }}</span>
+              <span class="flex flex-wrap justify-end gap-1">
+                @for (s of h.row.states; track s) {
+                  <hr-status [tone]="state[s].tone">{{ state[s].label }}</hr-status>
+                }
+              </span>
+            </div>
+            @if (h.row.record?.checkIn || h.row.record?.checkOut) {
+              <p class="mt-0.5 text-xs text-muted-foreground tabular-nums">In {{ h.row.record?.checkIn ?? "—" }} · Out {{ h.row.record?.checkOut ?? "—" }} · {{ formatDuration(h.row.duration) }}</p>
+            }
+            @for (c of h.row.record?.corrections ?? []; track $index) {
+              <p class="mt-1 rounded-md bg-muted px-2 py-1 text-xs">
+                Corrected {{ formatDate(c.date) }} by {{ nameOf(c.by) }}: in {{ c.from.checkIn ?? "—" }} → {{ c.to.checkIn ?? "—" }}, out {{ c.from.checkOut ?? "—" }} → {{ c.to.checkOut ?? "—" }}.
+                <span class="text-muted-foreground">{{ c.reason }}</span>
+              </p>
+            }
+          </li>
+        }
+      </ul>
+    </hr-detail-sheet>
+  }
+  @if (correcting(); as c) {
+    <hr-attendance-correction-dialog [record]="c.record" [employee]="c.employee" (closed)="correcting.set(null)" />
+  }
+</hr-guarded>

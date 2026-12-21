@@ -1,0 +1,107 @@
+<hr-guarded path="/people/movements" title="Promotions & transfers">
+  <hr-page-header title="Promotions & transfers" [breadcrumbs]="[{ label: 'People' }, { label: 'Promotions & transfers' }]">
+    <ng-container description><span>Requests, decisions and effective-date changes. Salary changes are approved separately by payroll.</span><hr-demo-tag /></ng-container>
+    <button actions hrBtn size="lg" (click)="creating.set(true)"><svg [lucideIcon]="icons.Plus"></svg> New request</button>
+  </hr-page-header>
+
+  <section class="card">
+    <hr-toolbar><hr-select class="sm:w-56" label="Status" [options]="statusOptions" [(value)]="status" /></hr-toolbar>
+    @if (rows().length === 0) {
+      <hr-empty title="No requests with this status" />
+    } @else {
+      <div class="tbl-wrap">
+        <table class="tbl min-w-[980px]">
+          <caption class="sr-only">Promotion and transfer requests</caption>
+          <thead>
+            <tr>
+              <th scope="col">Request</th>
+              <th scope="col">Employee</th>
+              <th scope="col">Change</th>
+              <th scope="col">Effective</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of rows(); track r.id) {
+              <tr>
+                <td class="font-mono text-xs text-slate-600">{{ r.id }}</td>
+                <td><hr-person [employee]="person(r.employeeId)" [sub]="r.kind === 'promotion' ? 'Promotion' : 'Transfer'" /></td>
+                <td>
+                  <span class="flex items-center gap-1.5 text-xs">
+                    <span class="text-muted-foreground">{{ r.from.position }}</span>
+                    <svg [lucideIcon]="icons.Arrow" class="size-3 text-muted-foreground" aria-label="to"></svg>
+                    <span class="font-medium">
+                      {{ r.to.position }}
+                      @if (r.to.departmentId !== r.from.departmentId) {
+                        <span class="font-normal text-muted-foreground">· {{ deptName(r.to.departmentId) }}</span>
+                      }
+                    </span>
+                  </span>
+                </td>
+                <td>{{ formatDate(r.effectiveDate) }}</td>
+                <td><hr-request-status [status]="r.status" /></td>
+                <td class="text-right">
+                  <button hrBtn variant="ghost" size="sm" (click)="selectedId.set(r.id)" [attr.aria-label]="'Open ' + r.id">
+                    {{ isHr() && (r.status === "pending" || r.status === "approved") ? "Review" : "View" }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  @if (selected(); as s) {
+    <hr-detail-sheet [title]="(s.kind === 'promotion' ? 'Promotion' : 'Transfer') + ' · ' + s.id" [description]="nameOf(s.employeeId, '')" (closed)="selectedId.set(null)">
+      <dl hrDetailList>
+        <div hrDetail label="Employee"><hr-person [employee]="person(s.employeeId)" /></div>
+        <div hrDetail label="Current">{{ s.from.position }} · {{ deptName(s.from.departmentId) }}</div>
+        <div hrDetail label="Proposed">{{ s.to.position }} · {{ deptName(s.to.departmentId) }}</div>
+        <div hrDetail label="Effective date">{{ formatDate(s.effectiveDate) }}</div>
+        <div hrDetail label="Reason">{{ s.reason }}</div>
+        <div hrDetail label="Requested by">{{ nameOf(s.requestedBy) }}</div>
+        <div hrDetail label="Status"><hr-request-status [status]="s.status" /></div>
+        <div hrDetail label="Salary adjustment"><hr-status [tone]="s.salaryAdjustment === 'awaiting_payroll' ? 'pending' : 'neutral'">{{ salary[s.salaryAdjustment] }}</hr-status></div>
+      </dl>
+      <h3 class="mt-6 mb-3 text-sm font-semibold">History</h3>
+      <hr-timeline [items]="history(s)" />
+
+      @if (isHr()) {
+        <ng-container footer>
+          @if (s.status === "pending") {
+            @if (selfInvolved(s)) {
+              <p class="text-xs text-muted-foreground">You can't decide a request you submitted or that concerns you.</p>
+            } @else {
+              <button hrBtn variant="outline" (click)="rejecting.set(true)">Reject</button>
+              <button hrBtn (click)="approve(s)">Approve</button>
+            }
+          } @else if (s.status === "approved") {
+            @if (canApply(s)) {
+              <button hrBtn (click)="apply(s)">Apply change now</button>
+            } @else {
+              <p class="text-xs text-muted-foreground">Scheduled. It can be applied on or after {{ formatDate(s.effectiveDate) }}.</p>
+            }
+          }
+        </ng-container>
+      }
+    </hr-detail-sheet>
+  }
+
+  @if (rejecting()) {
+    <hr-reason-dialog
+      title="Reject request"
+      description="The requester will see this reason."
+      submitLabel="Reject request"
+      [destructive]="true"
+      [reasonRequired]="true"
+      (confirmed)="reject($event)"
+      (closed)="rejecting.set(false)"
+    />
+  }
+  @if (creating()) {
+    <hr-new-movement-dialog (closed)="creating.set(false)" />
+  }
+</hr-guarded>

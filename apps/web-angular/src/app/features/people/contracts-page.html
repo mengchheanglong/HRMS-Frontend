@@ -1,0 +1,76 @@
+<hr-guarded path="/people/contracts" title="Contracts">
+  <hr-page-header title="Contracts" [breadcrumbs]="[{ label: 'People' }, { label: 'Contracts' }]">
+    <ng-container description><span>Employment terms and renewals. Compensation terms are restricted to payroll.</span><hr-demo-tag /></ng-container>
+  </hr-page-header>
+
+  <div class="mb-4 grid gap-4 sm:grid-cols-3">
+    <hr-stat-card label="Active contracts" [value]="rows().length - missing()" [icon]="icons.Signed" hint="One per active employee" />
+    <hr-stat-card [label]="'Ending within ' + lead() + ' days'" [value]="expiring()" [icon]="icons.Clock" hint="Reminder lead time is set in HR settings" />
+    <hr-stat-card label="Without an active contract" [value]="missing()" [icon]="icons.Warn" [hint]="missing() ? 'Record a contract for these staff' : 'All staff are covered'" />
+  </div>
+
+  <section class="card" aria-label="Contract register">
+    <hr-toolbar>
+      <hr-search label="Search by name or staff ID" placeholder="Search name or staff ID" [value]="q()" (valueChange)="setFilter(q, $event)" />
+      <hr-select class="sm:w-56" label="Department" [options]="deptOptions()" [value]="dept()" (valueChange)="setFilter(dept, $event)" />
+      <hr-select class="sm:w-48" label="Contract type" [options]="typeOptions" [value]="type()" (valueChange)="setFilter(type, $event)" />
+      <hr-select class="sm:w-48" label="Ending within" [options]="windowOptions" [value]="endWindow()" (valueChange)="setFilter(endWindow, $event)" />
+    </hr-toolbar>
+
+    @if (pageRows().length === 0) {
+      <hr-empty title="No contracts match these filters" description="Change the filters to see more staff." />
+    } @else {
+      <div class="tbl-wrap">
+        <table class="tbl min-w-[960px]">
+          <caption class="sr-only">Contracts</caption>
+          <thead>
+            <tr>
+              <th scope="col">Employee</th>
+              <th scope="col">Type</th>
+              <th scope="col">Start</th>
+              <th scope="col">End</th>
+              <th scope="col">Remaining</th>
+              <th scope="col">Compensation</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of pageRows(); track r.employee.id) {
+              <tr>
+                <td><hr-person [employee]="r.employee" [sub]="r.employee.position + ' · ' + deptName(r.employee.departmentId)" /></td>
+                <td>
+                  @if (r.contract) {
+                    {{ types[r.contract.type] }}
+                  } @else {
+                    <hr-status tone="error">None</hr-status>
+                  }
+                </td>
+                <td>{{ formatDate(r.contract?.startDate) }}</td>
+                <td>{{ r.contract ? (r.contract.endDate ? formatDate(r.contract.endDate) : "No end date") : "—" }}</td>
+                <td>
+                  @if (r.days === null) {
+                    <span class="text-muted-foreground">—</span>
+                  } @else {
+                    <hr-status [tone]="remainingTone(r.days)">{{ r.days < 0 ? "Expired" : r.days + " days" }}</hr-status>
+                  }
+                </td>
+                <td><span class="inline-flex items-center gap-1 text-xs text-muted-foreground"><svg [lucideIcon]="icons.Lock" class="size-3"></svg> Payroll only</span></td>
+                <td class="text-right">
+                  <div class="flex justify-end gap-1">
+                    <button hrBtn variant="ghost" size="sm" (click)="dialogFor.set(r.employee)"><svg [lucideIcon]="r.contract ? icons.Renew : icons.Add"></svg>{{ r.contract ? "Renew" : "Add" }}</button>
+                    <a hrBtn variant="link" size="sm" [routerLink]="['/people/employees', r.employee.id]">History</a>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <hr-pagination [page]="current()" [pageSize]="pageSize" [total]="filtered().length" noun="employees" (pageChange)="page.set($event)" />
+  </section>
+
+  @if (dialogFor(); as e) {
+    <hr-contract-dialog [employee]="e" (closed)="dialogFor.set(null)" />
+  }
+</hr-guarded>

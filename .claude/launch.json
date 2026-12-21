@@ -1,0 +1,18 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web-angular",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "apps/web-angular",
+        "start",
+        "--",
+        "--port",
+        "4300"
+      ],
+      "port": 4300
+    }
+  ]
+}

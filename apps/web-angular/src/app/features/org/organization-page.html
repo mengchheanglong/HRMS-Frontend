@@ -1,0 +1,168 @@
+<hr-guarded path="/people/organization" title="Organization">
+  <hr-page-header title="Organization" [breadcrumbs]="[{ label: 'People' }, { label: 'Organization' }]">
+    <ng-container description><span>Departments, positions and reporting lines.</span><hr-demo-tag /></ng-container>
+    @if (isHr()) {
+      <ng-container ngProjectAs="[actions]">
+        <button hrBtn variant="outline" size="lg" (click)="posDialog.set({})"><svg [lucideIcon]="icons.Plus"></svg> New position</button>
+        <button hrBtn size="lg" (click)="deptDialog.set({})"><svg [lucideIcon]="icons.Plus"></svg> New department</button>
+      </ng-container>
+    }
+  </hr-page-header>
+
+  <hr-tabs label="Organization sections" [tabs]="tabs()" [(value)]="tab" />
+
+  @switch (tab()) {
+    @case ("structure") {
+      <section hrTabPanel="structure" class="grid gap-4 lg:grid-cols-2">
+        @for (d of liveDepartments(); track d.id) {
+          @let m = manager(d);
+          <section class="card" [attr.aria-label]="d.name">
+            <div class="flex items-center justify-between gap-3 border-b px-4 py-3">
+              <h2 class="text-sm font-semibold">{{ d.name }}</h2>
+              <span class="inline-flex items-center gap-1 text-xs text-muted-foreground"><svg [lucideIcon]="icons.Users" class="size-3.5"></svg> {{ staffIn(d.id) }} staff</span>
+            </div>
+            <div class="p-4">
+              @if (m) {
+                <div class="flex items-center gap-3 rounded-lg bg-selected/60 px-3 py-2">
+                  <hr-avatar [person]="m" />
+                  <div class="min-w-0">
+                    <p class="truncate text-sm font-medium">{{ fullName(m) }}</p>
+                    <p class="truncate text-xs text-muted-foreground">{{ m.position }} · department manager</p>
+                  </div>
+                </div>
+              } @else {
+                <p class="rounded-lg border border-dashed px-3 py-2 text-sm text-muted-foreground">No manager assigned</p>
+              }
+              <ul class="mt-3 ml-4 border-l pl-4" [attr.aria-label]="'Positions reporting to ' + (m ? fullName(m) : d.name)">
+                @for (p of activePositions(d.id, m?.position); track p.id) {
+                  <li class="relative flex items-center justify-between py-1.5 text-sm before:absolute before:top-1/2 before:-left-4 before:h-px before:w-3 before:bg-border">
+                    <span class="text-slate-700">{{ p.title }}</span>
+                    <span class="text-xs text-muted-foreground tabular-nums">{{ assigned(p) || "Vacant" }}</span>
+                  </li>
+                }
+              </ul>
+            </div>
+          </section>
+        }
+      </section>
+    }
+    @case ("departments") {
+      <section hrTabPanel="departments" class="!pt-4">
+        <div class="card tbl-wrap">
+          <table class="tbl min-w-[760px]">
+            <caption class="sr-only">Departments</caption>
+            <thead>
+              <tr>
+                <th scope="col">Department</th>
+                <th scope="col">Manager</th>
+                <th scope="col" class="num">Active staff</th>
+                <th scope="col" class="num">Positions</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (d of departments(); track d.id) {
+                @let m = manager(d);
+                <tr>
+                  <td class="font-medium">{{ d.name }}</td>
+                  <td>
+                    @if (m) {
+                      {{ fullName(m) }}
+                    } @else {
+                      <span class="text-muted-foreground">Not assigned</span>
+                    }
+                  </td>
+                  <td class="num">{{ staffIn(d.id) }}</td>
+                  <td class="num">{{ activePositions(d.id).length }}</td>
+                  <td><hr-request-status [status]="d.archived ? 'archived' : 'active'" /></td>
+                  <td class="text-right">
+                    @if (isHr() && !d.archived) {
+                      <div class="flex justify-end gap-1">
+                        <button hrBtn variant="ghost" size="sm" (click)="deptDialog.set({ dept: d })" [attr.aria-label]="'Edit ' + d.name"><svg [lucideIcon]="icons.Pencil"></svg> Edit</button>
+                        <button hrBtn variant="ghost" size="sm" (click)="archiveDepartment(d)" [attr.aria-label]="'Archive ' + d.name"><svg [lucideIcon]="icons.Archive"></svg> Archive</button>
+                      </div>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+    @case ("positions") {
+      <section hrTabPanel="positions" class="!pt-4">
+        <div class="card">
+          <hr-toolbar>
+            <hr-select class="sm:w-60" label="Department" [options]="deptOptions()" [(value)]="deptFilter" />
+            <hr-select class="sm:w-48" label="Status" [options]="statusOptions" [(value)]="statusFilter" />
+          </hr-toolbar>
+          @if (visiblePositions().length === 0) {
+            <hr-empty title="No positions match these filters" />
+          } @else {
+            <div class="tbl-wrap">
+              <table class="tbl min-w-[900px]">
+                <caption class="sr-only">Positions</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Position</th>
+                    <th scope="col">Department</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Job description</th>
+                    <th scope="col" class="num">Assigned</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (p of visiblePositions(); track p.id) {
+                    <tr>
+                      <td class="font-medium">{{ p.title }}</td>
+                      <td class="text-slate-600">{{ deptLabel(p.departmentId) }}</td>
+                      <td class="text-slate-600">{{ categoryLabel[p.category] }}</td>
+                      <td class="max-w-sm"><span class="line-clamp-2 text-xs text-muted-foreground">{{ p.description }}</span></td>
+                      <td class="num">{{ assigned(p) }}</td>
+                      <td><hr-request-status [status]="p.status" /></td>
+                      <td class="text-right">
+                        @if (isHr()) {
+                          <div class="flex justify-end gap-1">
+                            @if (p.status === "active") {
+                              <button hrBtn variant="ghost" size="icon-sm" (click)="posDialog.set({ pos: p })" [attr.aria-label]="'Edit ' + p.title"><svg [lucideIcon]="icons.Pencil"></svg></button>
+                              <button hrBtn variant="ghost" size="icon-sm" (click)="archivePosition(p)" [attr.aria-label]="'Archive ' + p.title"><svg [lucideIcon]="icons.Archive"></svg></button>
+                            } @else {
+                              <button hrBtn variant="ghost" size="sm" (click)="restorePosition(p)"><svg [lucideIcon]="icons.Restore"></svg> Restore</button>
+                            }
+                          </div>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      </section>
+    }
+  }
+
+  @if (deptDialog(); as s) {
+    <hr-department-dialog [dept]="s.dept" (closed)="deptDialog.set(null)" />
+  }
+  @if (posDialog(); as s) {
+    <hr-position-dialog [pos]="s.pos" (closed)="posDialog.set(null)" />
+  }
+  @if (blocked(); as b) {
+    <hr-form-dialog
+      title="Can't archive yet"
+      [description]="b.title + ' still has ' + b.count + ' active ' + (b.count === 1 ? 'assignment' : 'assignments') + '. Reassign these staff first, then archive it.'"
+      submitLabel="OK"
+      [hideCancel]="true"
+      (submitted)="blocked.set(null)"
+      (closed)="blocked.set(null)"
+    >
+      <p class="text-xs text-muted-foreground sm:col-span-2">History is kept either way. Archiving never deletes records.</p>
+    </hr-form-dialog>
+  }
+</hr-guarded>

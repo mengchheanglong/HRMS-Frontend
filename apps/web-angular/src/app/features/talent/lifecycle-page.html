@@ -1,0 +1,229 @@
+<hr-guarded path="/talent/lifecycle" title="Onboarding & exits">
+  <hr-page-header title="Onboarding & exits" [breadcrumbs]="[{ label: 'Talent' }, { label: 'Onboarding & exits' }]">
+    <ng-container description><span>Checklists for new staff and departures: documents, orientation, equipment and exit clearance.</span><hr-demo-tag /></ng-container>
+    <button actions hrBtn variant="outline" size="lg" (click)="starting.set('onboarding')"><svg [lucideIcon]="icons.In"></svg> Start onboarding</button>
+    <button actions hrBtn size="lg" (click)="starting.set('offboarding')"><svg [lucideIcon]="icons.Out"></svg> Start exit</button>
+  </hr-page-header>
+
+  <hr-tabs label="Lifecycle sections" [tabs]="tabs()" [(value)]="tab" />
+
+  @switch (tab()) {
+    @case ("active") {
+      <section hrTabPanel="active" class="!pt-4">
+        @if (active().length === 0) {
+          <div class="card"><hr-empty title="No checklists in progress" description="Hiring an applicant starts onboarding automatically." /></div>
+        } @else {
+          <ul class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            @for (c of active(); track c.id) {
+              @let p = progress(c);
+              @let late = overdue(c);
+              @let due = nextDue(c);
+              <li>
+                <button type="button" (click)="selectedId.set(c.id)" class="card flex h-full w-full flex-col gap-3 p-4 text-left transition-colors hover:border-primary/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+                  <span class="flex items-start justify-between gap-2">
+                    <hr-person [employee]="person(c.employeeId)" [sub]="person(c.employeeId)?.position" [link]="false" />
+                    <hr-status [tone]="c.kind === 'onboarding' ? 'info' : 'pending'">{{ c.kind === "onboarding" ? "Onboarding" : "Exit" }}</hr-status>
+                  </span>
+                  <span class="text-xs text-muted-foreground">
+                    @if (c.departure) {
+                      {{ departure[c.departure.type] }} · leaves {{ formatDate(c.departure.date) }}
+                    } @else {
+                      Started {{ formatDate(c.startDate) }}
+                    }
+                  </span>
+                  <span class="block">
+                    <span class="mb-1 flex justify-between text-xs"><span>{{ p.closed }} of {{ p.total }} tasks</span><span class="tabular-nums">{{ p.percent }}%</span></span>
+                    <span class="block h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" [attr.aria-valuenow]="p.percent" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Progress for ' + c.id">
+                      <span class="block h-full rounded-full bg-primary" [style.width.%]="p.percent"></span>
+                    </span>
+                  </span>
+                  <span class="mt-auto flex flex-wrap gap-1 text-xs">
+                    @if (late) {
+                      <hr-status tone="error">{{ late }} overdue</hr-status>
+                    }
+                    @if (due) {
+                      <span class="text-muted-foreground">Next: {{ due.title }} · {{ formatDate(due.dueDate, "dayMonth") }}</span>
+                    } @else {
+                      <hr-status tone="success">Ready to close</hr-status>
+                    }
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+
+    @case ("completed") {
+      <section hrTabPanel="completed" class="!pt-4">
+        <div class="card">
+          @if (completed().length === 0) {
+            <hr-empty title="No completed checklists yet" />
+          } @else {
+            <div class="tbl-wrap">
+              <table class="tbl min-w-[760px]">
+                <caption class="sr-only">Completed checklists</caption>
+                <thead>
+                  <tr><th scope="col">Employee</th><th scope="col">Type</th><th scope="col">Closed</th><th scope="col">Waived</th><th scope="col">Access</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+                </thead>
+                <tbody>
+                  @for (c of completed(); track c.id) {
+                    <tr>
+                      <td><hr-person [employee]="person(c.employeeId)" /></td>
+                      <td>{{ c.kind === "onboarding" ? "Onboarding" : "Exit · " + departure[c.departure!.type] }}</td>
+                      <td>{{ formatDate(c.completedDate) }}</td>
+                      <td class="tabular-nums">{{ c.tasks.filter((t) => t.status === "waived").length }}</td>
+                      <td>
+                        @if (c.deactivation === "done") {
+                          <hr-status tone="neutral">Deactivated</hr-status>
+                        } @else if (c.deactivation === "scheduled") {
+                          <hr-status tone="pending">Deactivates {{ formatDate(c.departure?.date, "dayMonth") }}</hr-status>
+                        } @else {
+                          <span class="text-muted-foreground">—</span>
+                        }
+                      </td>
+                      <td class="text-right"><button hrBtn variant="ghost" size="sm" (click)="selectedId.set(c.id)">View</button></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    @case ("templates") {
+      <section hrTabPanel="templates" class="grid gap-4 !pt-4 lg:grid-cols-3">
+        @for (t of templates(); track t.id) {
+          <section class="card flex flex-col" [attr.aria-labelledby]="t.id + '-title'">
+            <div class="border-b px-4 py-3">
+              <h2 [id]="t.id + '-title'" class="text-sm font-semibold">{{ t.name }}</h2>
+              <p class="text-xs text-muted-foreground">{{ t.tasks.length }} tasks · edits apply to new checklists only</p>
+            </div>
+            <ul class="flex-1 divide-y text-sm">
+              @for (task of t.tasks; track $index) {
+                <li class="flex items-start gap-2 px-4 py-2">
+                  <span class="min-w-0 flex-1">
+                    <span class="block">{{ task.title }}</span>
+                    <span class="block text-xs text-muted-foreground">{{ category[task.category] }} · {{ task.assignee }} · {{ offsetLabel(task.dueOffsetDays, t.kind) }}</span>
+                  </span>
+                  <button hrBtn variant="ghost" size="icon-sm" (click)="removeTask(t.id, $index)" [attr.aria-label]="'Remove ' + task.title + ' from ' + t.name"><svg [lucideIcon]="icons.Trash"></svg></button>
+                </li>
+              }
+            </ul>
+            @if (addingTo() === t.id) {
+              <form class="grid gap-2 border-t p-4" (submit)="$event.preventDefault(); addTask(t.id)" [attr.aria-label]="'Add a task to ' + t.name">
+                <label class="text-xs font-medium" [for]="t.id + '-nt'">Task</label>
+                <input hrInput [id]="t.id + '-nt'" name="title" [ngModel]="newTitle()" (ngModelChange)="newTitle.set($event)" />
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="text-xs font-medium" [for]="t.id + '-nc'">Category</label>
+                    <select hrInput [id]="t.id + '-nc'" name="category" [ngModel]="newCategory()" (ngModelChange)="newCategory.set($event)">
+                      @for (cat of categories; track cat) {
+                        <option [value]="cat">{{ category[cat] }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div>
+                    <label class="text-xs font-medium" [for]="t.id + '-no'">Due (days ±)</label>
+                    <input hrInput [id]="t.id + '-no'" type="number" step="1" name="offset" [ngModel]="newOffset()" (ngModelChange)="newOffset.set($event)" />
+                  </div>
+                </div>
+                <label class="text-xs font-medium" [for]="t.id + '-na'">Done by</label>
+                <input hrInput [id]="t.id + '-na'" name="assignee" [ngModel]="newAssignee()" (ngModelChange)="newAssignee.set($event)" />
+                <div class="flex justify-end gap-2"><button hrBtn type="button" variant="ghost" size="sm" (click)="addingTo.set(null)">Cancel</button><button hrBtn type="submit" size="sm">Add task</button></div>
+              </form>
+            } @else {
+              <div class="border-t p-3"><button hrBtn variant="ghost" size="sm" (click)="openAdd(t.id)"><svg [lucideIcon]="icons.Plus"></svg> Add task</button></div>
+            }
+          </section>
+        }
+      </section>
+    }
+  }
+
+  @if (selected(); as c) {
+    @let p = progress(c);
+    @let block = blocker(c);
+    <hr-detail-sheet [title]="(c.kind === 'onboarding' ? 'Onboarding · ' : 'Exit · ') + c.id" [description]="person(c.employeeId) ? person(c.employeeId)!.firstName + ' ' + person(c.employeeId)!.lastName : ''" (closed)="selectedId.set(null)">
+      <dl hrDetailList>
+        <div hrDetail label="Employee"><hr-person [employee]="person(c.employeeId)" [sub]="person(c.employeeId) ? deptName(person(c.employeeId)!.departmentId) : ''" /></div>
+        @if (c.departure; as d) {
+          <div hrDetail label="Departure">{{ formatDate(d.date, "long") }}</div>
+          <div hrDetail label="Type">{{ departure[d.type] }}</div>
+          <div hrDetail label="Reason">{{ d.reason }}</div>
+        } @else {
+          <div hrDetail label="Started">{{ formatDate(c.startDate) }}</div>
+        }
+        <div hrDetail label="Progress">{{ p.closed }} of {{ p.total }} tasks closed ({{ p.percent }}%)</div>
+        <div hrDetail label="Status"><hr-request-status [status]="c.status" /></div>
+      </dl>
+
+      @for (g of grouped(c); track g.cat) {
+        <h3 class="mt-5 mb-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{{ category[g.cat] }}</h3>
+        <ul class="divide-y rounded-lg border">
+          @for (t of g.tasks; track t.id) {
+            <li class="flex items-start gap-3 px-3 py-2.5">
+              <span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border" [class]="t.status === 'done' ? 'border-primary bg-primary text-primary-foreground' : t.status === 'waived' ? 'border-dashed bg-muted' : ''" aria-hidden="true">
+                @if (t.status === "done") {
+                  <svg [lucideIcon]="icons.Check" class="size-3"></svg>
+                }
+              </span>
+              <span class="min-w-0 flex-1 text-sm">
+                <span class="block" [class.line-through]="t.status === 'waived'" [class.text-muted-foreground]="t.status !== 'open'">{{ t.title }}</span>
+                <span class="block text-xs text-muted-foreground">
+                  {{ t.assignee }} · due {{ formatDate(t.dueDate, "dayMonth") }}
+                  @if (t.status === "open" && t.dueDate < today) {
+                    <span class="text-destructive">· overdue</span>
+                  }
+                  @if (t.status === "done") {
+                    · done {{ formatDate(t.completedDate, "dayMonth") }} by {{ t.completedBy }}
+                  }
+                  @if (t.status === "waived") {
+                    · waived: {{ t.waiveReason }}
+                  }
+                </span>
+              </span>
+              @if (c.status === "in_progress") {
+                <span class="flex shrink-0 gap-1">
+                  @if (t.status === "open") {
+                    <button hrBtn variant="ghost" size="icon-sm" (click)="assigning.set(t)" [attr.aria-label]="'Assign ' + t.title"><svg [lucideIcon]="icons.Pencil"></svg></button>
+                    <button hrBtn variant="ghost" size="sm" (click)="waiving.set(t)" [attr.aria-label]="'Waive ' + t.title">Waive</button>
+                    <button hrBtn variant="outline" size="sm" (click)="complete(c, t)" [attr.aria-label]="'Mark ' + t.title + ' done'">Done</button>
+                  } @else {
+                    <button hrBtn variant="ghost" size="icon-sm" (click)="reopen(c, t)" [attr.aria-label]="'Reopen ' + t.title"><svg [lucideIcon]="icons.Undo"></svg></button>
+                  }
+                </span>
+              }
+            </li>
+          }
+        </ul>
+      }
+
+      @if (c.status === "in_progress") {
+        <ng-container footer>
+          @if (block) {
+            <p class="mr-auto text-xs text-muted-foreground">{{ block }}</p>
+          } @else if (c.kind === "offboarding" && c.departure) {
+            <p class="mr-auto text-xs text-muted-foreground">{{ c.departure.date <= today ? "Closing deactivates the employee now." : "Access is deactivated on " + formatDate(c.departure.date) + "." }}</p>
+          }
+          <button hrBtn (click)="close(c)" [disabled]="!!block">{{ c.kind === "offboarding" ? "Complete exit" : "Complete onboarding" }}</button>
+        </ng-container>
+      } @else if (c.kind === "onboarding") {
+        <ng-container footer><a hrBtn variant="outline" [routerLink]="['/people/employees', c.employeeId]">Open profile</a></ng-container>
+      }
+    </hr-detail-sheet>
+  }
+
+  @if (waiving(); as t) {
+    <hr-reason-dialog [title]="'Waive · ' + t.title" description="Waived tasks count as closed. The reason is kept on the checklist." submitLabel="Waive task" [reasonRequired]="true" (confirmed)="waive($event)" (closed)="waiving.set(null)" />
+  }
+  @if (assigning(); as t) {
+    <hr-task-assign-dialog [checklistId]="selected()!.id" [task]="t" (closed)="assigning.set(null)" />
+  }
+  @if (starting(); as k) {
+    <hr-start-checklist-dialog [kind]="k" (closed)="starting.set(null)" />
+  }
+</hr-guarded>

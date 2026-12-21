@@ -1,0 +1,219 @@
+<hr-guarded path="/talent/performance" title="Performance">
+  <hr-page-header title="Performance" [breadcrumbs]="[{ label: 'Talent' }, { label: 'Performance' }]">
+    <ng-container description>
+      <span>{{ isHr() ? "Review cycles, weighted criteria, manager reviews and improvement plans." : "Reviews you are assigned to and your team's improvement plans." }}</span><hr-demo-tag />
+    </ng-container>
+    @if (isHr()) {
+      <button actions hrBtn size="lg" (click)="creatingCycle.set(true)"><svg [lucideIcon]="icons.Plus"></svg> New cycle</button>
+    }
+  </hr-page-header>
+
+  <hr-tabs label="Performance sections" [tabs]="tabs()" [(value)]="tab" />
+
+  @switch (tab()) {
+    @case ("reviews") {
+      <section hrTabPanel="reviews" class="!pt-4">
+        <div class="mb-4 grid gap-4 lg:grid-cols-[1fr_2fr]">
+          <section class="card p-4" aria-labelledby="cycle-title">
+            <hr-select label="Review cycle" [options]="cycleOptions()" [value]="cycleId()" (valueChange)="set(cycleId, $event)" />
+            @let c = cycle();
+            <h2 id="cycle-title" class="sr-only">{{ c.name }}</h2>
+            <dl class="mt-3 grid grid-cols-2 gap-2 text-xs">
+              <div><dt class="text-muted-foreground">Self-evaluations due</dt><dd class="font-medium">{{ formatDate(c.selfDue) }}</dd></div>
+              <div><dt class="text-muted-foreground">Manager reviews due</dt><dd class="font-medium">{{ formatDate(c.managerDue) }}</dd></div>
+            </dl>
+            <p class="mt-3 mb-1.5 text-xs font-medium text-muted-foreground">{{ c.weighted ? "Weighted criteria" : "Criteria" }}</p>
+            <ul class="space-y-1 text-sm">
+              @for (cr of c.criteria; track cr.id) {
+                <li class="flex justify-between gap-2">
+                  <span>{{ cr.name }}</span>
+                  @if (c.weighted) {
+                    <span class="text-muted-foreground tabular-nums">{{ cr.weight }}%</span>
+                  }
+                </li>
+              }
+            </ul>
+            <div class="mt-3 flex items-center justify-between">
+              <hr-request-status [status]="c.status === 'open' ? 'open' : 'closed'" />
+              @if (isHr() && c.status === "open") {
+                <button hrBtn variant="outline" size="sm" (click)="closeCycle()">Close cycle</button>
+              }
+            </div>
+          </section>
+          <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <hr-stat-card label="Taking part" [value]="counts().total" [icon]="icons.Users" [hint]="isHr() ? 'Active staff in this cycle' : 'Assigned to you'" />
+            <hr-stat-card label="Self-evaluations" [value]="counts().self" [icon]="icons.Self" hint="Submitted by staff" />
+            <hr-stat-card label="Manager reviews" [value]="counts().manager" [icon]="icons.Review" hint="Scored by reviewers" />
+            <hr-stat-card label="Finalized" [value]="counts().finalized" [icon]="icons.Flag" hint="Visible to the employee" />
+          </div>
+        </div>
+
+        <section class="card" aria-label="Reviews">
+          <hr-toolbar>
+            <hr-search label="Search by name or staff ID" placeholder="Search name or staff ID" [value]="q()" (valueChange)="set(q, $event)" />
+            <hr-select class="sm:w-52" label="Status" [options]="statusOptions" [value]="statusFilter()" (valueChange)="set(statusFilter, $event)" />
+          </hr-toolbar>
+          @if (pageRows().length === 0) {
+            <hr-empty [title]="isHr() ? 'No reviews match these filters' : 'No reviews are assigned to you in this cycle'" />
+          } @else {
+            <div class="tbl-wrap">
+              <table class="tbl min-w-[900px]">
+                <caption class="sr-only">Reviews in {{ cycle().name }}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Employee</th>
+                    <th scope="col">Reviewer</th>
+                    <th scope="col" class="num">Self score</th>
+                    <th scope="col" class="num">Manager score</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of pageRows(); track row.review.id) {
+                    @let st = reviewState(row.review);
+                    <tr>
+                      <td><hr-person [employee]="row.employee" [sub]="row.employee!.position + ' · ' + deptName(row.employee!.departmentId)" /></td>
+                      <td class="text-slate-600">{{ reviewerName(row.review.reviewerId) }}</td>
+                      <td class="num">{{ score(row.review, "self") }}</td>
+                      <td class="num font-medium">{{ score(row.review) }}</td>
+                      <td><hr-status [tone]="state[st].tone">{{ state[st].label }}</hr-status></td>
+                      <td class="text-right">
+                        <button hrBtn variant="ghost" size="sm" (click)="selectedId.set(row.review.id)" [attr.aria-label]="'Open review for ' + row.employee!.firstName + ' ' + row.employee!.lastName">
+                          {{ actions.reviewRight(row.review).allowed && !row.review.manager ? "Score" : "Open" }}
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+          <hr-pagination [page]="current()" [pageSize]="pageSize" [total]="filtered().length" noun="reviews" (pageChange)="page.set($event)" />
+        </section>
+        <p class="mt-2 text-xs text-muted-foreground">Staff submit self-evaluations from their own workspace (not built yet). Scores are 1–5; the weighted score uses the cycle's weights.</p>
+      </section>
+    }
+
+    @case ("plans") {
+      <section hrTabPanel="plans" class="!pt-4">
+        <div class="card">
+          <div class="flex items-center justify-between border-b px-4 py-3">
+            <h2 class="text-sm font-semibold">Improvement plans</h2>
+            <button hrBtn variant="outline" size="sm" (click)="creatingPlan.set(true)"><svg [lucideIcon]="icons.Plus"></svg> New plan</button>
+          </div>
+          @if (plans().length === 0) {
+            <hr-empty title="No improvement plans" />
+          } @else {
+            <ul class="divide-y">
+              @for (p of plans(); track p.id) {
+                <li class="grid gap-3 p-4 md:grid-cols-[14rem_1fr_14rem] md:items-center">
+                  <hr-person [employee]="person(p.employeeId)" [sub]="'Owner: ' + reviewerName(p.owner)" />
+                  <div class="min-w-0 text-sm">
+                    <p>{{ p.objective }}</p>
+                    <p class="text-xs" [class]="p.status === 'open' && p.dueDate < today ? 'text-destructive' : 'text-muted-foreground'">
+                      Due {{ formatDate(p.dueDate) }}{{ p.status === "open" && p.dueDate < today ? " · overdue" : "" }}
+                    </p>
+                  </div>
+                  <div>
+                    @if (editingPlan() === p.id) {
+                      <form class="flex items-center gap-2" (submit)="$event.preventDefault(); saveProgress(p)">
+                        <label class="sr-only" [for]="p.id + '-pg'">Progress percent</label>
+                        <input [id]="p.id + '-pg'" type="range" min="0" max="100" step="5" class="flex-1 accent-[var(--primary)]" [ngModel]="planProgress()" (ngModelChange)="planProgress.set($event)" name="progress" />
+                        <span class="w-9 text-right text-sm tabular-nums">{{ planProgress() }}%</span>
+                        <button hrBtn type="submit" size="sm">Save</button>
+                      </form>
+                    } @else {
+                      <div class="flex items-center gap-2">
+                        <span class="block h-1.5 flex-1 overflow-hidden rounded-full bg-muted" role="progressbar" [attr.aria-valuenow]="p.progress" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Progress for ' + p.id">
+                          <span class="block h-full rounded-full" [class]="p.status === 'completed' ? 'bg-success-fg' : 'bg-primary'" [style.width.%]="p.progress"></span>
+                        </span>
+                        <span class="w-9 text-right text-sm tabular-nums">{{ p.progress }}%</span>
+                        @if (p.status === "open" && actions.planRight(p.employeeId)) {
+                          <button hrBtn variant="ghost" size="sm" (click)="openProgress(p)" [attr.aria-label]="'Update progress for ' + p.id">Update</button>
+                        } @else {
+                          <hr-request-status [status]="p.status === 'completed' ? 'completed' : 'open'" />
+                        }
+                      </div>
+                    }
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </section>
+    }
+  }
+
+  @if (selected(); as r) {
+    @let c = selectedCycle(r);
+    @let right = actions.reviewRight(r);
+    @let st = reviewState(r);
+    <hr-detail-sheet [title]="'Review · ' + (person(r.employeeId)?.firstName ?? '') + ' ' + (person(r.employeeId)?.lastName ?? '')" [description]="c.name" (closed)="selectedId.set(null)">
+      <div class="mb-4 flex items-center justify-between">
+        <hr-status [tone]="state[st].tone">{{ state[st].label }}</hr-status>
+        <span class="text-xs text-muted-foreground">Reviewer: {{ reviewerName(r.reviewerId) }}</span>
+      </div>
+      <div class="tbl-wrap rounded-lg border">
+        <table class="tbl">
+          <caption class="sr-only">Scores by criterion</caption>
+          <thead><tr><th scope="col">Criterion</th><th scope="col" class="num">Self</th><th scope="col" class="num">Manager</th></tr></thead>
+          <tbody>
+            @for (cr of c.criteria; track cr.id) {
+              <tr>
+                <td>{{ cr.name }}@if (c.weighted) {<span class="text-muted-foreground"> · {{ cr.weight }}%</span>}</td>
+                <td class="num">{{ r.self?.scores?.[cr.id] ?? "—" }}</td>
+                <td class="num font-medium">{{ r.manager?.scores?.[cr.id] ?? "—" }}</td>
+              </tr>
+            }
+            @if (c.weighted) {
+              <tr class="bg-muted/50"><th scope="row" class="text-left">Weighted score</th><td class="num">{{ score(r, "self") }}</td><td class="num font-semibold">{{ score(r) }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (r.self) {
+        <h3 class="mt-5 mb-1 text-sm font-semibold">Self-evaluation <span class="font-normal text-muted-foreground">· {{ formatDate(r.self.submittedDate) }}</span></h3>
+        <p class="text-sm text-slate-700">{{ r.self.comment }}</p>
+      }
+      @if (r.manager) {
+        <h3 class="mt-5 mb-1 text-sm font-semibold">Manager comments <span class="font-normal text-muted-foreground">· {{ formatDate(r.manager.submittedDate) }}</span></h3>
+        <p class="text-sm text-slate-700">{{ r.manager.comment }}</p>
+      }
+      @if (r.finalized) {
+        <p class="mt-5 rounded-lg bg-success-bg px-3 py-2 text-sm text-success-fg">Finalized {{ formatDate(r.finalized.date) }} by {{ reviewerName(r.finalized.by) }}. Visible to the employee.</p>
+      }
+      @if (pastReviews(r).length) {
+        <h3 class="mt-5 mb-1.5 text-sm font-semibold">Past finalized reviews</h3>
+        <ul class="divide-y rounded-lg border text-sm">
+          @for (h of pastReviews(r); track h.id) {
+            <li class="flex justify-between px-3 py-2"><span>{{ h.cycle }}</span><span class="tabular-nums">{{ h.score }} <span class="text-xs text-muted-foreground">· {{ formatDate(h.date, "dayMonth") }}</span></span></li>
+          }
+        </ul>
+      }
+
+      <ng-container footer>
+        @if (!right.allowed && !r.finalized) {
+          <p class="mr-auto text-xs text-muted-foreground">{{ right.reason }}</p>
+        }
+        @if (right.allowed) {
+          <button hrBtn [variant]="r.manager ? 'outline' : 'default'" (click)="scoring.set(r)">{{ r.manager ? "Edit scores" : "Score review" }}</button>
+        }
+        @if (canFinalize(r)) {
+          <button hrBtn (click)="finalize(r)">Finalize</button>
+        }
+      </ng-container>
+    </hr-detail-sheet>
+  }
+
+  @if (creatingCycle()) {
+    <hr-cycle-dialog (closed)="creatingCycle.set(false)" />
+  }
+  @if (scoring(); as r) {
+    <hr-score-dialog [review]="r" [cycle]="selectedCycle(r)" (closed)="scoring.set(null)" />
+  }
+  @if (creatingPlan()) {
+    <hr-plan-dialog (closed)="creatingPlan.set(false)" />
+  }
+</hr-guarded>
