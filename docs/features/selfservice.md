@@ -24,10 +24,12 @@
 | `ContactForm` | Permitted fields and emergency contacts |
 | `ScheduleWeek` | Workdays, holidays and days off |
 | `DocumentRequestForm` | Type, other type, reason |
+| `RequestTimeline` | Submitted, decided and ready, with dates and the reason |
 
 ## Behaviour
 
-- The home page shows links and simple facts: today's schedule, unread notifications, latest announcements and quick links for the user's role. Each tile loads on its own, so one failure does not empty the page.
+- The home page shows links and simple facts: today's schedule, leave balance, open tasks, unread notifications, latest announcements and quick links for the user's role. Each tile loads on its own, so one failure does not empty the page.
+- The leave tile reads `/me/leave-balances` (owner: Hong Thanbrathna) and the task tile reads `/me/checklist-tasks` (owner: Mom Sothireak).
 - Home calls the `/me` endpoints directly through `selfservice.api.ts`. It does not import other features.
 - Employment fields are shown as text, not as disabled inputs, with the note "Contact HR to change these details."
 - An account without an employee profile sees Home without the employee tiles.

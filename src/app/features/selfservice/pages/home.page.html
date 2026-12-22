@@ -1,0 +1,117 @@
+<hrms-page-header [heading]="'Welcome, ' + session.displayName()" />
+
+<div class="tiles">
+  @if (session.isEmployee()) {
+    <hrms-home-tile
+      heading="Today"
+      link="/me/attendance"
+      linkLabel="Open my attendance"
+      [loading]="schedule.isLoading()"
+      [failed]="!!schedule.error()"
+      (retry)="schedule.reload()"
+    >
+      <p>{{ today | hrmsDate }}</p>
+      <p class="fact">{{ todayText() }}</p>
+    </hrms-home-tile>
+
+    <hrms-home-tile
+      heading="Leave balance"
+      link="/me/leave"
+      linkLabel="Open my leave"
+      [loading]="balances.isLoading()"
+      [failed]="!!balances.error()"
+      (retry)="balances.reload()"
+    >
+      @if (balances.hasValue()) {
+        <ul>
+          @for (balance of balances.value(); track balance.id) {
+            <li class="split">
+              <span>{{ balance.leaveType.name }}</span>
+              <strong>{{ balance.availableDays | hrmsDays }}</strong>
+            </li>
+          } @empty {
+            <li>No leave balance for this year yet.</li>
+          }
+        </ul>
+      }
+    </hrms-home-tile>
+  }
+
+  <hrms-home-tile
+    heading="My tasks"
+    link="/me/tasks"
+    linkLabel="Open my tasks"
+    [loading]="tasks.isLoading()"
+    [failed]="!!tasks.error()"
+    (retry)="tasks.reload()"
+  >
+    <ul>
+      @for (task of nextTasks(); track task.id) {
+        <li>
+          {{ task.title }}
+          <span class="detail">
+            Due {{ task.dueDate | hrmsDate }}
+            @if (task.overdue) {
+              <hrms-status-chip status="OVERDUE" />
+            }
+          </span>
+        </li>
+      } @empty {
+        <li>Nothing to do right now.</li>
+      }
+    </ul>
+    @if (moreTasks() > 0) {
+      <p class="detail">And {{ moreTasks() }} more</p>
+    }
+  </hrms-home-tile>
+
+  <hrms-home-tile
+    heading="Notifications"
+    link="/notifications"
+    linkLabel="Open notifications"
+    [loading]="unread.isLoading()"
+    [failed]="!!unread.error()"
+    (retry)="unread.reload()"
+  >
+    @if (unread.hasValue()) {
+      <p class="fact">{{ unread.value() ? unread.value() + ' unread' : 'Nothing unread' }}</p>
+    }
+  </hrms-home-tile>
+
+  <hrms-home-tile
+    heading="Announcements"
+    link="/announcements"
+    linkLabel="Open announcements"
+    [loading]="announcements.isLoading()"
+    [failed]="!!announcements.error()"
+    (retry)="announcements.reload()"
+  >
+    @if (announcements.hasValue()) {
+      <ul>
+        @for (item of announcements.value(); track item.id) {
+          <li>
+            {{ item.title }}
+            <span class="detail">{{ item.publishedAt | hrmsDateTime }}</span>
+          </li>
+        } @empty {
+          <li>No announcements right now.</li>
+        }
+      </ul>
+    }
+  </hrms-home-tile>
+
+  @if (links().length) {
+    <hrms-home-tile heading="Quick links">
+      <ul>
+        @for (link of links(); track link.path) {
+          <li>
+            <a class="quick" [routerLink]="link.path">
+              <mat-icon aria-hidden="true">{{ link.icon }}</mat-icon>
+              {{ link.label }}
+            </a>
+          </li>
+        }
+      </ul>
+    </hrms-home-tile>
+  }
+</div>

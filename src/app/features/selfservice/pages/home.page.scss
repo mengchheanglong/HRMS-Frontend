@@ -1,0 +1,43 @@
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  gap: var(--hrms-space-4);
+}
+
+ul {
+  display: grid;
+  gap: var(--hrms-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+p {
+  margin: 0;
+}
+
+.fact {
+  font: var(--mat-sys-title-large);
+}
+
+.split {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--hrms-space-3);
+}
+
+.detail {
+  display: block;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.quick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hrms-space-2);
+}
+
+// The icon font has no size of its own, so it would follow the text.
+.quick mat-icon {
+  font-size: 1.5rem;
+}

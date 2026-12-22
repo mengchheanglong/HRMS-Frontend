@@ -1,0 +1,69 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { SessionStore } from '../../../core/services/session.store';
+import { HomePage } from './home.page';
+
+type User = Parameters<SessionStore['setUser']>[0];
+
+describe('HomePage', () => {
+  let fixture: ComponentFixture<HomePage>;
+  let server: HttpTestingController;
+
+  const open = (isEmployee: boolean) => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    TestBed.inject(SessionStore).setUser({
+      username: 'demo',
+      permissions: [],
+      employee: isEmployee ? { id: 'e-1', fullName: 'Demo Employee' } : null,
+    } as unknown as User);
+    server = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(HomePage);
+    fixture.detectChanges();
+  };
+  const settle = async () => {
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+  };
+  const tile = (name: string) =>
+    (fixture.nativeElement as HTMLElement).querySelector(`section[aria-label="${name}"]`);
+  const one = (path: string) => server.expectOne((request) => request.url === `/api/v1${path}`);
+
+  it('SELF-01 keeps the other tiles when one fails', async () => {
+    open(true);
+    one('/me/leave-balances').flush(null, { status: 500, statusText: 'Error' });
+    one('/me/checklist-tasks').flush({
+      data: [
+        { id: 't-2', title: 'Return the laptop', dueDate: '2027-02-01', overdue: false },
+        { id: 't-1', title: 'Sign the handbook', dueDate: '2027-01-04', overdue: true },
+      ],
+      meta: { page: 0, size: 20, totalElements: 2, totalPages: 1 },
+    });
+    await settle();
+
+    expect(tile('Leave balance')?.textContent).toContain('This could not be loaded.');
+    expect(tile('My tasks')?.textContent).toMatch(/Sign the handbook.*Overdue.*Return the laptop/s);
+
+    tile('Leave balance')?.querySelector('button')?.click();
+    await settle();
+    one('/me/leave-balances').flush({
+      data: [{ id: 'b-1', leaveType: { id: 'l-1', name: 'Annual leave' }, availableDays: '7.50' }],
+    });
+    await settle();
+    expect(tile('Leave balance')?.textContent).toContain('7.5 days');
+  });
+
+  it('SELF-01 hides the employee tiles from an account without an employee', async () => {
+    open(false);
+    await settle();
+
+    expect(tile('Today')).toBeNull();
+    expect(tile('Leave balance')).toBeNull();
+    expect(tile('My tasks')).not.toBeNull();
+    server.expectNone((request) => request.url === '/api/v1/me/leave-balances');
+    server.expectNone((request) => request.url === '/api/v1/me/work-schedule');
+  });
+});
