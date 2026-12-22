@@ -4,6 +4,7 @@
   @if (session.isEmployee()) {
     <hrms-home-tile
       heading="Today"
+      icon="schedule"
       link="/me/attendance"
       linkLabel="Open my attendance"
       [loading]="schedule.isLoading()"
@@ -16,6 +17,7 @@
 
     <hrms-home-tile
       heading="Leave balance"
+      icon="event_available"
       link="/me/leave"
       linkLabel="Open my leave"
       [loading]="balances.isLoading()"
@@ -39,6 +41,7 @@
 
   <hrms-home-tile
     heading="My tasks"
+    icon="checklist"
     link="/me/tasks"
     linkLabel="Open my tasks"
     [loading]="tasks.isLoading()"
@@ -67,6 +70,7 @@
 
   <hrms-home-tile
     heading="Notifications"
+    icon="notifications"
     link="/notifications"
     linkLabel="Open notifications"
     [loading]="unread.isLoading()"
@@ -79,7 +83,9 @@
   </hrms-home-tile>
 
   <hrms-home-tile
+    class="news"
     heading="Announcements"
+    icon="campaign"
     link="/announcements"
     linkLabel="Open announcements"
     [loading]="announcements.isLoading()"
@@ -101,8 +107,8 @@
   </hrms-home-tile>
 
   @if (links().length) {
-    <hrms-home-tile heading="Quick links">
-      <ul>
+    <hrms-home-tile class="wide" heading="Quick links">
+      <ul class="links">
         @for (link of links(); track link.path) {
           <li>
             <a class="quick" [routerLink]="link.path">

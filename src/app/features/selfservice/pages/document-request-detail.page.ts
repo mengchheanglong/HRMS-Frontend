@@ -56,79 +56,97 @@ import { SelfserviceApi } from '../services/selfservice.api';
     } @else if (request.error()) {
       <hrms-error-state [error]="request.error()" (retry)="request.reload()" />
     } @else if (record(); as item) {
-      <dl>
-        <div>
-          <dt>Employee</dt>
-          <dd>{{ item.employee.fullName }} ({{ item.employee.staffNo }})</dd>
-        </div>
-        <div>
-          <dt>Department</dt>
-          <dd><hrms-value [text]="item.employee.departmentName" /></dd>
-        </div>
-        <div>
-          <dt>Position</dt>
-          <dd><hrms-value [text]="item.employee.positionTitle" /></dd>
-        </div>
-        <div class="wide">
-          <dt>Reason</dt>
-          <dd class="reason">{{ item.reason }}</dd>
-        </div>
-        @if (item.file) {
-          <div class="wide">
-            <dt>Uploaded document</dt>
-            <dd>{{ item.file.fileName }}</dd>
+      <div class="card">
+        <dl>
+          <div>
+            <dt>Employee</dt>
+            <dd>{{ item.employee.fullName }} ({{ item.employee.staffNo }})</dd>
           </div>
-        }
-      </dl>
-
-      <h2>Progress</h2>
-      <hrms-request-timeline [request]="item" />
-
-      @if (item.status === 'PENDING' || item.status === 'APPROVED') {
-        @if (isOwn()) {
-          <p class="note">
-            This is your own request. Another member of HR must decide and prepare it.
-          </p>
-        } @else {
-          @if (item.type === 'SALARY_CERTIFICATE') {
-            <p class="note">
-              HR cannot see salaries. Ask a payroll officer to prepare this document, then upload it
-              here.
-            </p>
-          }
-          @if (item.status === 'PENDING') {
-            <div class="hrms-actions">
-              <button matButton="filled" type="button" [disabled]="busy()" (click)="approve(item)">
-                Approve request
-              </button>
-              <button matButton="outlined" type="button" [disabled]="busy()" (click)="reject(item)">
-                Reject request
-              </button>
+          <div>
+            <dt>Department</dt>
+            <dd><hrms-value [text]="item.employee.departmentName" /></dd>
+          </div>
+          <div>
+            <dt>Position</dt>
+            <dd><hrms-value [text]="item.employee.positionTitle" /></dd>
+          </div>
+          <div class="wide">
+            <dt>Reason</dt>
+            <dd class="reason">{{ item.reason }}</dd>
+          </div>
+          @if (item.file) {
+            <div class="wide">
+              <dt>Uploaded document</dt>
+              <dd>{{ item.file.fileName }}</dd>
             </div>
+          }
+        </dl>
+
+        <h2>Progress</h2>
+        <hrms-request-timeline [request]="item" />
+
+        @if (item.status === 'PENDING' || item.status === 'APPROVED') {
+          @if (isOwn()) {
+            <p class="note">
+              This is your own request. Another member of HR must decide and prepare it.
+            </p>
           } @else {
-            <form (submit)="fulfill(item, $event)" novalidate>
-              <hrms-file-upload
-                label="Finished document"
-                accept=".pdf,.jpg,.jpeg,.png"
-                [formControl]="file"
-              />
-              <button matButton="filled" type="submit" [disabled]="busy()">
-                {{ busy() ? 'Uploading' : 'Upload and finish' }}
-              </button>
-            </form>
+            @if (item.type === 'SALARY_CERTIFICATE') {
+              <p class="note">
+                HR cannot see salaries. Ask a payroll officer to prepare this document, then upload
+                it here.
+              </p>
+            }
+            @if (item.status === 'PENDING') {
+              <div class="hrms-actions">
+                <button
+                  matButton="filled"
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="approve(item)"
+                >
+                  Approve request
+                </button>
+                <button
+                  matButton="outlined"
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="reject(item)"
+                >
+                  Reject request
+                </button>
+              </div>
+            } @else {
+              <form (submit)="fulfill(item, $event)" novalidate>
+                <hrms-file-upload
+                  label="Finished document"
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  [formControl]="file"
+                />
+                <button matButton="filled" type="submit" [disabled]="busy()">
+                  {{ busy() ? 'Uploading' : 'Upload and finish' }}
+                </button>
+              </form>
+            }
           }
         }
-      }
+      </div>
     } @else {
       <hrms-loading-lines />
     }
   `,
   styles: `
+    .card {
+      max-width: 60rem;
+      padding: var(--hrms-space-4);
+      border: 1px solid var(--mat-sys-outline-variant);
+      border-radius: var(--mat-sys-corner-medium);
+      background: var(--mat-sys-surface);
+    }
     dl {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
       gap: var(--hrms-space-4);
-      max-width: 60rem;
       margin: 0;
     }
     .wide {
