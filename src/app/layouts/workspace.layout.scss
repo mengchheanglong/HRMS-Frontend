@@ -1,3 +1,5 @@
+@use '@angular/material' as mat;
+
 :host {
   display: flex;
   flex-direction: column;
@@ -24,9 +26,23 @@ mat-toolbar {
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: var(--hrms-space-2);
   padding: 0 var(--hrms-space-2);
   font: var(--mat-sys-title-medium);
+  font-weight: 700;
+  color: var(--mat-sys-on-surface);
   text-decoration: none;
+}
+
+.mark {
+  padding: var(--hrms-space-2);
+  border-radius: var(--mat-sys-corner-small);
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+  font-size: 0.75rem;
+  line-height: 1;
 }
 
 .space {
@@ -45,11 +61,30 @@ mat-sidenav-container {
 
 mat-sidenav {
   width: 16.5rem;
+  padding: 0 var(--hrms-space-3) var(--hrms-space-4);
+  border-right: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 0;
+}
+
+nav {
+  @include mat.list-overrides(
+    (
+      active-indicator-shape: 0.5rem,
+      list-item-one-line-container-height: 2.75rem,
+      list-item-label-text-size: 0.875rem,
+      list-item-leading-icon-size: 1.25rem,
+    )
+  );
+
+  [aria-current='page'] {
+    font-weight: 600;
+  }
 }
 
 nav h2 {
   margin: var(--hrms-space-4) var(--hrms-space-4) 0;
-  font: var(--mat-sys-label-medium);
+  font: var(--mat-sys-label-small);
+  text-transform: uppercase;
   color: var(--mat-sys-on-surface-variant);
 }
 
