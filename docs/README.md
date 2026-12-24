@@ -24,13 +24,13 @@ Each file lists the screens, components and behaviour. The linked backend file d
 | [employee](features/employee.md) | Khemrak Pasey | [employee](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/employee.md) |
 | [organization](features/organization.md) | Khemrak Pasey | [organization](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/organization.md) |
 | [employment](features/employment.md) | Khemrak Pasey | [employment](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/employment.md) |
-| [contract](features/contract.md) | Khemrak Pasey | [contract](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/contract.md) |
+| [contract](features/contract.md) | Mom Sothireak | [contract](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/contract.md) |
 | [document](features/document.md) | Mom Sothireak | [document](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/document.md) |
-| [attendance](features/attendance.md) | Hong Thanbrathna | [attendance](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/attendance.md) |
+| [attendance](features/attendance.md) | Mom Sothireak | [attendance](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/attendance.md) |
 | [leave](features/leave.md) | Hong Thanbrathna | [leave](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/leave.md) |
 | [selfservice](features/selfservice.md) | Vy Seoul | [selfservice](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/selfservice.md) |
 | [notification](features/notification.md) | Vy Seoul | [notification](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/notification.md) |
-| [report](features/report.md) | Mom Sothireak | [report](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/report.md) |
+| [report](features/report.md) | Long Mengchheang | [report](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/report.md) |
 | [integration](features/integration.md) | Long Mengchheang | [integration](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/integration.md) |
 
 ### Extras

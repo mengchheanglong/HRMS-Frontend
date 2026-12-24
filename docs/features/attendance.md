@@ -1,6 +1,6 @@
 # attendance: schedules and attendance
 
-**Owner:** Hong Thanbrathna · **Requirements:** HRMS08 and HRMS09 (FR-HRMS-08-01 to 08-04, 09-01 to 09-06) · **Folder:** `src/app/features/attendance`
+**Owner:** Mom Sothireak · **Requirements:** HRMS08 and HRMS09 (FR-HRMS-08-01 to 08-04, 09-01 to 09-06) · **Folder:** `src/app/features/attendance`
 
 **API contract:** [attendance in HRMS-Backend](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/attendance.md). It defines every endpoint, field, rule and error code used here.
 

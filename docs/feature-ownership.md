@@ -8,11 +8,13 @@ Each owner builds a feature in both repositories. Feature names are the same as 
 
 | Owner | Required | Extras | Shared responsibility |
 | --- | --- | --- | --- |
-| Long Mengchheang | `integration` (new) | `benefit`, `payroll` (on hold) | Cross-module review |
+| Long Mengchheang | `integration` (new), `report` | `benefit`, other reports, `payroll` (on hold) | Cross-module review |
 | Vy Seoul | `selfservice`, `notification` | Announcements | `core/`, `shared/`, `layouts/`, routes, styles, build files |
-| Khemrak Pasey | `employee`, `organization`, `employment` (new), `contract` | Academic profiles, `promotion` | |
-| Hong Thanbrathna | `auth`, `administration`, `attendance`, `leave` | Overtime, leave calendar | Reviews guards and interceptors |
-| Mom Sothireak | `document` (new), `report` | `recruitment`, `lifecycle`, `performance`, `training`, other reports | |
+| Khemrak Pasey | `employee`, `organization`, `employment` (new) | Academic profiles, `promotion` | |
+| Hong Thanbrathna | `auth`, `administration`, `leave` | Leave calendar | Reviews guards and interceptors |
+| Mom Sothireak | `attendance`, `contract`, `document` (new) | Overtime, `recruitment`, `lifecycle`, `performance`, `training` | |
+
+Each owner has 15 to 18 required requirements; the count is in the [backend ownership document](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/module-ownership.md#1-owners).
 
 Never remove an extra because the specification does not mention it. Ask the team first.
 
