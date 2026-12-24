@@ -3,7 +3,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { ApiResponse } from '../../shared/models/api.model';
 import { API_URL } from '../config/api';
 
-/** Unread notifications, shown on the bell. The notification feature decides when to refresh it. */
+/** Unread notifications, shown on the bell. The workspace layout refreshes it every minute, and the notification feature after a change. */
 @Injectable({ providedIn: 'root' })
 export class NotificationCountStore {
   private readonly http = inject(HttpClient);
