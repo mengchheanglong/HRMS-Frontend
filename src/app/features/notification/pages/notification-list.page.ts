@@ -74,7 +74,7 @@ import { NotificationApi } from '../services/notification.api';
         [message]="
           filtered()
             ? 'Clear the filters to see all notifications.'
-            : 'Updates about your requests and announcements appear here.'
+            : 'Updates about your requests appear here.'
         "
       />
     } @else {

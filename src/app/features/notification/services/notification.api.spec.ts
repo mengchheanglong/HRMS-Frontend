@@ -24,24 +24,4 @@ describe('NotificationApi', () => {
     server.expectOne('/api/v1/me/notifications?page=0&size=20&unread=true');
     server.expectOne('/api/v1/me/notifications?page=1&size=20');
   });
-
-  it('NOT-04 sends the version with an update and publishes without a body', () => {
-    api
-      .update('a-1', {
-        title: 'Title',
-        body: 'Text',
-        audience: 'ALL',
-        departmentIds: [],
-        employeeIds: [],
-        expiresOn: null,
-        version: 3,
-      })
-      .subscribe();
-    api.publish('a-1').subscribe();
-
-    const update = server.expectOne('/api/v1/announcements/a-1');
-    expect(update.request.method).toBe('PUT');
-    expect(update.request.body.version).toBe(3);
-    expect(server.expectOne('/api/v1/announcements/a-1/publish').request.body).toBeNull();
-  });
 });
