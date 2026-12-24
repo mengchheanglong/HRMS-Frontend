@@ -96,6 +96,7 @@ export interface DocumentRequestQuery {
   status: readonly string[];
   type?: string | null;
   departmentId?: string | null;
+  employeeId?: string | null;
 }
 
 /** The fields that Home shows from other modules' `/me` endpoints. */

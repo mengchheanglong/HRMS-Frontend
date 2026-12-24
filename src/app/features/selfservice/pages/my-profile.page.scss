@@ -38,6 +38,14 @@ dd {
   overflow-wrap: anywhere;
 }
 
+.notice {
+  margin: 0 0 var(--hrms-space-4);
+  padding: var(--hrms-space-3);
+  border-radius: var(--mat-sys-corner-small);
+  background: var(--hrms-warning-surface);
+  color: var(--hrms-warning);
+}
+
 .failure {
   margin-bottom: var(--hrms-space-4);
   color: var(--mat-sys-error);

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
@@ -10,12 +10,15 @@ import {
   TableColumn,
 } from '../../../shared/components/data-table.component';
 import { FilterBarComponent, FilterValues } from '../../../shared/components/filter-bar.component';
+import { EmployeePickerComponent } from '../../../shared/components/employee-picker.component';
 import { DepartmentSelectComponent } from '../../../shared/components/option-select.components';
 import { PageHeaderComponent } from '../../../shared/components/page-header.component';
 import { StatusChipComponent } from '../../../shared/components/status-chip.component';
+import { EmployeeSummary } from '../../../shared/models/api.model';
 import { HrmsDateTimePipe } from '../../../shared/pipes/display.pipes';
 import { codeLabel } from '../../../shared/utils/labels';
 import { injectListQuery } from '../../../shared/utils/list-query';
+import { waitingTime } from '../components/elapsed';
 import { requestLabel } from '../components/request-label.pipe';
 import {
   DOCUMENT_REQUEST_STATUSES,
@@ -42,6 +45,7 @@ function statusFilter(value: string | undefined): readonly string[] {
     CellDirective,
     DataTableComponent,
     DepartmentSelectComponent,
+    EmployeePickerComponent,
     FilterBarComponent,
     PageHeaderComponent,
     StatusChipComponent,
@@ -49,7 +53,11 @@ function statusFilter(value: string | undefined): readonly string[] {
   ],
   template: `
     <hrms-page-header heading="Document requests" />
-    <hrms-filter-bar [form]="filters" (filters)="applied.set($event)">
+    <hrms-filter-bar
+      [form]="filters"
+      [privateFields]="['employeeId']"
+      (filters)="applied.set($event)"
+    >
       <mat-form-field>
         <mat-label>Status</mat-label>
         <mat-select [formControl]="filters.controls.status">
@@ -70,6 +78,7 @@ function statusFilter(value: string | undefined): readonly string[] {
         </mat-select>
       </mat-form-field>
       <hrms-department-select label="Department" [formControl]="filters.controls.departmentId" />
+      <hrms-employee-picker label="Employee" [formControl]="employee" />
     </hrms-filter-bar>
     <hrms-data-table
       caption="Document requests"
@@ -112,7 +121,10 @@ export class DocumentRequestQueuePage {
     status: OPEN,
     type: '',
     departmentId: new FormControl<string | null>(null),
+    employeeId: new FormControl<string | null>(null),
   });
+  /** The picker holds a person; the filter needs only the ID. It stays out of the address. */
+  protected readonly employee = new FormControl<EmployeeSummary | null>(null);
   /** Null until the filter bar has read the address, so the list loads once. */
   protected readonly applied = signal<FilterValues | null>(null);
 
@@ -127,6 +139,7 @@ export class DocumentRequestQueuePage {
             status: statusFilter(applied['status']),
             type: applied['type'] ?? null,
             departmentId: applied['departmentId'] ?? null,
+            employeeId: applied['employeeId'] ?? null,
           }
         : undefined;
     },
@@ -140,6 +153,20 @@ export class DocumentRequestQueuePage {
     { key: 'employee', label: 'Employee', value: (row) => row.employee.fullName },
     { key: 'department', label: 'Department', value: (row) => row.employee.departmentName },
     { key: 'createdAt', label: 'Submitted', sortable: true },
+    { key: 'waiting', label: 'Waiting', value: (row) => waitingTime(row) },
     { key: 'status', label: 'Status' },
   ];
+
+  constructor() {
+    const { employeeId } = this.filters.controls;
+    this.employee.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((employee) => employeeId.setValue(employee?.id ?? null));
+    // Clear filters resets the ID, so empty the picker too.
+    employeeId.valueChanges.pipe(takeUntilDestroyed()).subscribe((id) => {
+      if (!id && this.employee.value) {
+        this.employee.reset(null, { emitEvent: false });
+      }
+    });
+  }
 }

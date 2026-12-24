@@ -20,10 +20,13 @@ import { HrmsDatePipe } from '../../../shared/pipes/display.pipes';
 import { fromIsoDate, todayInPhnomPenh, toIsoDate } from '../../../shared/utils/dates';
 import { codeLabel } from '../../../shared/utils/labels';
 import { ContactFormComponent } from '../components/contact-form.component';
+import { dayCount, daysBetween } from '../components/elapsed';
 import { LoadingLinesComponent } from '../components/loading-lines.component';
 import { ScheduleWeekComponent } from '../components/schedule-week.component';
 import { UpdateMyContactRequest } from '../models/selfservice.model';
 import { SelfserviceApi } from '../services/selfservice.api';
+
+const CONTRACT_NOTICE_DAYS = 60;
 
 /** Monday to Sunday of the week that is `offset` weeks away from the given day. */
 export function weekOf(today: string, offset: number): { from: string; to: string } {
@@ -61,6 +64,17 @@ export class MyProfilePage implements HasUnsavedChanges {
   protected readonly contract = rxResource({ stream: () => this.api.contract() });
 
   private readonly today = todayInPhnomPenh();
+  /** Shown when the contract ends within 60 days. */
+  protected readonly contractEnds = computed(() => {
+    const end = this.contract.hasValue() ? this.contract.value()?.endDate : null;
+    const days = end ? daysBetween(this.today, end) : -1;
+    return days < 0 || days > CONTRACT_NOTICE_DAYS
+      ? null
+      : days === 0
+        ? 'today'
+        : `in ${dayCount(days)}`;
+  });
+
   protected readonly weekOffset = signal(0);
   protected readonly week = computed(() => weekOf(this.today, this.weekOffset()));
   protected readonly schedule = rxResource({

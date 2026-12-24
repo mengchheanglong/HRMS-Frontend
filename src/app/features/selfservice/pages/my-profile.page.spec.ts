@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { provideRouter } from '@angular/router';
 import { errorInterceptor } from '../../../core/interceptors/error.interceptor';
+import { fromIsoDate, todayInPhnomPenh, toIsoDate } from '../../../shared/utils/dates';
 import { MyContractResponse, MyProfileResponse } from '../models/selfservice.model';
 import { MyProfilePage, weekOf } from './my-profile.page';
 
@@ -75,6 +76,27 @@ describe('MyProfilePage', () => {
     });
     expect(element().textContent).toContain('Fixed term');
     expect(element().textContent).toContain('2 Feb 2027');
+  });
+
+  it.each([
+    [0, 'Your contract ends today'],
+    [1, 'Your contract ends in 1 day,'],
+    [60, 'Your contract ends in 60 days'],
+    [61, null],
+  ])('SELF-01 with %i days left on the contract shows "%s"', async (days, expected) => {
+    const end = fromIsoDate(todayInPhnomPenh()) as Date;
+    end.setDate(end.getDate() + days);
+    await open({
+      contractNo: 'C-1',
+      type: 'FIXED_TERM',
+      startDate: '2025-02-03',
+      endDate: toIsoDate(end),
+      status: 'ACTIVE',
+    });
+    const notice = element().querySelector('.notice')?.textContent ?? null;
+    expect(expected === null ? notice : notice?.includes(expected)).toBe(
+      expected === null ? null : true,
+    );
   });
 
   it('SELF-01 says so when there is no active contract', async () => {

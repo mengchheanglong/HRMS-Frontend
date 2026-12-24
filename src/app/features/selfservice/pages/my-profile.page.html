@@ -80,6 +80,12 @@
   } @else if (contract.isLoading()) {
     <hrms-loading-lines />
   } @else if (contract.value(); as current) {
+    @if (contractEnds(); as when) {
+      <p class="notice">
+        Your contract ends {{ when }}, on {{ current.endDate | hrmsDate }}. Contact HR about the
+        next step.
+      </p>
+    }
     <dl>
       <div>
         <dt>Contract number</dt>

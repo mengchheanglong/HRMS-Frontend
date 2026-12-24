@@ -33,6 +33,8 @@
 - Home calls the `/me` endpoints directly through `selfservice.api.ts`. It does not import other features.
 - Employment fields are shown as text, not as disabled inputs, with the note "Contact HR to change these details."
 - An account without an employee profile sees Home without the employee tiles.
+- My profile warns when the contract ends within 60 days.
+- The HR queue shows how long each open request has waited, and filters by status, document, department and employee.
 - Links to leave, attendance and payslips open those features' pages.
 
 ## Tests

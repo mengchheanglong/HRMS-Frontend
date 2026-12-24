@@ -1,11 +1,13 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { errorInterceptor } from '../../../core/interceptors/error.interceptor';
 import { SessionStore } from '../../../core/services/session.store';
+import { EmployeePickerComponent } from '../../../shared/components/employee-picker.component';
 import { DocumentRequestResponse } from '../models/selfservice.model';
 import { DocumentRequestDetailPage } from './document-request-detail.page';
 import { DocumentRequestQueuePage } from './document-request-queue.page';
@@ -115,6 +117,31 @@ describe('document request pages', () => {
     await settle();
 
     expect(element().textContent).toContain('Demo Employee');
+  });
+
+  it('SELF-05 filters the HR queue by employee, and Clear filters empties the field', async () => {
+    const first =
+      '/api/v1/document-requests?page=0&size=20&sort=createdAt,desc&status=PENDING&status=APPROVED';
+    await open('/document-requests');
+    server.expectOne(first).flush(page([pending]));
+    await settle();
+
+    const picker = harness.routeDebugElement?.query(By.directive(EmployeePickerComponent))
+      .componentInstance as { onSelect(employee: unknown): void };
+    picker.onSelect(pending.employee);
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    await settle();
+    server.expectOne(`${first}&employeeId=e-1`).flush(page([pending]));
+    await settle();
+    const field = element().querySelector<HTMLInputElement>('hrms-employee-picker input');
+    expect(field?.value).toContain('Demo Employee');
+    expect(TestBed.inject(Router).url).not.toContain('e-1');
+
+    button('Clear filters')?.click();
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    await settle();
+    server.expectOne(first).flush(page([]));
+    expect(field?.value).toBe('');
   });
 
   it('SELF-05 hides the decision on your own request', async () => {
