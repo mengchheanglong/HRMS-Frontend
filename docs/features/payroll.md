@@ -6,6 +6,8 @@
 
 `routes.ts` exports `PAYROLL_ROUTES`, `COMPENSATION_ROUTES`, `PAYROLL_ME_ROUTES`.
 
+> **Extra, kept from the first scope** (HRMS19, later phase). The required features come first; see [the plan](../feature-ownership.md#1-owners). **On hold:** the specification forbids salary data in the required version. Keep existing code and add no real screens until that rule is lifted.
+
 ## Screens
 
 | Route | Page | Access | Purpose |

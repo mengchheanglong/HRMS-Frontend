@@ -18,7 +18,7 @@ HRMS-Frontend/
 │   │   │   ├── models/
 │   │   │   └── utils/                Dates, form errors, HTTP parameters
 │   │   ├── layouts/                  WorkspaceLayout, AuthLayout, PublicLayout
-│   │   ├── features/                 17 features, same names as the backend modules
+│   │   ├── features/                 One folder per feature, same names as the backend modules
 │   │   ├── app.config.ts
 │   │   └── app.routes.ts
 │   ├── assets/

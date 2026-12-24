@@ -6,6 +6,8 @@
 
 `routes.ts` exports `PROMOTION_ROUTES`.
 
+> **Extra, kept from the first scope** (not named in the specification). The required features come first; see [the plan](../feature-ownership.md#1-owners).
+
 ## Screens
 
 | Route | Page | Access | Purpose |

@@ -1,6 +1,6 @@
 # UI guidelines
 
-Owner: Vy Seoul. These rules implement NFR-06 and keep 17 features looking like one product.
+Owner: Vy Seoul. These rules implement NFR-07 and keep all features looking like one product.
 
 ## 1. Layout
 
@@ -72,3 +72,5 @@ English only in this release. Use short, plain sentences and the same words ever
 - Never show salary in a list, a notification or a page title outside the payroll screens.
 - The leave calendar shows "On leave", never the type or reason.
 - Payroll pages state: "Illustrative calculation. Not certified payroll compliance software."
+- Leave out what a person may not see. Never write "hidden" or "restricted" next to an employee's record.
+- Leave screens state: "Demonstration policy, not an official entitlement."

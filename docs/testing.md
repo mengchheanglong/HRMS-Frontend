@@ -12,7 +12,7 @@ Do not test Angular Material or take snapshots of whole pages.
 
 ## 2. Conventions
 
-- Put the requirement ID in the test name: `it('LV-04 shows the available days when the balance is too low')`.
+- Put the requirement ID in the test name: `it('FR-HRMS-10-04 shows the available days when the balance is too low')`.
 - Mock HTTP with `HttpTestingController`; do not mock `HttpClient` by hand.
 - Find elements by role and label. Use `data-testid` only when there is no accessible name.
 - End-to-end files are `e2e/<feature>/<flow>.spec.ts`. Each test creates its own data and can run alone.
@@ -28,14 +28,27 @@ Do not test Angular Material or take snapshots of whole pages.
 
 ## 4. End-to-end flows
 
-These match the acceptance flows A1 to A9 in the HRMS-Backend testing guide.
+The required flows prove E2E-01 to 04 of the [HRMS-Backend testing guide](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/testing.md#5-acceptance-flows). The flows of the extras are written when the extra is built.
+
+### Required
 
 | File | Flow | Owner |
 | --- | --- | --- |
 | `auth/access.spec.ts` | A deactivated account loses access while signed in | Hong Thanbrathna |
-| `employee/create-and-contract.spec.ts` | Create an employee, add and renew a contract | Khemrak Pasey |
-| `attendance/day.spec.ts` | Check in, check out, HR correction, overtime approval | Hong Thanbrathna |
-| `leave/request.spec.ts` | 5 days available, take 2, 3 remain | Hong Thanbrathna |
+| `employee/register.spec.ts` | Draft, first appointment, supervisor | Khemrak Pasey |
+| `employment/separate.spec.ts` | Preview, separation, access ends, open matters listed | Khemrak Pasey |
+| `contract/successor.spec.ts` | Contract, file, successor | Khemrak Pasey |
+| `document/visibility.spec.ts` | Upload, new version, what the employee sees | Mom Sothireak |
+| `attendance/day.spec.ts` | Check in, check out, correction request and approval | Hong Thanbrathna |
+| `leave/request.spec.ts` | 5 days available, take 2, 3 remain; cancel, 5 again | Hong Thanbrathna |
+| `selfservice/hr-requests.spec.ts` | HR request from submit to download | Vy Seoul |
+| `selfservice/team.spec.ts` | An item moves to the new supervisor | Vy Seoul |
+| `report/export.spec.ts` | Screen, source list and CSV agree | Mom Sothireak |
+
+### Extras
+
+| File | Flow | Owner |
+| --- | --- | --- |
 | `payroll/run.spec.ts` | Gross 980, net 885, finalize, open the payslip as the employee | Long Mengchheang |
 | `recruitment/hire.spec.ts` | Public application to employee with checklist | Mom Sothireak |
 | `lifecycle/exit.spec.ts` | Departure, equipment return, clearance | Mom Sothireak |
@@ -43,7 +56,5 @@ These match the acceptance flows A1 to A9 in the HRMS-Backend testing guide.
 | `training/certificate.spec.ts` | Apply, approve, certificate | Mom Sothireak |
 | `promotion/transfer.spec.ts` | Approve and apply once | Khemrak Pasey |
 | `benefit/allowance.spec.ts` | Enroll, link the allowance, second link refused | Long Mengchheang |
-| `selfservice/documents.spec.ts` | Document request from submit to download | Vy Seoul |
-| `report/export.spec.ts` | Filter and export; currencies stay separate | Mom Sothireak |
 
 Run the main flows at 360 px and 1280 px. Go through each main form once with the keyboard only.

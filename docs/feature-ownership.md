@@ -4,25 +4,29 @@ Each owner builds a feature in both repositories. Feature names are the same as 
 
 ## 1. Owners
 
-| Owner | Features | Shared responsibility |
-| --- | --- | --- |
-| Long Mengchheang | `payroll`, `benefit` | Cross-module review |
-| Vy Seoul | `selfservice`, `notification` | `core/`, `shared/`, `layouts/`, routes, styles, build files |
-| Khemrak Pasey | `employee`, `organization`, `contract`, `promotion` | |
-| Hong Thanbrathna | `auth`, `attendance`, `leave`, `administration` | Reviews guards and interceptors |
-| Mom Sothireak | `recruitment`, `lifecycle`, `performance`, `training`, `report` | |
+13 features are **required** by the detailed HRMS specification of December 2026 and come first. The others are **extras**: they stay in the application with the same owner, and grow after the required part is finished.
 
-## 2. Foundation step
+| Owner | Required | Extras | Shared responsibility |
+| --- | --- | --- | --- |
+| Long Mengchheang | `integration` (new) | `benefit`, `payroll` (on hold) | Cross-module review |
+| Vy Seoul | `selfservice`, `notification` | Announcements | `core/`, `shared/`, `layouts/`, routes, styles, build files |
+| Khemrak Pasey | `employee`, `organization`, `employment` (new), `contract` | Academic profiles, `promotion` | |
+| Hong Thanbrathna | `auth`, `administration`, `attendance`, `leave` | Overtime, leave calendar | Reviews guards and interceptors |
+| Mom Sothireak | `document` (new), `report` | `recruitment`, `lifecycle`, `performance`, `training`, other reports | |
 
-Owner: Vy Seoul. One small pull request, merged before feature work starts. It creates every file that would otherwise cause conflicts.
+Never remove an extra because the specification does not mention it. Ask the team first.
 
-- [x] Angular workspace with routing, SCSS, strict mode, Angular Material theme, ECharts, Vitest and Playwright
-- [x] `core/`: session, guards, interceptors, and all permission codes from [security.md](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/security.md#4-permission-matrix)
-- [x] `shared/`: the parts listed in [architecture.md](architecture.md#7-shared-parts)
-- [x] The three layouts, with responsive navigation
-- [x] `app.routes.ts` with every prefix in section 3, and a `routes.ts` with a placeholder page in all 17 features
-- [x] `navigation.ts` with every menu entry
-- [x] Development proxy, mock data switch, `Dockerfile`, `nginx.conf`, CI workflow
+## 2. Foundation update
+
+The first foundation is on `main`: workspace, layouts, guards, interceptors, shared parts, routes and placeholders for 17 features. The new roles and features need one more small pull request by Vy Seoul, together with the backend's.
+
+- [ ] `core/config/permissions.ts`: the codes of [security.md](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/security.md#4-permission-matrix). Rename the changed ones and keep those of the extras
+- [ ] `navigation.ts` and the route guards use the new codes; `document-request:manage` becomes `hr-request:manage`
+- [ ] Folders, routes and menu entries for `employment`, `document` and `integration`, and for `/team`, `/decisions` and `/reminders`
+- [ ] A neutral page for `EMPLOYMENT_NOT_ACTIVE`
+- [ ] Sign out after 30 minutes without activity; the notice count does not extend the session
+- [ ] Shared types: `takeoverReason` in `Decision`, TXT in the upload check, 5 MB
+- [ ] Browser tests sign in with the new demo accounts
 
 ## 3. Route map
 
@@ -32,7 +36,7 @@ Owner: Vy Seoul. One small pull request, merged before feature work starts. It c
 | --- | --- | --- |
 | `/login`, `/change-password` | auth | Auth |
 | `/careers` | recruitment | Public |
-| `/home`, `/me/profile`, `/me/documents`, `/document-requests` | selfservice | Workspace |
+| `/home`, `/me/profile`, `/me/requests`, `/hr-requests`, `/team`, `/decisions` | selfservice | Workspace |
 | `/me/attendance`, `/me/overtime`, `/attendance`, `/overtime`, `/work-schedules`, `/holidays` | attendance | Workspace |
 | `/me/leave`, `/leave` | leave | Workspace |
 | `/me/payslips`, `/payroll`, `/compensations` | payroll | Workspace |
@@ -40,15 +44,18 @@ Owner: Vy Seoul. One small pull request, merged before feature work starts. It c
 | `/me/training`, `/training` | training | Workspace |
 | `/me/reviews`, `/performance` | performance | Workspace |
 | `/me/tasks`, `/lifecycle` | lifecycle | Workspace |
-| `/notifications`, `/announcements` | notification | Workspace |
+| `/notifications`, `/announcements`, `/reminders` | notification | Workspace |
 | `/employees`, `/subjects`, `/lecturer-qualifications` | employee | Workspace |
 | `/organization` | organization | Workspace |
+| `/appointments`, `/employees/:id/status` | employment | Workspace |
+| `/me/documents`, `/documents`, `/employees/:id/documents` | document | Workspace |
 | `/contracts` | contract | Workspace |
 | `/promotions` | promotion | Workspace |
 | `/recruitment` | recruitment | Workspace |
 | `/reports` | report | Workspace |
 | `/admin/users` | auth | Workspace |
 | `/admin/settings`, `/admin/audit` | administration | Workspace |
+| `/admin/integration` | integration | Workspace |
 
 ## 4. Conflict rules
 

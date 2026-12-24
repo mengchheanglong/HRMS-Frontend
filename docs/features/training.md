@@ -6,6 +6,8 @@
 
 `routes.ts` exports `TRAINING_ROUTES`, `TRAINING_ME_ROUTES`.
 
+> **Extra, kept from the first scope** (HRMS16, optional). The required features come first; see [the plan](../feature-ownership.md#1-owners).
+
 ## Screens
 
 | Route | Page | Access | Purpose |

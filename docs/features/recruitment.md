@@ -6,6 +6,8 @@
 
 `routes.ts` exports `CAREERS_ROUTES`, `RECRUITMENT_ROUTES`.
 
+> **Extra, kept from the first scope** (HRMS06, optional). The required features come first; see [the plan](../feature-ownership.md#1-owners).
+
 ## Screens
 
 | Route | Page | Access | Purpose |
