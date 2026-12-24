@@ -1,6 +1,6 @@
 # report: dashboard and reports
 
-**Owner:** Mom Sothireak · **Requirements:** HRMS24 (FR-HRMS-24-01 to 24-05) · **Folder:** `src/app/features/report`
+**Owner:** Long Mengchheang · **Requirements:** HRMS24 (FR-HRMS-24-01 to 24-05) · **Folder:** `src/app/features/report`
 
 **API contract:** [report in HRMS-Backend](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/report.md). It defines every endpoint, field, rule and error code used here.
 

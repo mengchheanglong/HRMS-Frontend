@@ -1,6 +1,6 @@
 # contract: employment contracts
 
-**Owner:** Khemrak Pasey · **Requirements:** HRMS04 (FR-HRMS-04-01 to 04-04) · **Folder:** `src/app/features/contract`
+**Owner:** Mom Sothireak · **Requirements:** HRMS04 (FR-HRMS-04-01 to 04-04) · **Folder:** `src/app/features/contract`
 
 **API contract:** [contract in HRMS-Backend](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/contract.md). It defines every endpoint, field, rule and error code used here.
 

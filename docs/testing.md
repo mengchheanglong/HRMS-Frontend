@@ -37,13 +37,13 @@ The required flows prove E2E-01 to 04 of the [HRMS-Backend testing guide](https:
 | `auth/access.spec.ts` | A deactivated account loses access while signed in | Hong Thanbrathna |
 | `employee/register.spec.ts` | Draft, first appointment, supervisor | Khemrak Pasey |
 | `employment/separate.spec.ts` | Preview, separation, access ends, open matters listed | Khemrak Pasey |
-| `contract/successor.spec.ts` | Contract, file, successor | Khemrak Pasey |
+| `contract/successor.spec.ts` | Contract, file, successor | Mom Sothireak |
 | `document/visibility.spec.ts` | Upload, new version, what the employee sees | Mom Sothireak |
-| `attendance/day.spec.ts` | Check in, check out, correction request and approval | Hong Thanbrathna |
+| `attendance/day.spec.ts` | Check in, check out, correction request and approval | Mom Sothireak |
 | `leave/request.spec.ts` | 5 days available, take 2, 3 remain; cancel, 5 again | Hong Thanbrathna |
 | `selfservice/hr-requests.spec.ts` | HR request from submit to download | Vy Seoul |
 | `selfservice/team.spec.ts` | An item moves to the new supervisor | Vy Seoul |
-| `report/export.spec.ts` | Screen, source list and CSV agree | Mom Sothireak |
+| `report/export.spec.ts` | Screen, source list and CSV agree | Long Mengchheang |
 
 ### Extras
 
