@@ -26,23 +26,11 @@ mat-toolbar {
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: var(--hrms-space-2);
   padding: 0 var(--hrms-space-2);
   font: var(--mat-sys-title-medium);
   font-weight: 700;
   color: var(--mat-sys-on-surface);
   text-decoration: none;
-}
-
-.mark {
-  padding: var(--hrms-space-2);
-  border-radius: var(--mat-sys-corner-small);
-  background: var(--mat-sys-primary);
-  color: var(--mat-sys-on-primary);
-  font-size: 0.75rem;
-  line-height: 1;
 }
 
 .space {
