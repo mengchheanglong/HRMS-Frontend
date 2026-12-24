@@ -1,0 +1,72 @@
+<hrms-page-header heading="My profile" />
+
+@if (profile.error()) {
+  <hrms-error-state [error]="profile.error()" (retry)="profile.reload()" />
+} @else if (!profile.hasValue()) {
+  <hrms-loading-lines />
+} @else {
+  @let person = profile.value();
+  <section aria-labelledby="work">
+    <h2 id="work">Work profile</h2>
+    <p class="note">
+      Something is not right? <a routerLink="/me/requests">Send HR a profile correction request.</a>
+    </p>
+    <dl>
+      <div>
+        <dt>Name</dt>
+        <dd>{{ person.fullName }}</dd>
+      </div>
+      <div>
+        <dt>Staff number</dt>
+        <dd>{{ person.staffNo }}</dd>
+      </div>
+      <div>
+        <dt>Work email</dt>
+        <dd><hrms-value [text]="person.workEmail" /></dd>
+      </div>
+      <div>
+        <dt>Unit</dt>
+        <dd><hrms-value [text]="person.department?.name" /></dd>
+      </div>
+      <div>
+        <dt>Position</dt>
+        <dd><hrms-value [text]="person.position?.name" /></dd>
+      </div>
+      <div>
+        <dt>Supervisor</dt>
+        <dd><hrms-value [text]="person.supervisor?.name" /></dd>
+      </div>
+      <div>
+        <dt>Status</dt>
+        <dd>
+          <hrms-status-chip [status]="person.status" />
+          since {{ person.statusEffectiveFrom | hrmsDate }}
+        </dd>
+      </div>
+      <div>
+        <dt>Private contact</dt>
+        <dd><hrms-value [text]="person.privateContact" /></dd>
+      </div>
+    </dl>
+  </section>
+}
+
+<section aria-labelledby="schedule">
+  <h2 id="schedule">Work schedule</h2>
+  <div class="week">
+    <button matButton type="button" (click)="weekOffset.set(weekOffset() - 1)">
+      Previous week
+    </button>
+    <span aria-live="polite">{{ week().from | hrmsDate }} to {{ week().to | hrmsDate }}</span>
+    <button matButton type="button" (click)="weekOffset.set(weekOffset() + 1)">Next week</button>
+  </div>
+  @if (schedule.error()) {
+    <hrms-error-state [error]="schedule.error()" (retry)="schedule.reload()" />
+  } @else if (!schedule.hasValue()) {
+    <hrms-loading-lines />
+  } @else if (schedule.value().days.length === 0) {
+    <p>No schedule for this week. Contact HR if this is not right.</p>
+  } @else {
+    <hrms-schedule-week [days]="schedule.value().days" />
+  }
+</section>

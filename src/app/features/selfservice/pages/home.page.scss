@@ -1,0 +1,58 @@
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(max(18rem, 30%), 100%), 1fr));
+  gap: var(--hrms-space-4);
+}
+
+ul {
+  display: grid;
+  gap: var(--hrms-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+p {
+  margin: 0;
+}
+
+.fact {
+  font: var(--mat-sys-headline-small);
+  font-weight: 700;
+}
+
+.split {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--hrms-space-3);
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.links {
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+}
+
+.quick {
+  display: flex;
+  align-items: center;
+  gap: var(--hrms-space-3);
+  padding: var(--hrms-space-3);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--mat-sys-corner-small);
+  color: var(--mat-sys-on-surface);
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--mat-sys-primary-container);
+  }
+
+  // The icon font has no size of its own, so it would follow the text.
+  mat-icon {
+    color: var(--mat-sys-primary);
+    font-size: 1.5rem;
+  }
+}

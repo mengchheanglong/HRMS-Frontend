@@ -151,19 +151,19 @@ export const routes: Routes = [
         loadChildren: () => import('./features/report/routes').then((m) => m.REPORT_ROUTES),
       },
       {
-        path: 'document-requests',
+        path: 'hr-requests',
         loadChildren: () =>
-          import('./features/selfservice/routes').then((m) => m.DOCUMENT_REQUEST_ROUTES),
+          import('./features/selfservice/routes').then((m) => m.HR_REQUEST_ROUTES),
       },
       {
         path: 'home',
         loadChildren: () => import('./features/selfservice/routes').then((m) => m.HOME_ROUTES),
       },
       {
-        path: 'me/documents',
+        path: 'me/requests',
         canActivate: [employeeGuard],
         loadChildren: () =>
-          import('./features/selfservice/routes').then((m) => m.DOCUMENT_ME_ROUTES),
+          import('./features/selfservice/routes').then((m) => m.HR_REQUEST_ME_ROUTES),
       },
       {
         path: 'me/profile',

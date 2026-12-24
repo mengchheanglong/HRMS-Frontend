@@ -1,0 +1,85 @@
+<hrms-page-header [heading]="'Welcome, ' + session.displayName()" />
+
+<div class="tiles">
+  @if (session.isEmployee()) {
+    <hrms-home-tile
+      heading="Today"
+      icon="schedule"
+      link="/me/attendance"
+      linkLabel="Open my attendance"
+      [loading]="schedule.isLoading()"
+      [failed]="!!schedule.error()"
+      (retry)="schedule.reload()"
+    >
+      <p>{{ today | hrmsDate }}</p>
+      <p class="fact">{{ todayText() }}</p>
+    </hrms-home-tile>
+
+    <hrms-home-tile
+      heading="Leave balance"
+      icon="event_available"
+      link="/me/leave"
+      linkLabel="Open my leave"
+      [loading]="balances.isLoading()"
+      [failed]="!!balances.error()"
+      (retry)="balances.reload()"
+    >
+      @if (balances.hasValue()) {
+        <ul>
+          @for (balance of balances.value(); track balance.id) {
+            <li class="split">
+              <span>{{ balance.leaveType.name }}</span>
+              <strong>{{ balance.availableDays | hrmsDays }}</strong>
+            </li>
+          } @empty {
+            <li>No leave balance for this year yet.</li>
+          }
+        </ul>
+      }
+    </hrms-home-tile>
+
+    <hrms-home-tile
+      heading="My requests"
+      icon="description"
+      link="/me/requests"
+      linkLabel="Open my requests"
+      [loading]="openRequests.isLoading()"
+      [failed]="!!openRequests.error()"
+      (retry)="openRequests.reload()"
+    >
+      @if (openRequests.hasValue()) {
+        @let open = openRequests.value().meta.totalElements;
+        <p class="fact">{{ open ? open + ' open' : 'Nothing open' }}</p>
+      }
+    </hrms-home-tile>
+  }
+
+  <hrms-home-tile
+    heading="Notifications"
+    icon="notifications"
+    link="/notifications"
+    linkLabel="Open notifications"
+    [loading]="unread.isLoading()"
+    [failed]="!!unread.error()"
+    (retry)="unread.reload()"
+  >
+    @if (unread.hasValue()) {
+      <p class="fact">{{ unread.value() ? unread.value() + ' unread' : 'Nothing unread' }}</p>
+    }
+  </hrms-home-tile>
+
+  @if (links().length) {
+    <hrms-home-tile class="wide" heading="Quick links">
+      <ul class="links">
+        @for (link of links(); track link.path) {
+          <li>
+            <a class="quick" [routerLink]="link.path">
+              <mat-icon aria-hidden="true">{{ link.icon }}</mat-icon>
+              {{ link.label }}
+            </a>
+          </li>
+        }
+      </ul>
+    </hrms-home-tile>
+  }
+</div>

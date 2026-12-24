@@ -2,17 +2,12 @@ import { Routes } from '@angular/router';
 import { Permissions } from '../../core/config/permissions';
 import { permissionGuard } from '../../core/guards/session.guards';
 
-/** Replace each placeholder with the page from docs/features/selfservice.md as you build it. */
-const placeholder = () =>
-  import('../../shared/components/placeholder.page').then((m) => m.PlaceholderPage);
-
 export const HOME_ROUTES: Routes = [
   {
     path: '',
     pathMatch: 'full',
     title: 'Home',
-    loadComponent: placeholder,
-    data: { placeholder: 'HomePage', feature: 'selfservice' },
+    loadComponent: () => import('./pages/home.page').then((m) => m.HomePage),
   },
 ];
 
@@ -21,35 +16,32 @@ export const PROFILE_ROUTES: Routes = [
     path: '',
     pathMatch: 'full',
     title: 'My profile',
-    loadComponent: placeholder,
-    data: { placeholder: 'MyProfilePage', feature: 'selfservice' },
+    loadComponent: () => import('./pages/my-profile.page').then((m) => m.MyProfilePage),
   },
 ];
 
-export const DOCUMENT_ME_ROUTES: Routes = [
+export const HR_REQUEST_ME_ROUTES: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    title: 'My documents',
-    loadComponent: placeholder,
-    data: { placeholder: 'MyDocumentRequestsPage', feature: 'selfservice' },
+    title: 'My requests',
+    loadComponent: () => import('./pages/my-hr-requests.page').then((m) => m.MyHrRequestsPage),
   },
 ];
 
-export const DOCUMENT_REQUEST_ROUTES: Routes = [
+export const HR_REQUEST_ROUTES: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    title: 'Document requests',
+    title: 'HR requests',
     canActivate: [permissionGuard(Permissions.DOCUMENT_REQUEST_MANAGE)],
-    loadComponent: placeholder,
-    data: { placeholder: 'DocumentRequestQueuePage', feature: 'selfservice' },
+    loadComponent: () => import('./pages/hr-request-queue.page').then((m) => m.HrRequestQueuePage),
   },
   {
     path: ':id',
-    title: 'Document request detail',
+    title: 'HR request detail',
     canActivate: [permissionGuard(Permissions.DOCUMENT_REQUEST_MANAGE)],
-    loadComponent: placeholder,
-    data: { placeholder: 'DocumentRequestDetailPage', feature: 'selfservice' },
+    loadComponent: () =>
+      import('./pages/hr-request-detail.page').then((m) => m.HrRequestDetailPage),
   },
 ];

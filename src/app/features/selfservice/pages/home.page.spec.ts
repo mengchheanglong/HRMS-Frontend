@@ -1,0 +1,68 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { SessionStore } from '../../../core/services/session.store';
+import { HomePage } from './home.page';
+
+type User = Parameters<SessionStore['setUser']>[0];
+
+describe('HomePage', () => {
+  let fixture: ComponentFixture<HomePage>;
+  let server: HttpTestingController;
+
+  const open = (isEmployee: boolean) => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    TestBed.inject(SessionStore).setUser({
+      username: 'demo',
+      permissions: [],
+      employee: isEmployee ? { id: 'e-1', fullName: 'Demo Employee' } : null,
+    } as unknown as User);
+    server = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(HomePage);
+    fixture.detectChanges();
+  };
+  const settle = async () => {
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+  };
+  const tile = (name: string) =>
+    (fixture.nativeElement as HTMLElement).querySelector(`section[aria-label="${name}"]`);
+  const one = (path: string) => server.expectOne((request) => request.url === `/api/v1${path}`);
+
+  it('FR-HRMS-12-01 keeps the other tiles when one fails', async () => {
+    open(true);
+    one('/me/leave-balances').flush(null, { status: 500, statusText: 'Error' });
+    one('/me/hr-requests').flush({
+      data: [],
+      meta: { page: 0, size: 1, totalElements: 2, totalPages: 2 },
+    });
+    await settle();
+
+    expect(tile('Leave balance')?.textContent).toContain('This could not be loaded.');
+    expect(tile('My requests')?.textContent).toContain('2 open');
+
+    tile('Leave balance')?.querySelector('button')?.click();
+    await settle();
+    one('/me/leave-balances').flush({
+      data: [{ id: 'b-1', leaveType: { id: 'l-1', name: 'Demo annual' }, availableDays: '7.50' }],
+    });
+    await settle();
+    expect(tile('Leave balance')?.textContent).toContain('7.5 days');
+  });
+
+  it('FR-HRMS-12-01 hides the employee tiles from an account without an employee', async () => {
+    open(false);
+    await settle();
+
+    expect(tile('Today')).toBeNull();
+    expect(tile('Leave balance')).toBeNull();
+    expect(tile('My requests')).toBeNull();
+    expect(tile('Notifications')).not.toBeNull();
+    server.expectNone((request) => request.url === '/api/v1/me/leave-balances');
+    server.expectNone((request) => request.url === '/api/v1/me/work-schedule');
+    server.expectNone((request) => request.url === '/api/v1/me/hr-requests');
+  });
+});

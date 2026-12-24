@@ -79,8 +79,8 @@ export const NAVIGATION: readonly NavigationGroup[] = [
       },
       { path: '/me/tasks', label: 'My tasks', icon: 'checklist', permissions: [] },
       {
-        path: '/me/documents',
-        label: 'My documents',
+        path: '/me/requests',
+        label: 'My requests',
         icon: 'description',
         permissions: [],
         employeeOnly: true,
@@ -101,8 +101,8 @@ export const NAVIGATION: readonly NavigationGroup[] = [
         permissions: [Permissions.PROMOTION_REQUEST_ALL, Permissions.PROMOTION_REQUEST_DEPARTMENT],
       },
       {
-        path: '/document-requests',
-        label: 'Document requests',
+        path: '/hr-requests',
+        label: 'HR requests',
         icon: 'folder_open',
         permissions: [Permissions.DOCUMENT_REQUEST_MANAGE],
       },
