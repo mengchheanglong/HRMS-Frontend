@@ -39,8 +39,21 @@ describe('HomePage', () => {
       data: [],
       meta: { page: 0, size: 1, totalElements: 2, totalPages: 2 },
     });
+    one('/me/checklist-tasks').flush({
+      data: [
+        { id: 't-2', title: 'Return the laptop', dueDate: '2027-02-01', overdue: false },
+        { id: 't-1', title: 'Sign the handbook', dueDate: '2027-01-04', overdue: true },
+      ],
+      meta: { page: 0, size: 20, totalElements: 2, totalPages: 1 },
+    });
+    one('/me/announcements').flush({
+      data: [{ id: 'a-1', title: 'Orientation', publishedAt: '2027-01-12T03:00:00Z' }],
+      meta: { page: 0, size: 3, totalElements: 1, totalPages: 1 },
+    });
     await settle();
 
+    expect(tile('My tasks')?.textContent).toMatch(/Sign the handbook.*Overdue.*Return the laptop/s);
+    expect(tile('Announcements')?.textContent).toContain('Orientation');
     expect(tile('Leave balance')?.textContent).toContain('This could not be loaded.');
     expect(tile('My requests')?.textContent).toContain('2 open');
 
@@ -60,6 +73,8 @@ describe('HomePage', () => {
     expect(tile('Today')).toBeNull();
     expect(tile('Leave balance')).toBeNull();
     expect(tile('My requests')).toBeNull();
+    expect(tile('My tasks')).not.toBeNull();
+    expect(tile('Announcements')).not.toBeNull();
     expect(tile('Notifications')).not.toBeNull();
     server.expectNone((request) => request.url === '/api/v1/me/leave-balances');
     server.expectNone((request) => request.url === '/api/v1/me/work-schedule');

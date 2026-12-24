@@ -91,11 +91,11 @@ describe('NotificationListPage', () => {
     flushCount(0);
     await flushList([]);
     await harness.navigateByUrl('/me/leave');
-    await harness.navigateByUrl('/notifications?about=Attendance%20corrections&unread=true');
+    await harness.navigateByUrl('/notifications?about=Tasks&unread=true');
     flushCount(0);
     server
       .expectOne(
-        '/api/v1/me/notifications?page=0&size=20&unread=true&type=CORRECTION_SUBMITTED&type=CORRECTION_DECIDED',
+        '/api/v1/me/notifications?page=0&size=20&unread=true&type=TASK_ASSIGNED&type=TASK_DUE',
       )
       .flush({ data: [], meta: { page: 0, size: 20, totalElements: 0, totalPages: 0 } });
     await settle();

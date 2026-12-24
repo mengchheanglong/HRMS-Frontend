@@ -7,7 +7,9 @@ import { ApiResponse, PagedResponse } from '../../../shared/models/api.model';
 import { toHttpParams } from '../../../shared/utils/http-params';
 import {
   CreateHrRequest,
+  HomeAnnouncement,
   HomeLeaveBalance,
+  HomeTask,
   HrRequestQuery,
   HrRequestResponse,
   MyProfileResponse,
@@ -100,12 +102,26 @@ export class SelfserviceApi {
     ).pipe(map(({ count }) => count));
   }
 
+  announcements(size: number): Observable<HomeAnnouncement[]> {
+    return this.http
+      .get<PagedResponse<HomeAnnouncement>>(`${API_URL}/me/announcements`, {
+        params: toHttpParams({ size }),
+      })
+      .pipe(map(({ data }) => data));
+  }
+
   leaveBalances(year: string): Observable<HomeLeaveBalance[]> {
     return this.http
       .get<PagedResponse<HomeLeaveBalance>>(`${API_URL}/me/leave-balances`, {
         params: toHttpParams({ year }),
       })
       .pipe(map(({ data }) => data));
+  }
+
+  openTasks(): Observable<PagedResponse<HomeTask>> {
+    return this.http.get<PagedResponse<HomeTask>>(`${API_URL}/me/checklist-tasks`, {
+      params: toHttpParams({ status: 'PENDING' }),
+    });
   }
 
   private act(id: string, action: string, body: object): Observable<HrRequestResponse> {
