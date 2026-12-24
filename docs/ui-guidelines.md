@@ -26,6 +26,7 @@ Every page has four states: loading (skeleton), empty (what belongs here and the
 ## 3. Theme
 
 - Use Angular Material components and one theme in `styles.scss`. Colours, spacing and type come from tokens.
+- The main colour is KIT green (`#14532d`). Content sits on white cards with a thin border, on a soft grey page.
 - Status colours: green for approved, active or paid; amber for pending or due soon; red for rejected, overdue or failed; grey for draft, ended or cancelled. Always show the text too.
 - Numbers in tables align right and use tabular figures.
 - The font stack must include a Khmer font so names display correctly. Do not cut Khmer text in the middle; allow it to wrap.

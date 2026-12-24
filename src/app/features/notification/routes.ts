@@ -11,8 +11,8 @@ export const NOTIFICATION_ROUTES: Routes = [
     path: '',
     pathMatch: 'full',
     title: 'Notifications',
-    loadComponent: placeholder,
-    data: { placeholder: 'NotificationListPage', feature: 'notification' },
+    loadComponent: () =>
+      import('./pages/notification-list.page').then((m) => m.NotificationListPage),
   },
 ];
 
