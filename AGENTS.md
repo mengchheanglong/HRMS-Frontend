@@ -6,6 +6,13 @@ Instructions for AI coding agents and the people directing them. The nearest `AG
 
 Angular 22 web client for the KIT HRMS. The backend is a **separate repository**, [HRMS-Backend](https://github.com/mengchheanglong/HRMS-Backend). Never merge the two, create more repositories, or add backend code here.
 
+## Scope
+
+- **Required:** the 13 features marked so in `docs/README.md`. They come first.
+- **Extras:** features kept from the first scope, such as announcements, overtime, recruitment and training. Keep them working. Do not remove one, or start a new one before the required part is finished, unless the user asks.
+- **On hold:** payroll and every screen that shows salary.
+- Never remove or replace an existing screen because a document does not mention it. Ask first.
+
 ## Before you write code
 
 1. Ask which feature the user is working on if it is not clear. Do not guess.
@@ -20,7 +27,8 @@ Angular 22 web client for the KIT HRMS. The backend is a **separate repository**
 - Never import from another feature. Share through `shared/` or `core/`.
 - `core/`, `shared/`, `layouts/`, `app.routes.ts`, `app.config.ts`, `styles.scss`, `angular.json` and `package.json` need a separate small pull request reviewed by the frontend architecture owner. Stop and tell the user when you need one.
 - Do not add a dependency or a UI library outside the agreed stack without approval.
-- Do not build features the SRS excludes: SSO, device check-in, GPS, bank transfers, statutory tax calculation.
+- Do not add fields for national ID, birth date, home address, family, bank, health, religion, salary or biometric data.
+- Do not build SSO, device check-in, GPS, bank transfers or statutory tax calculation. The browser never calls AMS, LMS or the service API under `/hrms`.
 
 ## Feature layout
 
@@ -51,6 +59,7 @@ features/<feature>/
 
 - Keep the access token in memory. Never write tokens or personal data to `localStorage`, `sessionStorage`, URLs or the console.
 - Protect routes with `permissionGuard` and actions with `*hrmsCan`. Permission codes come from `core/config/permissions.ts`.
+- When the API leaves out a field, leave out its label too. Never write that something is hidden.
 - Download files through the API service as a blob, never with a plain link.
 
 ## Every screen must have

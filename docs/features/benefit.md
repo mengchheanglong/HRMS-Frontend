@@ -6,6 +6,8 @@
 
 `routes.ts` exports `BENEFIT_ROUTES`, `BENEFIT_ME_ROUTES`.
 
+> **Extra, kept from the first scope** (HRMS18, later phase). The required features come first; see [the plan](../feature-ownership.md#1-owners).
+
 ## Screens
 
 | Route | Page | Access | Purpose |

@@ -1,10 +1,12 @@
 # HRMS-Frontend
 
-Web client for the KIT Human Resource Management System (HRMS): HR, employee, manager, payroll and administration workspaces, and a public careers page. AI-Assisted Capstone, Team 7 (Batch 13), based on SRS v0.4.
+Web client for the KIT Human Resource Management System (HRMS): employee, supervisor, HR, leadership and technical workspaces. AI-Assisted Capstone, Team 7 (Batch 13).
+
+Thirteen features are required by the detailed HRMS specification of December 2026. Features from the first scope, such as announcements, overtime, recruitment and training, are kept as extras. See [Feature ownership](docs/feature-ownership.md).
 
 The REST API is in [HRMS-Backend](https://github.com/mengchheanglong/HRMS-Backend), which also holds the [API contract](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/README.md).
 
-> **Status: foundation.** Sign-in, navigation, route guards and the shared components work. The feature pages are placeholders, to be built by their owners.
+> **Status: foundation.** Sign-in, navigation, route guards and the shared components work. So do Home, My profile, HR requests and notifications, with mock data until their endpoints exist. The other feature pages are placeholders, to be built by their owners.
 
 ## Stack
 
@@ -65,5 +67,5 @@ Open `http://localhost:4200`. The development server forwards `/api` to the back
 1. Work only inside your own feature folder. See [Feature ownership](docs/feature-ownership.md).
 2. The backend feature specification is the API contract. Do not invent fields.
 3. Hiding a button is not security. The API decides; the interface only follows.
-4. Money and decimals arrive as strings. Never calculate pay in the browser.
+4. Leave quantities and other decimals arrive as strings. The server calculates every total.
 5. Use fictional data only. Never commit secrets; this repository is public.

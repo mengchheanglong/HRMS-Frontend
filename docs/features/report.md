@@ -1,6 +1,6 @@
-# report: reports and dashboards
+# report: dashboard and reports
 
-**Owner:** Mom Sothireak · **SRS:** 3.16 (REP-01 to REP-05), BEN-04 · **Folder:** `src/app/features/report`
+**Owner:** Mom Sothireak · **Requirements:** HRMS24 (FR-HRMS-24-01 to 24-05) · **Folder:** `src/app/features/report`
 
 **API contract:** [report in HRMS-Backend](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/report.md). It defines every endpoint, field, rule and error code used here.
 
@@ -10,36 +10,46 @@
 
 | Route | Page | Access | Purpose |
 | --- | --- | --- | --- |
-| `/reports` | `ReportHomePage` | Any report permission | Dashboard and available reports |
-| `/reports/headcount` | `HeadcountReportPage` | `report:workforce` | By department, status, type, qualification |
-| `/reports/attendance` | `AttendanceReportPage` | `report:operations:*` | Attendance and overtime |
-| `/reports/leave` | `LeaveReportPage` | `report:operations:*` | Leave per type |
-| `/reports/payroll` | `PayrollReportPage` | `report:payroll` | Totals per month and currency |
-| `/reports/turnover` | `TurnoverReportPage` | `report:workforce` | Hires, departures, turnover |
-| `/reports/recruitment` | `RecruitmentReportPage` | `report:workforce` | Applicants per stage |
-| `/reports/training` | `TrainingReportPage` | `report:workforce` | Completion |
-| `/reports/benefits` | `BenefitReportPage` | `report:workforce`, `benefit:read` | Enrollment |
-| `/reports/performance` | `PerformanceReportPage` | `report:workforce` | Completion and average score |
+| `/reports` | `ReportHomePage` | `report:hr`, `report:aggregate` | Dashboard, matters that need attention, available reports |
+| `/reports/headcount` | `HeadcountReportPage` | `report:hr`, `report:aggregate` | By unit and status |
+| `/reports/attendance` | `AttendanceReportPage` | `report:hr`, `report:aggregate` | Per person, or per unit without names |
+| `/reports/leave` | `LeaveReportPage` | `report:hr`, `report:aggregate` | Per person and type, or days per unit |
 
 ## Components
 
 | Component | Purpose |
 | --- | --- |
 | `ReportShell` | Filters, summary, chart, table, export |
-| `StatTile` | One figure with its period |
+| `StatTile` | One figure with its period and a link to its source |
+| `AttentionList` | Matters by kind, each with a link |
 
 ## Behaviour
 
-- `report:operations:*` means any of the three operations permissions.
+- Every figure can be traced: it links to the list it was counted from, when the user may open that list.
 - Every chart is followed by the same data in a table.
-- One chart never mixes currencies. Use one chart per currency.
 - A null percentage shows "Unavailable" with the reason, never 0%.
-- `suppressed: true` shows "Hidden: fewer than 3 employees".
-- Management does not see the "By employee" choice.
+- `suppressed: true` shows "Hidden: small group".
+- A leadership viewer sees no names, no leave types and no choice "per person".
 - The export button uses the filters currently applied.
+
+## Extra: other reports
+
+Kept from the first scope. Build or extend it after the required part. Contract: [report-extras](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/report-extras.md).
+
+| Route | Page | Access | Purpose |
+| --- | --- | --- | --- |
+| `/reports/turnover` | `TurnoverReportPage` | `report:hr` | Hires, departures, turnover |
+| `/reports/recruitment` | `RecruitmentReportPage` | `report:hr` | Applicants per stage |
+| `/reports/training` | `TrainingReportPage` | `report:hr` | Completion |
+| `/reports/benefits` | `BenefitReportPage` | `report:hr`, `benefit:read` | Enrollment |
+| `/reports/performance` | `PerformanceReportPage` | `report:hr` | Completion and average score |
+| `/reports/payroll` | `PayrollReportPage` | `report:payroll` | Totals per month and currency; **on hold** |
+
+- The overtime figures join the attendance report.
+- One chart never mixes currencies. Use one chart per currency.
 
 ## Tests
 
-- REP-03: USD and KHR are separate
-- REP-04: the export uses the current filters
-- REP-05: a null turnover shows "Unavailable"
+- FR-HRMS-24-01: a figure opens its source list with the same count
+- FR-HRMS-24-05: the export uses the current filters
+- A leadership viewer sees no person filter
