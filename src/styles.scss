@@ -7,9 +7,45 @@ html {
   color-scheme: light;
   @include mat.theme(
     (
-      color: mat.$azure-palette,
+      color: mat.$green-palette,
       typography: "'Noto Sans Variable', 'Noto Sans Khmer Variable', system-ui, sans-serif",
       density: 0,
+    )
+  );
+
+  // KIT green on white cards and a soft grey page.
+  @include mat.theme-overrides(
+    (
+      primary: #14532d,
+      on-primary: #ffffff,
+      primary-container: #e8f3ec,
+      on-primary-container: #14532d,
+      secondary-container: #e8f3ec,
+      on-secondary-container: #14532d,
+      background: #f8fafc,
+      on-background: #0f172a,
+      surface: #ffffff,
+      on-surface: #0f172a,
+      on-surface-variant: #475569,
+      surface-container-low: #ffffff,
+      surface-container: #ffffff,
+      surface-container-high: #f1f5f9,
+      surface-container-highest: #e2e8f0,
+      outline: #64748b,
+      outline-variant: #e2e8f0,
+    )
+  );
+  @include mat.button-overrides(
+    (
+      filled-container-shape: 0.5rem,
+      outlined-container-shape: 0.5rem,
+      text-container-shape: 0.5rem,
+    )
+  );
+
+  @include mat.paginator-overrides(
+    (
+      container-background-color: transparent,
     )
   );
 
@@ -39,7 +75,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--mat-sys-surface);
+  background: var(--mat-sys-background);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
 }

@@ -54,6 +54,7 @@ export interface Breadcrumb {
     h1 {
       margin: 0;
       font: var(--mat-sys-headline-small);
+      font-weight: 700;
       overflow-wrap: anywhere;
     }
   `,
