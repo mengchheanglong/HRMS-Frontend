@@ -11,9 +11,7 @@ export const EMPLOYEE_ROUTES: Routes = [
     path: '',
     pathMatch: 'full',
     title: 'Employees',
-    canActivate: [
-      permissionGuard(Permissions.EMPLOYEE_READ_ALL, Permissions.EMPLOYEE_READ_DEPARTMENT),
-    ],
+    canActivate: [permissionGuard(Permissions.EMPLOYEE_READ_ALL)],
     loadComponent: placeholder,
     data: { placeholder: 'EmployeeListPage', feature: 'employee' },
   },
@@ -27,9 +25,7 @@ export const EMPLOYEE_ROUTES: Routes = [
   {
     path: ':id',
     title: 'Employee detail',
-    canActivate: [
-      permissionGuard(Permissions.EMPLOYEE_READ_ALL, Permissions.EMPLOYEE_READ_DEPARTMENT),
-    ],
+    canActivate: [permissionGuard(Permissions.EMPLOYEE_READ_ALL)],
     loadComponent: placeholder,
     data: { placeholder: 'EmployeeDetailPage', feature: 'employee' },
   },
@@ -58,9 +54,7 @@ export const LECTURER_ROUTES: Routes = [
     path: '',
     pathMatch: 'full',
     title: 'Lecturers',
-    canActivate: [
-      permissionGuard(Permissions.EMPLOYEE_READ_ALL, Permissions.EMPLOYEE_READ_DEPARTMENT),
-    ],
+    canActivate: [permissionGuard(Permissions.EMPLOYEE_READ_ALL)],
     loadComponent: placeholder,
     data: { placeholder: 'LecturerQualificationPage', feature: 'employee' },
   },

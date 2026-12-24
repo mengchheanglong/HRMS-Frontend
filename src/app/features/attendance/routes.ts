@@ -32,16 +32,25 @@ export const ATTENDANCE_ROUTES: Routes = [
     pathMatch: 'full',
     title: 'Attendance',
     canActivate: [
-      permissionGuard(Permissions.ATTENDANCE_READ_ALL, Permissions.ATTENDANCE_READ_DEPARTMENT),
+      permissionGuard(Permissions.ATTENDANCE_READ_ALL, Permissions.ATTENDANCE_READ_TEAM),
     ],
     loadComponent: placeholder,
     data: { placeholder: 'AttendanceListPage', feature: 'attendance' },
   },
   {
-    path: ':id',
+    path: 'corrections',
+    title: 'Attendance corrections',
+    canActivate: [
+      permissionGuard(Permissions.ATTENDANCE_CORRECT, Permissions.ATTENDANCE_READ_TEAM),
+    ],
+    loadComponent: placeholder,
+    data: { placeholder: 'CorrectionQueuePage', feature: 'attendance' },
+  },
+  {
+    path: ':employeeId/:date',
     title: 'Attendance detail',
     canActivate: [
-      permissionGuard(Permissions.ATTENDANCE_READ_ALL, Permissions.ATTENDANCE_READ_DEPARTMENT),
+      permissionGuard(Permissions.ATTENDANCE_READ_ALL, Permissions.ATTENDANCE_READ_TEAM),
     ],
     loadComponent: placeholder,
     data: { placeholder: 'AttendanceDetailPage', feature: 'attendance' },

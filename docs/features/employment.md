@@ -4,7 +4,7 @@
 
 **API contract:** [employment in HRMS-Backend](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/employment.md). It defines every endpoint, field, rule and error code used here.
 
-`routes.ts` exports `EMPLOYMENT_ROUTES`. This feature is new: the folder and routes come with the [foundation update](../feature-ownership.md#2-foundation-update).
+`routes.ts` exports `APPOINTMENT_ROUTES` and `EMPLOYMENT_STATUS_ROUTES`.
 
 ## Screens
 

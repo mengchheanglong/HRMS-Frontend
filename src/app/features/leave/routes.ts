@@ -38,14 +38,14 @@ export const LEAVE_ROUTES: Routes = [
   {
     path: 'requests',
     title: 'Leave requests',
-    canActivate: [permissionGuard(Permissions.LEAVE_READ_ALL, Permissions.LEAVE_READ_DEPARTMENT)],
+    canActivate: [permissionGuard(Permissions.LEAVE_READ_ALL, Permissions.LEAVE_READ_TEAM)],
     loadComponent: placeholder,
     data: { placeholder: 'LeaveRequestListPage', feature: 'leave' },
   },
   {
     path: 'calendar',
     title: 'Leave calendar',
-    canActivate: [permissionGuard(Permissions.LEAVE_READ_ALL, Permissions.LEAVE_READ_DEPARTMENT)],
+    canActivate: [permissionGuard(Permissions.LEAVE_READ_ALL, Permissions.LEAVE_READ_TEAM)],
     loadComponent: placeholder,
     data: { placeholder: 'LeaveCalendarPage', feature: 'leave' },
   },
@@ -66,6 +66,7 @@ export const LEAVE_ROUTES: Routes = [
   {
     path: 'requests/:id',
     title: 'Leave request detail',
+    canActivate: [permissionGuard(Permissions.LEAVE_READ_ALL, Permissions.LEAVE_READ_TEAM)],
     loadComponent: placeholder,
     data: { placeholder: 'LeaveRequestDetailPage', feature: 'leave' },
   },

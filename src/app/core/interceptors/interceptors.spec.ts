@@ -6,7 +6,12 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { Component } from '@angular/core';
 import { ApiError } from '../../shared/models/api.model';
 import { CurrentUserResponse } from '../../shared/models/session.model';
-import { authGuard, employeeGuard, permissionGuard } from '../guards/session.guards';
+import {
+  accessEndedGuard,
+  authGuard,
+  employeeGuard,
+  permissionGuard,
+} from '../guards/session.guards';
 import { NotificationCountStore } from '../services/notification-count.store';
 import { SessionStore } from '../services/session.store';
 import { authInterceptor } from './auth.interceptor';
@@ -18,11 +23,11 @@ class Page {}
 const USER: CurrentUserResponse = {
   id: 'u1',
   username: 'demo',
-  email: 'demo@example.com',
+  displayName: 'Demo',
   employee: null,
   roles: ['EMPLOYEE'],
   permissions: ['employee:lookup'],
-  managedDepartmentIds: [],
+  employmentActive: true,
   mustChangePassword: false,
 };
 
@@ -49,6 +54,7 @@ describe('session handling', () => {
           { path: 'home', component: Page, canActivate: [authGuard] },
           { path: 'change-password', component: Page, canActivate: [authGuard] },
           { path: 'no-access', component: Page },
+          { path: 'access-ended', component: Page, canActivate: [accessEndedGuard] },
           { path: 'payroll', component: Page, canActivate: [permissionGuard('payroll:manage')] },
           { path: 'me', component: Page, canActivate: [employeeGuard] },
         ]),
@@ -97,6 +103,24 @@ describe('session handling', () => {
     expect(notifications.count()).toBe(0);
     await harness.fixture.whenStable();
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/login?returnUrl=%2Fhome'));
+  });
+
+  it('XR-HRMS-03 closes every page when the employment is no longer active', async () => {
+    const harness = await RouterTestingHarness.create('/home');
+    const router = TestBed.inject(Router);
+    await harness.navigateByUrl('/access-ended');
+    expect(router.url).toBe('/home');
+
+    http.get('/api/v1/a').subscribe({ error: () => undefined });
+    server
+      .expectOne('/api/v1/a')
+      .flush(failure('EMPLOYMENT_NOT_ACTIVE'), { status: 403, statusText: 'Forbidden' });
+    await vi.waitFor(() => expect(router.url).toBe('/access-ended'));
+    expect(session.isSignedIn()).toBe(true);
+    expect(session.user()?.permissions).toEqual([]);
+
+    await harness.navigateByUrl('/home');
+    expect(router.url).toBe('/access-ended');
   });
 
   it('keeps the session when the refresh fails because the network is down', () => {

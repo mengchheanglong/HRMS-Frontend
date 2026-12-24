@@ -4,7 +4,7 @@
 
 **API contract:** [selfservice in HRMS-Backend](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/selfservice.md). It defines every endpoint, field, rule and error code used here.
 
-`routes.ts` exports `HOME_ROUTES`, `PROFILE_ROUTES`, `HR_REQUEST_ME_ROUTES`, `HR_REQUEST_ROUTES`.
+`routes.ts` exports `HOME_ROUTES`, `PROFILE_ROUTES`, `HR_REQUEST_ME_ROUTES`, `HR_REQUEST_ROUTES`, `TEAM_ROUTES`, `DECISION_ROUTES`.
 
 ## Screens
 
@@ -13,8 +13,8 @@
 | `/home` | `HomePage` | Signed in | Start page for every role |
 | `/me/profile` | `MyProfilePage` | Own | Work profile, private contact, schedule. Read-only |
 | `/me/requests` | `MyHrRequestsPage` | Own | Send, follow and withdraw HR requests |
-| `/hr-requests` | `HrRequestQueuePage` | `document-request:manage` | HR queue |
-| `/hr-requests/:id` | `HrRequestDetailPage` | `document-request:manage` | Take, complete or reject |
+| `/hr-requests` | `HrRequestQueuePage` | `hr-request:manage` | HR queue |
+| `/hr-requests/:id` | `HrRequestDetailPage` | `hr-request:manage` | Take, complete or reject |
 | `/team` | `MyTeamPage` | `team:read` | Current direct reports with today's status and a period summary; to build |
 | `/decisions` | `DecisionInboxPage` | `team:read`, `leave:decide:all` | Everything I decide now; to build |
 
@@ -37,7 +37,6 @@
 - My profile has no form. The employee sends a profile correction request, and HR changes the record. The page never mentions contract data, the internal note or hidden documents.
 - My team shows work data only: no private contact, contract, document or confidential leave.
 - The decision inbox lists leave, cancellations and corrections, and opens the page of the feature that owns the item.
-- The code still uses `document-request:manage`. It becomes `hr-request:manage` with the foundation update.
 - The request form points to My leave and My attendance for those matters, and asks for no health, family or payment data.
 - The requester sees the state, not the officer. Only the assigned HR officer can complete or reject. Taking a request over needs a reason. HR staff cannot handle their own request.
 - A request needs a response text or a document to be completed.

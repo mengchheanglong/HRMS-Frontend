@@ -65,9 +65,9 @@ let nextId = 0;
 export class FileUploadComponent extends FormControlBase<File> {
   protected readonly id = `hrms-file-${nextId++}`;
 
-  /** File endings, such as ".pdf,.jpg,.jpeg,.png". */
-  readonly accept = input('.pdf');
-  readonly maxMegabytes = input(10);
+  /** File endings. The default is what every required upload allows. */
+  readonly accept = input('.pdf,.png,.jpg,.jpeg,.txt');
+  readonly maxMegabytes = input(5);
   /** 0 to 100 while uploading, otherwise null. */
   readonly progress = input<number | null>(null);
 

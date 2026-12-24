@@ -4,7 +4,7 @@
 
 **API contract:** [document in HRMS-Backend](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/document.md). It defines every endpoint, field, rule and error code used here.
 
-`routes.ts` exports `DOCUMENT_ROUTES`, `DOCUMENT_ME_ROUTES`. This feature is new: the folder and routes come with the [foundation update](../feature-ownership.md#2-foundation-update).
+`routes.ts` exports `DOCUMENT_ROUTES`, `EMPLOYEE_DOCUMENT_ROUTES` and `DOCUMENT_ME_ROUTES`.
 
 ## Screens
 

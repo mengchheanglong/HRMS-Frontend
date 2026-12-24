@@ -59,11 +59,7 @@ interface Row {
     <form [formGroup]="form">
       <hrms-employee-picker label="Employee" formControlName="employee" />
       <hrms-department-select label="Department" formControlName="department" />
-      <hrms-position-select
-        label="Position"
-        formControlName="position"
-        [departmentId]="form.controls.department.value"
-      />
+      <hrms-position-select label="Position" formControlName="position" />
       <hrms-file-upload label="Certificate" formControlName="file" [maxMegabytes]="1" />
     </form>
     <hrms-date-range [group]="dates" />
@@ -217,11 +213,11 @@ describe('shared components', () => {
     TestBed.inject(SessionStore).setUser({
       id: 'u1',
       username: 'demo',
-      email: 'demo@example.com',
+      displayName: 'Demo',
       employee: null,
       roles: [],
       permissions: ['payroll:manage'],
-      managedDepartmentIds: [],
+      employmentActive: true,
       mustChangePassword: false,
     });
     harness.detectChanges();

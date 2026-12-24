@@ -39,6 +39,33 @@ test('AUTH-01 explains a wrong password and keeps the username', async ({ page }
   await expect(page.getByLabel('Username or email')).toHaveValue('nobody');
 });
 
+/** What each demo account sees, and what it must not see. */
+const MENUS = [
+  { username: 'manager', shows: ['My team', 'Decisions'], hides: ['Employees', 'HR requests'] },
+  { username: 'hr', shows: ['Employees', 'Contracts', 'Leave types'], hides: ['User accounts'] },
+  { username: 'officer', shows: ['Employees', 'Reminders'], hides: ['Contracts', 'Leave types'] },
+  { username: 'management', shows: ['Reports'], hides: ['Employees', 'Leave requests'] },
+  { username: 'admin', shows: ['User accounts', 'Integration'], hides: ['Employees', 'Reports'] },
+];
+for (const { username, shows, hides } of MENUS) {
+  test(`XR-HRMS-02 the menu of ${username} follows the role`, async ({ page }) => {
+    await page.goto('/login');
+    await signIn(page, username);
+    await expect(page.getByRole('heading', { level: 1, name: /^Welcome/ })).toBeVisible();
+    const menu = page.getByRole('button', { name: 'Open the menu' });
+    if (await menu.isVisible()) {
+      await menu.click();
+    }
+    const navigation = page.getByRole('navigation', { name: 'Main' });
+    for (const name of shows) {
+      await expect(navigation.getByRole('link', { name, exact: true })).toBeVisible();
+    }
+    for (const name of hides) {
+      await expect(navigation.getByRole('link', { name, exact: true })).toHaveCount(0);
+    }
+  });
+}
+
 test('NFR-02 an employee sees no payroll menu and cannot open payroll directly', async ({
   page,
 }) => {

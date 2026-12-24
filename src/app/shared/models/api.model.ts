@@ -62,6 +62,8 @@ export interface Decision {
   decidedBy: Ref;
   decidedAt: string;
   reason: string | null;
+  /** Why an HR officer decided instead of the supervisor. */
+  takeoverReason: string | null;
 }
 
 /** Every failed request arrives as this error. Decide by `code`, never by `message`. */

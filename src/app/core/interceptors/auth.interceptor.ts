@@ -33,6 +33,11 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
       if (code === 'SESSION_REVOKED') {
         return endSession(error);
       }
+      if (code === 'EMPLOYMENT_NOT_ACTIVE') {
+        // Clears what the screens show at once; the guards keep every page closed.
+        session.endEmployment();
+        void router.navigateByUrl('/access-ended');
+      }
       if (code !== 'UNAUTHENTICATED') {
         return throwError(() => error);
       }
