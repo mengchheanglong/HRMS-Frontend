@@ -1,16 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { HrmsDateTimePipe } from '../../../shared/pipes/display.pipes';
-import { NotificationResponse } from '../models/notification.model';
-
-const ICONS: readonly (readonly [prefix: string, icon: string])[] = [
-  ['LEAVE', 'event_available'],
-  ['OVERTIME', 'more_time'],
-  ['DOCREQ', 'description'],
-  ['DOCUMENT', 'description'],
-  ['PAY', 'receipt_long'],
-  ['ANNOUNCEMENT', 'campaign'],
-];
+import { NOTIFICATION_TOPICS, NotificationResponse } from '../models/notification.model';
 
 @Component({
   selector: 'hrms-notification-item',
@@ -44,7 +35,13 @@ const ICONS: readonly (readonly [prefix: string, icon: string])[] = [
       cursor: pointer;
     }
     button.unread {
-      background: var(--mat-sys-surface-container);
+      border-left: 4px solid var(--mat-sys-primary);
+      background: var(--mat-sys-primary-container);
+      color: var(--mat-sys-on-primary-container);
+    }
+    mat-icon {
+      flex-shrink: 0;
+      font-size: 1.5rem;
     }
     .text {
       display: grid;
@@ -61,7 +58,11 @@ const ICONS: readonly (readonly [prefix: string, icon: string])[] = [
     }
     .mark {
       font: var(--mat-sys-label-medium);
-      color: var(--mat-sys-primary);
+      color: var(--mat-sys-on-primary-container);
+      font-weight: 700;
+    }
+    button.unread .time {
+      color: inherit;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -71,6 +72,8 @@ export class NotificationItemComponent {
   readonly opened = output<NotificationResponse>();
 
   protected readonly icon = computed(
-    () => ICONS.find(([prefix]) => this.item().type.startsWith(prefix))?.[1] ?? 'notifications',
+    () =>
+      NOTIFICATION_TOPICS.find(({ types }) => types.includes(this.item().type))?.icon ??
+      'notifications',
   );
 }

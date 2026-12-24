@@ -87,6 +87,22 @@ describe('NotificationListPage', () => {
     },
   );
 
+  it('NOT-03 filters by subject and unread', async () => {
+    flushCount(0);
+    await flushList([]);
+    await harness.navigateByUrl('/me/leave');
+    await harness.navigateByUrl('/notifications?about=Tasks&unread=true');
+    flushCount(0);
+    server
+      .expectOne(
+        '/api/v1/me/notifications?page=0&size=20&unread=true&type=TASK_ASSIGNED&type=TASK_DUE',
+      )
+      .flush({ data: [], meta: { page: 0, size: 20, totalElements: 0, totalPages: 0 } });
+    await settle();
+
+    expect(element().textContent).toContain('Nothing matches these filters');
+  });
+
   it('NOT-03 shows the empty state and marks all as read', async () => {
     flushCount(0);
     await flushList([]);

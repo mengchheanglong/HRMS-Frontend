@@ -115,7 +115,11 @@ function audienceChosen(group: AbstractControl): ValidationErrors | null {
     form {
       display: grid;
       gap: var(--hrms-space-4);
-      max-width: 45rem;
+      max-width: 48rem;
+      padding: var(--hrms-space-6);
+      border: 1px solid var(--mat-sys-outline-variant);
+      border-radius: var(--mat-sys-corner-medium);
+      background: var(--mat-sys-surface);
     }
     .note {
       margin: 0;

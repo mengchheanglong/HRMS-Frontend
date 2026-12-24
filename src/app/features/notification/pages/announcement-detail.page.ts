@@ -83,29 +83,39 @@ import { NotificationApi } from '../services/notification.api';
           </button>
         </hrms-announcement-form>
       } @else {
-        <dl>
-          <dt>Published</dt>
-          <dd>{{ item.publishedAt | hrmsDateTime }}</dd>
-          <dt>Audience</dt>
-          <dd>{{ audienceText(item) }}</dd>
-          <dt>Show until</dt>
-          <dd>{{ item.expiresOn | hrmsDate }}</dd>
-          <dt>Read by</dt>
-          <dd>{{ item.readCount }} of {{ item.recipientCount }}</dd>
-        </dl>
-        <p class="body">{{ item.body }}</p>
-        @if (item.status === 'PUBLISHED') {
-          <button matButton="outlined" type="button" [disabled]="busy()" (click)="withdraw(item)">
-            Withdraw announcement
-          </button>
-        }
+        <article>
+          <dl>
+            <dt>Published</dt>
+            <dd>{{ item.publishedAt | hrmsDateTime }}</dd>
+            <dt>Audience</dt>
+            <dd>{{ audienceText(item) }}</dd>
+            <dt>Show until</dt>
+            <dd>{{ item.expiresOn | hrmsDate }}</dd>
+            <dt>Read by</dt>
+            <dd>{{ item.readCount }} of {{ item.recipientCount }}</dd>
+          </dl>
+          <p class="body">{{ item.body }}</p>
+          @if (item.status === 'PUBLISHED') {
+            <button matButton="outlined" type="button" [disabled]="busy()" (click)="withdraw(item)">
+              Withdraw announcement
+            </button>
+          }
+        </article>
       }
     } @else {
       <hrms-list-skeleton />
     }
   `,
   styles: `
+    article {
+      max-width: 48rem;
+      padding: var(--hrms-space-6);
+      border: 1px solid var(--mat-sys-outline-variant);
+      border-radius: var(--mat-sys-corner-medium);
+      background: var(--mat-sys-surface);
+    }
     dl {
+      margin-top: 0;
       display: grid;
       grid-template-columns: max-content minmax(0, 1fr);
       gap: var(--hrms-space-2) var(--hrms-space-4);
@@ -117,7 +127,6 @@ import { NotificationApi } from '../services/notification.api';
       margin: 0;
     }
     .body {
-      max-width: 45rem;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }

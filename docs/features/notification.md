@@ -10,7 +10,7 @@
 
 | Route | Page | Access | Purpose |
 | --- | --- | --- | --- |
-| `/notifications` | `NotificationListPage` | Signed in | All notifications, unread filter |
+| `/notifications` | `NotificationListPage` | Signed in | All notifications, unread and subject filters |
 | `/announcements` | `AnnouncementListPage` | Signed in | Announcements for me; HR also manages them |
 | `/announcements/new` | `AnnouncementFormPage` | `announcement:manage` | Write and choose the audience |
 | `/announcements/:id` | `AnnouncementDetailPage` | `announcement:manage` | Edit a draft, publish, withdraw, read counts |

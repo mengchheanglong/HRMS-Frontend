@@ -17,7 +17,7 @@ import { injectListQuery, PAGE_SIZES } from '../../../shared/utils/list-query';
 import { safePath } from '../../../shared/utils/safe-path';
 import { ListSkeletonComponent } from '../components/list-skeleton.component';
 import { NotificationItemComponent } from '../components/notification-item.component';
-import { NotificationResponse } from '../models/notification.model';
+import { NOTIFICATION_TOPICS, NotificationResponse } from '../models/notification.model';
 import { NotificationApi } from '../services/notification.api';
 
 @Component({
@@ -50,6 +50,15 @@ import { NotificationApi } from '../services/notification.api';
           <mat-option value="true">Unread only</mat-option>
         </mat-select>
       </mat-form-field>
+      <mat-form-field>
+        <mat-label>About</mat-label>
+        <mat-select [formControl]="filters.controls.about">
+          <mat-option value="">Everything</mat-option>
+          @for (topic of topics; track topic.label) {
+            <mat-option [value]="topic.label">{{ topic.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
     </hrms-filter-bar>
 
     <p class="failure" role="alert">{{ failure() }}</p>
@@ -61,8 +70,12 @@ import { NotificationApi } from '../services/notification.api';
     } @else if (rows().length === 0) {
       <hrms-empty-state
         icon="notifications_none"
-        heading="No notifications"
-        message="Updates about your requests and announcements appear here."
+        [heading]="filtered() ? 'Nothing matches these filters' : 'No notifications'"
+        [message]="
+          filtered()
+            ? 'Clear the filters to see all notifications.'
+            : 'Updates about your requests and announcements appear here.'
+        "
       />
     } @else {
       <ul>
@@ -103,17 +116,26 @@ export class NotificationListPage {
 
   protected readonly list = injectListQuery();
   protected readonly pageSizes = PAGE_SIZES;
-  protected readonly filters = inject(NonNullableFormBuilder).group({ unread: '' });
-  private readonly unreadOnly = signal(false);
+  protected readonly filters = inject(NonNullableFormBuilder).group({ unread: '', about: '' });
+  protected readonly topics = NOTIFICATION_TOPICS;
+  /** Null until the filter bar has read the address, so the list loads once. */
+  private readonly applied = signal<FilterValues | null>(null);
+  protected readonly filtered = computed(() => Object.keys(this.applied() ?? {}).length > 0);
   protected readonly busy = signal(false);
   protected readonly failure = signal('');
 
   protected readonly notifications = rxResource({
-    params: () => ({
-      page: this.list.page(),
-      size: this.list.size(),
-      unread: this.unreadOnly() || null,
-    }),
+    params: () => {
+      const applied = this.applied();
+      return applied
+        ? {
+            page: this.list.page(),
+            size: this.list.size(),
+            unread: applied['unread'] === 'true' || null,
+            type: NOTIFICATION_TOPICS.find(({ label }) => label === applied['about'])?.types ?? [],
+          }
+        : undefined;
+    },
     stream: ({ params }) => this.api.list(params),
   });
   protected readonly rows = computed(() =>
@@ -128,7 +150,7 @@ export class NotificationListPage {
   }
 
   protected apply(values: FilterValues): void {
-    this.unreadOnly.set(values['unread'] === 'true');
+    this.applied.set(values);
   }
 
   protected paged({ pageIndex, pageSize }: PageEvent): void {

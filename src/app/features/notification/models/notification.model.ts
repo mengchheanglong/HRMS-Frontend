@@ -14,7 +14,51 @@ export interface NotificationQuery {
   page: number;
   size: number;
   unread: boolean | null;
+  type?: readonly string[];
 }
+
+/** The notification types, grouped into subjects that staff know. */
+export const NOTIFICATION_TOPICS: readonly {
+  label: string;
+  icon: string;
+  types: readonly string[];
+}[] = [
+  {
+    label: 'Leave',
+    icon: 'event_available',
+    types: ['LEAVE_SUBMITTED', 'LEAVE_DECIDED', 'LEAVE_CANCELLED'],
+  },
+  { label: 'Overtime', icon: 'more_time', types: ['OVERTIME_SUBMITTED', 'OVERTIME_DECIDED'] },
+  { label: 'Payslips', icon: 'receipt_long', types: ['PAYSLIP_AVAILABLE'] },
+  {
+    label: 'Documents',
+    icon: 'description',
+    types: ['DOCUMENT_REQUEST_SUBMITTED', 'DOCUMENT_REQUEST_DECIDED'],
+  },
+  { label: 'Tasks', icon: 'checklist', types: ['TASK_ASSIGNED', 'TASK_DUE'] },
+  { label: 'Contracts', icon: 'history_edu', types: ['CONTRACT_EXPIRING'] },
+  {
+    label: 'Promotions',
+    icon: 'trending_up',
+    types: ['PROMOTION_SUBMITTED', 'PROMOTION_DECIDED', 'PROMOTION_DUE', 'SALARY_REVIEW_NEEDED'],
+  },
+  {
+    label: 'Reviews',
+    icon: 'star_outline',
+    types: ['REVIEW_OPEN', 'REVIEW_DUE', 'REVIEW_FINALIZED'],
+  },
+  {
+    label: 'Training',
+    icon: 'school',
+    types: ['TRAINING_DECIDED', 'TRAINING_REMINDER', 'DEVELOPMENT_ASSIGNED'],
+  },
+  {
+    label: 'Recruitment',
+    icon: 'person_search',
+    types: ['APPLICATION_RECEIVED', 'APPLICANT_STAGE_CHANGED'],
+  },
+  { label: 'Announcements', icon: 'campaign', types: ['ANNOUNCEMENT'] },
+];
 
 export type AnnouncementAudience = 'ALL' | 'DEPARTMENTS' | 'EMPLOYEES';
 export type AnnouncementStatus = 'DRAFT' | 'PUBLISHED' | 'WITHDRAWN';

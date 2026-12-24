@@ -144,6 +144,7 @@ const DEFAULT_SORT = 'publishedAt,desc';
       padding: var(--hrms-space-4);
       border: 1px solid var(--mat-sys-outline-variant);
       border-radius: var(--mat-sys-corner-medium);
+      background: var(--mat-sys-surface);
       overflow-wrap: anywhere;
     }
     h2 {
