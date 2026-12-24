@@ -29,11 +29,9 @@ export class LookupService {
       .pipe(map(({ data }) => data.map(({ id, name }) => ({ id, label: name }))));
   }
 
-  positions(departmentId: string): Observable<Option[]> {
+  positions(): Observable<Option[]> {
     return this.http
-      .get<ApiResponse<{ id: string; title: string }[]>>(`${API_URL}/positions`, {
-        params: toHttpParams({ departmentId }),
-      })
+      .get<ApiResponse<{ id: string; title: string }[]>>(`${API_URL}/positions`)
       .pipe(map(({ data }) => data.map(({ id, title }) => ({ id, label: title }))));
   }
 }

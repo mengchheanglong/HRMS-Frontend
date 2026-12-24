@@ -28,14 +28,18 @@ export const AUDIT_ROUTES: Routes = [
     path: '',
     pathMatch: 'full',
     title: 'Audit log',
-    canActivate: [permissionGuard(Permissions.AUDIT_READ)],
+    canActivate: [
+      permissionGuard(Permissions.AUDIT_READ_BUSINESS, Permissions.AUDIT_READ_TECHNICAL),
+    ],
     loadComponent: placeholder,
     data: { placeholder: 'AuditLogPage', feature: 'administration' },
   },
   {
     path: ':id',
     title: 'Audit detail',
-    canActivate: [permissionGuard(Permissions.AUDIT_READ)],
+    canActivate: [
+      permissionGuard(Permissions.AUDIT_READ_BUSINESS, Permissions.AUDIT_READ_TECHNICAL),
+    ],
     loadComponent: placeholder,
     data: { placeholder: 'AuditDetailPage', feature: 'administration' },
   },

@@ -17,6 +17,8 @@ describe('HomePage', () => {
     });
     TestBed.inject(SessionStore).setUser({
       username: 'demo',
+      displayName: 'Demo Employee',
+      employmentActive: true,
       permissions: [],
       employee: isEmployee ? { id: 'e-1', fullName: 'Demo Employee' } : null,
     } as unknown as User);

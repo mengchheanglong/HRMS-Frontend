@@ -10,7 +10,7 @@ The client always calls the relative path `/api/v1`. In development the Angular 
 
 1. `POST /auth/login` returns an access token and sets the refresh cookie, which JavaScript cannot read.
 2. `SessionStore` keeps the access token in memory, then loads `GET /auth/me`.
-3. If `mustChangePassword` is true, every route leads to `/change-password`.
+3. If `mustChangePassword` is true, every route leads to `/change-password`. If `employmentActive` is false, or a request fails with `EMPLOYMENT_NOT_ACTIVE`, every route leads to `/access-ended`.
 4. When the app starts, it calls `POST /auth/refresh` once. If it succeeds the user stays signed in; if it fails they see the login page.
 5. Sign-out calls `POST /auth/logout`, clears the stores and goes to `/login`.
 

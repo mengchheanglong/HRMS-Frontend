@@ -20,15 +20,15 @@ Never remove an extra because the specification does not mention it. Ask the tea
 
 ## 2. Foundation update
 
-The first foundation is on `main`: workspace, layouts, guards, interceptors, shared parts, routes and placeholders for 17 features. The new roles and features need one more small pull request by Vy Seoul, together with the backend's.
+The first foundation brought the workspace, layouts, guards, interceptors, shared parts, routes and placeholders. This update brought the roles and features of the detailed specification. It needs the matching backend version.
 
-- [ ] `core/config/permissions.ts`: the codes of [security.md](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/security.md#4-permission-matrix). Rename the changed ones and keep those of the extras
-- [ ] `navigation.ts` and the route guards use the new codes; `document-request:manage` becomes `hr-request:manage`
-- [ ] Folders, routes and menu entries for `employment`, `document` and `integration`, and for `/team`, `/decisions` and `/reminders`
-- [ ] A neutral page for `EMPLOYMENT_NOT_ACTIVE`
-- [ ] Sign out after 30 minutes without activity; the notice count does not extend the session
-- [ ] Shared types: `takeoverReason` in `Decision`, TXT in the upload check, 5 MB
-- [ ] Browser tests sign in with the new demo accounts
+- [x] `core/config/permissions.ts`: the codes of [security.md](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/security.md#4-permission-matrix). Rename the changed ones and keep those of the extras
+- [x] `navigation.ts` and the route guards use the new codes; `document-request:manage` becomes `hr-request:manage`
+- [x] Folders, routes and menu entries for `employment`, `document` and `integration`, and for `/team`, `/decisions` and `/reminders`
+- [x] A neutral page for `EMPLOYMENT_NOT_ACTIVE`
+- [x] Sign out after 30 minutes without activity; the notice count does not extend the session
+- [x] Shared types: `takeoverReason` in `Decision`, TXT in the upload check, 5 MB
+- [x] Browser tests sign in with the new demo accounts
 
 ## 3. Route map
 
@@ -36,7 +36,7 @@ The first foundation is on `main`: workspace, layouts, guards, interceptors, sha
 
 | Prefix | Feature | Layout |
 | --- | --- | --- |
-| `/login`, `/change-password` | auth | Auth |
+| `/login`, `/change-password`, `/access-ended` | auth | Auth |
 | `/careers` | recruitment | Public |
 | `/home`, `/me/profile`, `/me/requests`, `/hr-requests`, `/team`, `/decisions` | selfservice | Workspace |
 | `/me/attendance`, `/me/overtime`, `/attendance`, `/overtime`, `/work-schedules`, `/holidays` | attendance | Workspace |

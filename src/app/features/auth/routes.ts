@@ -1,6 +1,11 @@
 import { Routes } from '@angular/router';
 import { Permissions } from '../../core/config/permissions';
-import { authGuard, guestGuard, permissionGuard } from '../../core/guards/session.guards';
+import {
+  accessEndedGuard,
+  authGuard,
+  guestGuard,
+  permissionGuard,
+} from '../../core/guards/session.guards';
 
 /** Replace each placeholder with the page from docs/features/auth.md as you build it. */
 const placeholder = () =>
@@ -18,6 +23,12 @@ export const AUTH_ROUTES: Routes = [
     title: 'Change password',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/change-password.page').then((m) => m.ChangePasswordPage),
+  },
+  {
+    path: 'access-ended',
+    title: 'No access',
+    canActivate: [accessEndedGuard],
+    loadComponent: () => import('./pages/access-ended.page').then((m) => m.AccessEndedPage),
   },
 ];
 

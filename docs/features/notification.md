@@ -4,7 +4,7 @@
 
 **API contract:** [notification in HRMS-Backend](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/notification.md). It defines every endpoint, field, rule and error code used here.
 
-`routes.ts` exports `NOTIFICATION_ROUTES`, `ANNOUNCEMENT_ROUTES`.
+`routes.ts` exports `NOTIFICATION_ROUTES`, `ANNOUNCEMENT_ROUTES`, `REMINDER_ROUTES`.
 
 ## Screens
 

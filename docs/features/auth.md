@@ -12,6 +12,7 @@
 | --- | --- | --- | --- |
 | `/login` | `LoginPage` | Signed out | Sign in |
 | `/change-password` | `ChangePasswordPage` | Signed in | Change own or temporary password |
+| `/access-ended` | `AccessEndedPage` | Employment not active | A neutral page with sign-out. It gives no status or reason |
 | `/admin/users` | `UserListPage` | `user:manage` | Search accounts by name, status and role |
 | `/admin/users/new` | `UserFormPage` | `user:manage` | Create an account |
 | `/admin/users/:id` | `UserDetailPage` | `user:manage` | Edit, roles, reset, activate, deactivate |

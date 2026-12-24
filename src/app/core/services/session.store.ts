@@ -14,9 +14,8 @@ export class SessionStore {
   readonly isSignedIn = computed(() => this.currentUser() !== null);
   readonly isEmployee = computed(() => !!this.currentUser()?.employee);
   readonly mustChangePassword = computed(() => this.currentUser()?.mustChangePassword ?? false);
-  readonly displayName = computed(
-    () => this.currentUser()?.employee?.fullName ?? this.currentUser()?.username ?? '',
-  );
+  readonly employmentActive = computed(() => this.currentUser()?.employmentActive ?? true);
+  readonly displayName = computed(() => this.currentUser()?.displayName ?? '');
 
   /** True when the user has at least one of the permissions, or when none is required. */
   hasAny(required: readonly Permission[]): boolean {
@@ -31,6 +30,13 @@ export class SessionStore {
 
   setUser(user: CurrentUserResponse): void {
     this.currentUser.set(user);
+  }
+
+  /** The server refused a request because the employment is no longer active. */
+  endEmployment(): void {
+    this.currentUser.update(
+      (user) => user && { ...user, employee: null, permissions: [], employmentActive: false },
+    );
   }
 
   clear(): void {

@@ -54,6 +54,11 @@ export const routes: Routes = [
         loadChildren: () => import('./features/attendance/routes').then((m) => m.SCHEDULE_ROUTES),
       },
       {
+        path: 'admin/integration',
+        loadChildren: () =>
+          import('./features/integration/routes').then((m) => m.INTEGRATION_ROUTES),
+      },
+      {
         path: 'admin/users',
         loadChildren: () => import('./features/auth/routes').then((m) => m.USER_ADMIN_ROUTES),
       },
@@ -67,8 +72,32 @@ export const routes: Routes = [
         loadChildren: () => import('./features/benefit/routes').then((m) => m.BENEFIT_ME_ROUTES),
       },
       {
+        path: 'appointments',
+        loadChildren: () =>
+          import('./features/employment/routes').then((m) => m.APPOINTMENT_ROUTES),
+      },
+      {
         path: 'contracts',
         loadChildren: () => import('./features/contract/routes').then((m) => m.CONTRACT_ROUTES),
+      },
+      {
+        path: 'documents',
+        loadChildren: () => import('./features/document/routes').then((m) => m.DOCUMENT_ROUTES),
+      },
+      {
+        path: 'me/documents',
+        canActivate: [employeeGuard],
+        loadChildren: () => import('./features/document/routes').then((m) => m.DOCUMENT_ME_ROUTES),
+      },
+      {
+        path: 'employees/:id/documents',
+        loadChildren: () =>
+          import('./features/document/routes').then((m) => m.EMPLOYEE_DOCUMENT_ROUTES),
+      },
+      {
+        path: 'employees/:id/status',
+        loadChildren: () =>
+          import('./features/employment/routes').then((m) => m.EMPLOYMENT_STATUS_ROUTES),
       },
       {
         path: 'employees',
@@ -108,6 +137,10 @@ export const routes: Routes = [
         path: 'notifications',
         loadChildren: () =>
           import('./features/notification/routes').then((m) => m.NOTIFICATION_ROUTES),
+      },
+      {
+        path: 'reminders',
+        loadChildren: () => import('./features/notification/routes').then((m) => m.REMINDER_ROUTES),
       },
       {
         path: 'organization',
@@ -154,6 +187,14 @@ export const routes: Routes = [
         path: 'hr-requests',
         loadChildren: () =>
           import('./features/selfservice/routes').then((m) => m.HR_REQUEST_ROUTES),
+      },
+      {
+        path: 'team',
+        loadChildren: () => import('./features/selfservice/routes').then((m) => m.TEAM_ROUTES),
+      },
+      {
+        path: 'decisions',
+        loadChildren: () => import('./features/selfservice/routes').then((m) => m.DECISION_ROUTES),
       },
       {
         path: 'home',

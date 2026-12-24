@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
-import { of } from 'rxjs';
 import { LookupService, Option } from '../../core/services/lookup.service';
 import { FormControlBase } from './form-control.base';
 
@@ -51,7 +50,7 @@ export class DepartmentSelectComponent extends FormControlBase<string> {
   );
 }
 
-/** Positions of one department. The form value is the position ID or null. */
+/** Every position; a position belongs to no department. The form value is the position ID or null. */
 @Component({
   selector: 'hrms-position-select',
   imports: [MatFormFieldModule, MatSelectModule],
@@ -61,16 +60,10 @@ export class DepartmentSelectComponent extends FormControlBase<string> {
 })
 export class PositionSelectComponent extends FormControlBase<string> {
   private readonly lookup = inject(LookupService);
-  readonly departmentId = input.required<string | null>();
   readonly emptyLabel = input('All positions');
 
-  private readonly list = rxResource({
-    params: () => this.departmentId(),
-    stream: ({ params }) => (params ? this.lookup.positions(params) : of([])),
-  });
-  protected readonly hint = computed(() =>
-    this.departmentId() ? '' : 'Choose a department first',
-  );
+  private readonly list = rxResource({ stream: () => this.lookup.positions() });
+  protected readonly hint = computed(() => '');
   protected readonly failed = computed(() => this.list.error() !== undefined);
   protected readonly options = computed<Option[]>(() =>
     this.list.hasValue() ? this.list.value() : [],
