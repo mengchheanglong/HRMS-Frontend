@@ -1,13 +1,13 @@
 import { MockEndpoint } from '../../../core/interceptors/mock.interceptor';
-import { DocumentRequestResponse, MyProfileResponse } from '../models/selfservice.model';
+import { HrRequestResponse, MyProfileResponse } from '../models/selfservice.model';
 
 /** Development answers for endpoints that are not ready. Remove each one when its endpoint is merged. */
 
 const employee = {
   id: 'e-1',
-  staffNo: 'KIT-0001',
+  staffNo: 'DEMO-E-0001',
   fullName: 'Demo Employee',
-  departmentName: 'Computer Science',
+  departmentName: 'Demo Technology Unit',
   positionTitle: 'Lecturer',
 };
 
@@ -15,64 +15,62 @@ const profile: MyProfileResponse = {
   id: employee.id,
   staffNo: employee.staffNo,
   fullName: employee.fullName,
-  khmerName: null,
-  workEmail: 'demo.employee@example.invalid',
-  hireDate: '2025-02-03',
-  employmentType: 'FULL_TIME',
+  workEmail: 'demo.employee@example.test',
   status: 'ACTIVE',
-  department: { id: 'd-1', name: 'Computer Science' },
+  statusEffectiveFrom: '2025-02-03',
+  department: { id: 'd-1', name: 'Demo Technology Unit' },
   position: { id: 'p-1', name: 'Lecturer' },
-  approver: { id: 'e-9', name: 'Demo Manager' },
-  contact: {
-    personalEmail: null,
-    phone: '+85500000000',
-    address: null,
-    emergencyContacts: [{ name: 'Demo Contact', relationship: 'Sister', phone: '+85500000001' }],
-    version: 1,
-  },
+  supervisor: { id: 'e-9', name: 'Demo Supervisor' },
+  privateContact: null,
 };
 
-const pending: DocumentRequestResponse = {
+const submitted: HrRequestResponse = {
   id: 'r-1',
   employee,
-  type: 'EMPLOYMENT_CERTIFICATE',
-  otherTypeText: null,
-  reason: 'For a bank application.',
-  status: 'PENDING',
-  decision: null,
-  fulfilledAt: null,
+  category: 'CONFIRMATION_LETTER',
+  subject: 'Letter for a visit',
+  details: 'Please confirm that I work here.',
+  state: 'SUBMITTED',
+  assignedTo: null,
+  responseText: null,
   file: null,
+  decisionReason: null,
   createdAt: '2027-01-14T02:00:00Z',
+  reviewStartedAt: null,
+  closedAt: null,
 };
 
-const approved: DocumentRequestResponse = {
-  ...pending,
+const inReview: HrRequestResponse = {
+  ...submitted,
   id: 'r-2',
-  type: 'SALARY_CERTIFICATE',
-  status: 'APPROVED',
-  decision: {
-    decidedBy: { id: 'u-1', name: 'Demo HR' },
-    decidedAt: '2027-01-12T03:00:00Z',
-    reason: null,
-  },
-  createdAt: '2027-01-11T02:00:00Z',
+  category: 'PROFILE_CORRECTION',
+  subject: 'My work email is wrong',
+  details: 'Please correct the spelling.',
+  state: 'IN_REVIEW',
+  assignedTo: { id: 'u-1', name: 'Demo HR' },
+  reviewStartedAt: '2027-01-15T02:00:00Z',
 };
 
-const fulfilled: DocumentRequestResponse = {
-  ...approved,
+const completed: HrRequestResponse = {
+  ...inReview,
   id: 'r-3',
-  type: 'OTHER',
-  otherTypeText: 'Visa support letter',
-  status: 'FULFILLED',
-  fulfilledAt: '2027-01-13T04:00:00Z',
+  category: 'CONFIRMATION_LETTER',
+  subject: 'Letter for a conference',
+  details: 'Please confirm my position.',
+  state: 'COMPLETED',
+  responseText: 'The confirmation is attached.',
   file: {
     id: 'f-1',
-    fileName: 'visa-support-letter.pdf',
+    fileName: 'confirmation.pdf',
     contentType: 'application/pdf',
     sizeBytes: 48000,
-    uploadedAt: '2027-01-13T04:00:00Z',
+    uploadedAt: '2027-01-16T04:00:00Z',
   },
+  closedAt: '2027-01-16T04:00:00Z',
 };
+
+/** The requester sees the state, not who reviews it. */
+const own = (request: HrRequestResponse): HrRequestResponse => ({ ...request, assignedTo: null });
 
 const page = <T>(data: T[]) => ({
   data,
@@ -81,20 +79,6 @@ const page = <T>(data: T[]) => ({
 
 export const SELFSERVICE_MOCKS: MockEndpoint[] = [
   { method: 'GET', path: /\/me/, body: { data: profile } },
-  { method: 'PUT', path: /\/me\/contact/, body: { data: profile } },
-  {
-    method: 'GET',
-    path: /\/me\/contract/,
-    body: {
-      data: {
-        contractNo: 'C-2025-0001',
-        type: 'FIXED_TERM',
-        startDate: '2025-02-03',
-        endDate: '2027-02-02',
-        status: 'ACTIVE',
-      },
-    },
-  },
   {
     method: 'GET',
     path: /\/me\/work-schedule/,
@@ -112,30 +96,33 @@ export const SELFSERVICE_MOCKS: MockEndpoint[] = [
       },
     },
   },
-  { method: 'GET', path: /\/me\/document-requests/, body: page([pending, approved, fulfilled]) },
-  { method: 'POST', path: /\/me\/document-requests/, body: { data: pending } },
   {
-    method: 'POST',
-    path: /\/me\/document-requests\/[^/]+\/cancel/,
-    body: { data: { ...pending, status: 'CANCELLED' } },
+    method: 'GET',
+    path: /\/me\/hr-requests/,
+    body: page([submitted, inReview, completed].map(own)),
   },
-  { method: 'GET', path: /\/document-requests/, body: page([pending, approved]) },
-  { method: 'GET', path: /\/document-requests\/r-2/, body: { data: approved } },
-  { method: 'GET', path: /\/document-requests\/r-3/, body: { data: fulfilled } },
-  { method: 'GET', path: /\/document-requests\/[^/]+/, body: { data: pending } },
+  { method: 'POST', path: /\/me\/hr-requests/, body: { data: submitted } },
   {
     method: 'POST',
-    path: /\/document-requests\/[^/]+\/approve/,
-    body: { data: { ...approved, id: pending.id, type: pending.type } },
+    path: /\/me\/hr-requests\/[^/]+\/withdraw/,
+    body: { data: { ...submitted, state: 'WITHDRAWN', closedAt: '2027-01-15T02:00:00Z' } },
   },
+  { method: 'GET', path: /\/hr-requests/, body: page([submitted, inReview]) },
+  { method: 'GET', path: /\/hr-requests\/r-2/, body: { data: inReview } },
+  { method: 'GET', path: /\/hr-requests\/r-3/, body: { data: completed } },
+  { method: 'GET', path: /\/hr-requests\/[^/]+/, body: { data: submitted } },
+  { method: 'POST', path: /\/hr-requests\/[^/]+\/take/, body: { data: inReview } },
+  { method: 'POST', path: /\/hr-requests\/[^/]+\/complete/, body: { data: completed } },
   {
     method: 'POST',
-    path: /\/document-requests\/[^/]+\/reject/,
-    body: { data: { ...pending, status: 'REJECTED', decision: approved.decision } },
-  },
-  {
-    method: 'POST',
-    path: /\/document-requests\/[^/]+\/fulfill/,
-    body: { data: { ...fulfilled, id: approved.id, type: approved.type, otherTypeText: null } },
+    path: /\/hr-requests\/[^/]+\/reject/,
+    body: {
+      data: {
+        ...inReview,
+        state: 'REJECTED',
+        decisionReason: 'Please add the correct spelling.',
+        closedAt: '2027-01-16T04:00:00Z',
+      },
+    },
   },
 ];

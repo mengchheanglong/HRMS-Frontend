@@ -6,16 +6,12 @@ import { FileDownloadService } from '../../../core/services/file-download.servic
 import { ApiResponse, PagedResponse } from '../../../shared/models/api.model';
 import { toHttpParams } from '../../../shared/utils/http-params';
 import {
-  CreateDocumentRequest,
-  DocumentRequestQuery,
-  DocumentRequestResponse,
-  HomeAnnouncement,
+  CreateHrRequest,
   HomeLeaveBalance,
-  HomeTask,
-  MyContractResponse,
+  HrRequestQuery,
+  HrRequestResponse,
   MyProfileResponse,
   MyScheduleResponse,
-  UpdateMyContactRequest,
 } from '../models/selfservice.model';
 
 @Injectable({ providedIn: 'root' })
@@ -27,18 +23,6 @@ export class SelfserviceApi {
     return this.data(this.http.get<ApiResponse<MyProfileResponse>>(`${API_URL}/me`));
   }
 
-  /** The contract does not say what the answer holds, so load the profile again afterwards. */
-  updateContact(request: UpdateMyContactRequest): Observable<void> {
-    return this.http.put(`${API_URL}/me/contact`, request).pipe(map(() => undefined));
-  }
-
-  /** Null when there is no active contract. */
-  contract(): Observable<MyContractResponse | null> {
-    return this.data(
-      this.http.get<ApiResponse<MyContractResponse | null>>(`${API_URL}/me/contract`),
-    );
-  }
-
   schedule(from: string, to: string): Observable<MyScheduleResponse> {
     return this.data(
       this.http.get<ApiResponse<MyScheduleResponse>>(`${API_URL}/me/work-schedule`, {
@@ -47,71 +31,65 @@ export class SelfserviceApi {
     );
   }
 
-  myDocumentRequests(
-    query: DocumentRequestQuery,
-  ): Observable<PagedResponse<DocumentRequestResponse>> {
-    return this.http.get<PagedResponse<DocumentRequestResponse>>(
-      `${API_URL}/me/document-requests`,
-      { params: toHttpParams({ ...query }) },
-    );
-  }
-
-  createDocumentRequest(request: CreateDocumentRequest): Observable<DocumentRequestResponse> {
-    return this.data(
-      this.http.post<ApiResponse<DocumentRequestResponse>>(
-        `${API_URL}/me/document-requests`,
-        request,
-      ),
-    );
-  }
-
-  cancelDocumentRequest(id: string, reason: string): Observable<DocumentRequestResponse> {
-    return this.data(
-      this.http.post<ApiResponse<DocumentRequestResponse>>(
-        `${API_URL}/me/document-requests/${id}/cancel`,
-        { reason },
-      ),
-    );
-  }
-
-  downloadDocument(request: DocumentRequestResponse): Observable<void> {
-    return this.files.download(
-      `${API_URL}/me/document-requests/${request.id}/file`,
-      request.file?.fileName ?? 'document',
-    );
-  }
-
-  documentRequests(
-    query: DocumentRequestQuery,
-  ): Observable<PagedResponse<DocumentRequestResponse>> {
-    return this.http.get<PagedResponse<DocumentRequestResponse>>(`${API_URL}/document-requests`, {
+  myRequests(query: HrRequestQuery): Observable<PagedResponse<HrRequestResponse>> {
+    return this.http.get<PagedResponse<HrRequestResponse>>(`${API_URL}/me/hr-requests`, {
       params: toHttpParams({ ...query }),
     });
   }
 
-  documentRequest(id: string): Observable<DocumentRequestResponse> {
+  create(request: CreateHrRequest): Observable<HrRequestResponse> {
     return this.data(
-      this.http.get<ApiResponse<DocumentRequestResponse>>(`${API_URL}/document-requests/${id}`),
+      this.http.post<ApiResponse<HrRequestResponse>>(`${API_URL}/me/hr-requests`, request),
     );
   }
 
-  approve(id: string): Observable<DocumentRequestResponse> {
-    return this.decide(id, 'approve', null);
-  }
-
-  reject(id: string, reason: string): Observable<DocumentRequestResponse> {
-    return this.decide(id, 'reject', reason);
-  }
-
-  fulfill(id: string, file: File): Observable<DocumentRequestResponse> {
-    const form = new FormData();
-    form.append('file', file);
+  withdraw(id: string): Observable<HrRequestResponse> {
     return this.data(
-      this.http.post<ApiResponse<DocumentRequestResponse>>(
-        `${API_URL}/document-requests/${id}/fulfill`,
-        form,
+      this.http.post<ApiResponse<HrRequestResponse>>(
+        `${API_URL}/me/hr-requests/${id}/withdraw`,
+        null,
       ),
     );
+  }
+
+  downloadResponse(request: HrRequestResponse): Observable<void> {
+    return this.files.download(
+      `${API_URL}/me/hr-requests/${request.id}/file`,
+      request.file?.fileName ?? 'document',
+    );
+  }
+
+  requests(query: HrRequestQuery): Observable<PagedResponse<HrRequestResponse>> {
+    return this.http.get<PagedResponse<HrRequestResponse>>(`${API_URL}/hr-requests`, {
+      params: toHttpParams({ ...query }),
+    });
+  }
+
+  request(id: string): Observable<HrRequestResponse> {
+    return this.data(this.http.get<ApiResponse<HrRequestResponse>>(`${API_URL}/hr-requests/${id}`));
+  }
+
+  /** Makes the caller responsible. The reason is needed to take it over from another officer. */
+  take(id: string, reason: string | null): Observable<HrRequestResponse> {
+    return this.act(id, 'take', { reason });
+  }
+
+  reject(id: string, reason: string): Observable<HrRequestResponse> {
+    return this.act(id, 'reject', { reason });
+  }
+
+  /** Needs a text, a file or both. */
+  complete(
+    id: string,
+    responseText: string | null,
+    file: File | null,
+  ): Observable<HrRequestResponse> {
+    const form = new FormData();
+    form.append('data', new Blob([JSON.stringify({ responseText })], { type: 'application/json' }));
+    if (file) {
+      form.append('file', file);
+    }
+    return this.act(id, 'complete', form);
   }
 
   // Home reads other modules' own-data endpoints directly, because features never import each other.
@@ -122,14 +100,6 @@ export class SelfserviceApi {
     ).pipe(map(({ count }) => count));
   }
 
-  announcements(size: number): Observable<HomeAnnouncement[]> {
-    return this.http
-      .get<PagedResponse<HomeAnnouncement>>(`${API_URL}/me/announcements`, {
-        params: toHttpParams({ size }),
-      })
-      .pipe(map(({ data }) => data));
-  }
-
   leaveBalances(year: string): Observable<HomeLeaveBalance[]> {
     return this.http
       .get<PagedResponse<HomeLeaveBalance>>(`${API_URL}/me/leave-balances`, {
@@ -138,21 +108,11 @@ export class SelfserviceApi {
       .pipe(map(({ data }) => data));
   }
 
-  openTasks(): Observable<PagedResponse<HomeTask>> {
-    return this.http.get<PagedResponse<HomeTask>>(`${API_URL}/me/checklist-tasks`, {
-      params: toHttpParams({ status: 'PENDING' }),
-    });
-  }
-
-  private decide(
-    id: string,
-    action: 'approve' | 'reject',
-    reason: string | null,
-  ): Observable<DocumentRequestResponse> {
+  private act(id: string, action: string, body: object): Observable<HrRequestResponse> {
     return this.data(
-      this.http.post<ApiResponse<DocumentRequestResponse>>(
-        `${API_URL}/document-requests/${id}/${action}`,
-        { reason },
+      this.http.post<ApiResponse<HrRequestResponse>>(
+        `${API_URL}/hr-requests/${id}/${action}`,
+        body,
       ),
     );
   }

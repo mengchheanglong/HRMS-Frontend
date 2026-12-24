@@ -7,7 +7,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { finalize } from 'rxjs';
+import { filter, finalize } from 'rxjs';
 import { Dialogs } from '../../../shared/components/dialogs';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
 import { ErrorStateComponent } from '../../../shared/components/error-state.component';
@@ -17,15 +17,20 @@ import { StatusChipComponent } from '../../../shared/components/status-chip.comp
 import { ApiError } from '../../../shared/models/api.model';
 import { codeLabel } from '../../../shared/utils/labels';
 import { injectListQuery, PAGE_SIZES } from '../../../shared/utils/list-query';
-import { DocumentRequestFormComponent } from '../components/document-request-form.component';
+import { HrRequestFormComponent } from '../components/hr-request-form.component';
 import { LoadingLinesComponent } from '../components/loading-lines.component';
-import { RequestLabelPipe, requestLabel } from '../components/request-label.pipe';
+import { HrResponseComponent } from '../components/hr-response.component';
 import { RequestTimelineComponent } from '../components/request-timeline.component';
-import { DOCUMENT_REQUEST_STATUSES, DocumentRequestResponse } from '../models/selfservice.model';
+import {
+  CATEGORY_LABELS,
+  HR_REQUEST_STATES,
+  HrRequestResponse,
+  OPEN_STATES,
+} from '../models/selfservice.model';
 import { SelfserviceApi } from '../services/selfservice.api';
 
 @Component({
-  selector: 'hrms-my-document-requests-page',
+  selector: 'hrms-my-hr-requests-page',
   imports: [
     ReactiveFormsModule,
     MatButtonModule,
@@ -38,21 +43,21 @@ import { SelfserviceApi } from '../services/selfservice.api';
     PageHeaderComponent,
     StatusChipComponent,
     LoadingLinesComponent,
-    RequestLabelPipe,
+    HrResponseComponent,
     RequestTimelineComponent,
   ],
   template: `
-    <hrms-page-header heading="My documents">
-      <button matButton="filled" type="button" (click)="request()">Request a document</button>
+    <hrms-page-header heading="My requests">
+      <button matButton="filled" type="button" (click)="request()">New request</button>
     </hrms-page-header>
 
     <hrms-filter-bar [form]="filters" (filters)="apply($event)">
       <mat-form-field>
         <mat-label>Status</mat-label>
-        <mat-select [formControl]="filters.controls.status">
+        <mat-select [formControl]="filters.controls.state">
           <mat-option value="">All statuses</mat-option>
-          @for (status of statuses; track status) {
-            <mat-option [value]="status">{{ label(status) }}</mat-option>
+          @for (state of states; track state) {
+            <mat-option [value]="state">{{ label(state) }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
@@ -67,20 +72,24 @@ import { SelfserviceApi } from '../services/selfservice.api';
     } @else if (requests.value().data.length === 0) {
       <hrms-empty-state
         icon="description"
-        heading="No document requests"
-        message="Use Request a document to ask HR for a certificate or a letter."
+        heading="No HR requests"
+        message="Use New request to ask HR for a confirmation letter or a profile correction."
       />
     } @else {
       @for (item of requests.value().data; track item.id) {
         <article>
           <header>
-            <h2>{{ item | hrmsRequestLabel }}</h2>
-            <hrms-status-chip [status]="item.status" [tone]="tone(item)" />
+            <h2>{{ item.subject }}</h2>
+            <hrms-status-chip [status]="item.state" [tone]="tone(item)" />
           </header>
-          <p>{{ item.reason }}</p>
+          <p class="category">{{ labels[item.category] }}</p>
+          <p>{{ item.details }}</p>
           <hrms-request-timeline [request]="item" />
+          @if (item.state === 'COMPLETED') {
+            <hrms-hr-response [request]="item" />
+          }
           <div class="hrms-actions">
-            @if (item.status === 'FULFILLED' && item.file) {
+            @if (item.state === 'COMPLETED' && item.file) {
               <button
                 matButton="outlined"
                 type="button"
@@ -91,15 +100,15 @@ import { SelfserviceApi } from '../services/selfservice.api';
                 Download
               </button>
             }
-            @if (item.status === 'PENDING') {
+            @if (isOpen(item)) {
               <button
                 matButton
                 type="button"
                 [disabled]="busy()"
-                [attr.aria-label]="'Cancel request: ' + (item | hrmsRequestLabel)"
-                (click)="cancel(item)"
+                [attr.aria-label]="'Withdraw request: ' + item.subject"
+                (click)="withdraw(item)"
               >
-                Cancel request
+                Withdraw request
               </button>
             }
           </div>
@@ -140,6 +149,9 @@ import { SelfserviceApi } from '../services/selfservice.api';
       margin: 0;
       white-space: pre-wrap;
     }
+    .category {
+      color: var(--mat-sys-on-surface-variant);
+    }
     .failure {
       color: var(--mat-sys-error);
     }
@@ -150,7 +162,7 @@ import { SelfserviceApi } from '../services/selfservice.api';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MyDocumentRequestsPage {
+export class MyHrRequestsPage {
   private readonly api = inject(SelfserviceApi);
   private readonly dialog = inject(MatDialog);
   private readonly dialogs = inject(Dialogs);
@@ -158,10 +170,11 @@ export class MyDocumentRequestsPage {
 
   protected readonly list = injectListQuery();
   protected readonly pageSizes = PAGE_SIZES;
-  protected readonly statuses = DOCUMENT_REQUEST_STATUSES;
+  protected readonly states = HR_REQUEST_STATES;
   protected readonly label = codeLabel;
-  protected readonly filters = inject(NonNullableFormBuilder).group({ status: '' });
-  private readonly status = signal('');
+  protected readonly labels = CATEGORY_LABELS;
+  protected readonly filters = inject(NonNullableFormBuilder).group({ state: '' });
+  private readonly state = signal('');
   protected readonly busy = signal(false);
   protected readonly failure = signal('');
 
@@ -169,31 +182,35 @@ export class MyDocumentRequestsPage {
     params: () => ({
       page: this.list.page(),
       size: this.list.size(),
-      status: this.status() ? [this.status()] : [],
+      state: this.state() ? [this.state()] : [],
     }),
-    stream: ({ params }) => this.api.myDocumentRequests(params),
+    stream: ({ params }) => this.api.myRequests(params),
   });
 
   protected apply(values: FilterValues): void {
-    this.status.set(values['status'] ?? '');
+    this.state.set(values['state'] ?? '');
   }
 
   protected paged({ pageIndex, pageSize }: PageEvent): void {
     this.list.setPage({ page: pageSize === this.list.size() ? pageIndex : 0, size: pageSize });
   }
 
-  /** Fulfilled is a good result, but the shared chip does not list it. */
-  protected tone(item: DocumentRequestResponse): 'success' | undefined {
-    return item.status === 'FULFILLED' ? 'success' : undefined;
+  protected isOpen(item: HrRequestResponse): boolean {
+    return OPEN_STATES.includes(item.state);
+  }
+
+  /** The shared chip does not list "in review". */
+  protected tone(item: HrRequestResponse): 'warning' | undefined {
+    return item.state === 'IN_REVIEW' ? 'warning' : undefined;
   }
 
   protected request(): void {
-    const opened = this.dialog.open(DocumentRequestFormComponent, { width: '32rem' });
+    const opened = this.dialog.open(HrRequestFormComponent, { width: '32rem' });
     opened.componentInstance.send.subscribe((request) => {
       opened.componentRef?.setInput('error', null);
       opened.componentRef?.setInput('saving', true);
       this.api
-        .createDocumentRequest(request)
+        .create(request)
         .pipe(finalize(() => opened.componentRef?.setInput('saving', false)))
         .subscribe({
           next: () => {
@@ -208,33 +225,32 @@ export class MyDocumentRequestsPage {
     });
   }
 
-  protected cancel(item: DocumentRequestResponse): void {
+  protected withdraw(item: HrRequestResponse): void {
     this.dialogs
-      .askReason({
-        heading: 'Cancel this request?',
-        message: `${requestLabel(item)}. HR will no longer prepare it.`,
-        action: 'Cancel request',
+      .confirm({
+        heading: 'Withdraw this request?',
+        message: `${item.subject}. HR will no longer work on it. It stays in your history.`,
+        action: 'Withdraw request',
       })
-      .subscribe((reason) => {
-        if (reason) {
-          this.failure.set('');
-          this.busy.set(true);
-          this.api
-            .cancelDocumentRequest(item.id, reason)
-            .pipe(finalize(() => this.busy.set(false)))
-            .subscribe({
-              next: () => this.done('Request cancelled.'),
-              error: (error: unknown) => this.fail(error),
-            });
-        }
+      .pipe(filter(Boolean))
+      .subscribe(() => {
+        this.failure.set('');
+        this.busy.set(true);
+        this.api
+          .withdraw(item.id)
+          .pipe(finalize(() => this.busy.set(false)))
+          .subscribe({
+            next: () => this.done('Request withdrawn.'),
+            error: (error: unknown) => this.fail(error),
+          });
       });
   }
 
-  protected download(item: DocumentRequestResponse): void {
+  protected download(item: HrRequestResponse): void {
     this.failure.set('');
     this.busy.set(true);
     this.api
-      .downloadDocument(item)
+      .downloadResponse(item)
       .pipe(finalize(() => this.busy.set(false)))
       .subscribe({ error: (error: unknown) => this.fail(error) });
   }

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { HrmsDateTimePipe } from '../../../shared/pipes/display.pipes';
-import { DocumentRequestResponse } from '../models/selfservice.model';
+import { HrRequestResponse } from '../models/selfservice.model';
 
 interface Step {
   label: string;
@@ -59,34 +59,31 @@ interface Step {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RequestTimelineComponent {
-  readonly request = input.required<DocumentRequestResponse>();
+  readonly request = input.required<HrRequestResponse>();
 
   protected readonly steps = computed<Step[]>(() => {
-    const { status, createdAt, decision, fulfilledAt } = this.request();
-    const at = decision?.decidedAt ?? null;
-    const note = decision?.reason;
+    const { state, createdAt, assignedTo, reviewStartedAt, closedAt, decisionReason } =
+      this.request();
     const steps: Step[] = [{ label: 'Submitted', icon: 'check_circle', at: createdAt }];
-    switch (status) {
-      case 'PENDING':
-        steps.push({ label: 'Waiting for HR to decide', icon: 'schedule', at: null });
+    if (reviewStartedAt) {
+      steps.push({
+        label: assignedTo ? `In review by ${assignedTo.name}` : 'In review',
+        icon: state === 'IN_REVIEW' ? 'schedule' : 'check_circle',
+        at: reviewStartedAt,
+      });
+    }
+    switch (state) {
+      case 'SUBMITTED':
+        steps.push({ label: 'Waiting for HR', icon: 'schedule', at: null });
+        break;
+      case 'COMPLETED':
+        steps.push({ label: 'Completed', icon: 'check_circle', at: closedAt });
         break;
       case 'REJECTED':
-        steps.push({ label: 'Rejected', icon: 'cancel', at, note });
+        steps.push({ label: 'Rejected', icon: 'cancel', at: closedAt, note: decisionReason });
         break;
-      case 'CANCELLED':
-        steps.push({ label: 'Cancelled', icon: 'cancel', at, note });
-        break;
-      case 'APPROVED':
-        steps.push(
-          { label: 'Approved', icon: 'check_circle', at, note },
-          { label: 'HR is preparing the document', icon: 'schedule', at: null },
-        );
-        break;
-      case 'FULFILLED':
-        steps.push(
-          { label: 'Approved', icon: 'check_circle', at, note },
-          { label: 'Ready to download', icon: 'check_circle', at: fulfilledAt },
-        );
+      case 'WITHDRAWN':
+        steps.push({ label: 'Withdrawn', icon: 'cancel', at: closedAt });
     }
     return steps;
   });

@@ -37,36 +37,22 @@
         </ul>
       }
     </hrms-home-tile>
-  }
 
-  <hrms-home-tile
-    heading="My tasks"
-    icon="checklist"
-    link="/me/tasks"
-    linkLabel="Open my tasks"
-    [loading]="tasks.isLoading()"
-    [failed]="!!tasks.error()"
-    (retry)="tasks.reload()"
-  >
-    <ul>
-      @for (task of nextTasks(); track task.id) {
-        <li>
-          {{ task.title }}
-          <span class="detail">
-            Due {{ task.dueDate | hrmsDate }}
-            @if (task.overdue) {
-              <hrms-status-chip status="OVERDUE" />
-            }
-          </span>
-        </li>
-      } @empty {
-        <li>Nothing to do right now.</li>
+    <hrms-home-tile
+      heading="My requests"
+      icon="description"
+      link="/me/requests"
+      linkLabel="Open my requests"
+      [loading]="openRequests.isLoading()"
+      [failed]="!!openRequests.error()"
+      (retry)="openRequests.reload()"
+    >
+      @if (openRequests.hasValue()) {
+        @let open = openRequests.value().meta.totalElements;
+        <p class="fact">{{ open ? open + ' open' : 'Nothing open' }}</p>
       }
-    </ul>
-    @if (moreTasks() > 0) {
-      <p class="detail">And {{ moreTasks() }} more</p>
-    }
-  </hrms-home-tile>
+    </hrms-home-tile>
+  }
 
   <hrms-home-tile
     heading="Notifications"
@@ -79,30 +65,6 @@
   >
     @if (unread.hasValue()) {
       <p class="fact">{{ unread.value() ? unread.value() + ' unread' : 'Nothing unread' }}</p>
-    }
-  </hrms-home-tile>
-
-  <hrms-home-tile
-    class="news"
-    heading="Announcements"
-    icon="campaign"
-    link="/announcements"
-    linkLabel="Open announcements"
-    [loading]="announcements.isLoading()"
-    [failed]="!!announcements.error()"
-    (retry)="announcements.reload()"
-  >
-    @if (announcements.hasValue()) {
-      <ul>
-        @for (item of announcements.value(); track item.id) {
-          <li>
-            {{ item.title }}
-            <span class="detail">{{ item.publishedAt | hrmsDateTime }}</span>
-          </li>
-        } @empty {
-          <li>No announcements right now.</li>
-        }
-      </ul>
     }
   </hrms-home-tile>
 

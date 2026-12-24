@@ -5,25 +5,21 @@ import { RouterLink } from '@angular/router';
 import { NAVIGATION } from '../../../core/config/navigation';
 import { SessionStore } from '../../../core/services/session.store';
 import { PageHeaderComponent } from '../../../shared/components/page-header.component';
-import { StatusChipComponent } from '../../../shared/components/status-chip.component';
-import { HrmsDatePipe, HrmsDateTimePipe, HrmsDaysPipe } from '../../../shared/pipes/display.pipes';
+import { HrmsDatePipe, HrmsDaysPipe } from '../../../shared/pipes/display.pipes';
 import { todayInPhnomPenh } from '../../../shared/utils/dates';
 import { HomeTileComponent } from '../components/home-tile.component';
 import { scheduleText } from '../components/schedule-week.component';
+import { OPEN_STATES } from '../models/selfservice.model';
 import { SelfserviceApi } from '../services/selfservice.api';
 
-const SHOWN = 3;
 /** The menu entries worth a shortcut. The user sees those that their account may open. */
 const QUICK_LINKS = [
   '/me/attendance',
   '/me/leave',
-  '/me/payslips',
-  '/me/documents',
-  '/document-requests',
+  '/me/requests',
+  '/hr-requests',
   '/employees',
   '/attendance',
-  '/payroll',
-  '/recruitment/applicants',
   '/reports',
   '/admin/users',
   '/admin/audit',
@@ -36,9 +32,7 @@ const QUICK_LINKS = [
     RouterLink,
     HomeTileComponent,
     PageHeaderComponent,
-    StatusChipComponent,
     HrmsDatePipe,
-    HrmsDateTimePipe,
     HrmsDaysPipe,
   ],
   templateUrl: './home.page.html',
@@ -69,20 +63,13 @@ export class HomePage {
     stream: ({ params }) => this.api.leaveBalances(params.slice(0, 4)),
   });
 
-  protected readonly tasks = rxResource({ stream: () => this.api.openTasks() });
-  protected readonly nextTasks = computed(() =>
-    this.tasks.hasValue()
-      ? [...this.tasks.value().data]
-          .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
-          .slice(0, SHOWN)
-      : [],
-  );
-  protected readonly moreTasks = computed(() =>
-    this.tasks.hasValue() ? this.tasks.value().meta.totalElements - this.nextTasks().length : 0,
-  );
+  protected readonly openRequests = rxResource({
+    params: this.employeeDay,
+    // Only the total is shown.
+    stream: () => this.api.myRequests({ page: 0, size: 1, state: OPEN_STATES }),
+  });
 
   protected readonly unread = rxResource({ stream: () => this.api.unreadCount() });
-  protected readonly announcements = rxResource({ stream: () => this.api.announcements(SHOWN) });
 
   protected readonly links = computed(() =>
     NAVIGATION.flatMap(({ items }) => items).filter(

@@ -17,18 +17,20 @@ describe('SelfserviceApi', () => {
 
   afterEach(() => server.verify());
 
-  it('SELF-05 repeats the status parameter for several statuses', () => {
-    api.documentRequests({ page: 0, size: 20, status: ['PENDING', 'APPROVED'] }).subscribe();
+  it('FR-HRMS-14-02 repeats the state parameter for several states', () => {
+    api.requests({ page: 0, size: 20, state: ['SUBMITTED', 'IN_REVIEW'] }).subscribe();
 
-    server.expectOne('/api/v1/document-requests?page=0&size=20&status=PENDING&status=APPROVED');
+    server.expectOne('/api/v1/hr-requests?page=0&size=20&state=SUBMITTED&state=IN_REVIEW');
   });
 
-  it('SELF-05 uploads the finished document as form data', () => {
+  it('FR-HRMS-14-03 sends the response text and the file as form data', async () => {
     const file = new File(['x'], 'letter.pdf', { type: 'application/pdf' });
-    api.fulfill('r-1', file).subscribe();
+    api.complete('r-1', 'Ready.', file).subscribe();
 
-    const { request } = server.expectOne('/api/v1/document-requests/r-1/fulfill');
-    expect((request.body as FormData).get('file')).toBeInstanceOf(File);
+    const { request } = server.expectOne('/api/v1/hr-requests/r-1/complete');
+    const form = request.body as FormData;
+    expect(form.get('file')).toBeInstanceOf(File);
+    expect((form.get('data') as Blob).type).toBe('application/json');
     expect(request.headers.has('Content-Type')).toBe(false);
   });
 });

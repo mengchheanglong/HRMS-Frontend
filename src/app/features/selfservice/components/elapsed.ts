@@ -1,5 +1,5 @@
 import { fromIsoDate, todayInPhnomPenh } from '../../../shared/utils/dates';
-import { DocumentRequestResponse } from '../models/selfservice.model';
+import { HrRequestResponse, OPEN_STATES } from '../models/selfservice.model';
 
 /** Calendar days from one API date to another. Rounding absorbs a clock change. */
 export function daysBetween(from: string, to: string): number {
@@ -14,10 +14,10 @@ export function dayCount(days: number): string {
 
 /** How long an open request has waited for HR. Null once HR has nothing left to do. */
 export function waitingTime(
-  request: Pick<DocumentRequestResponse, 'status' | 'createdAt'>,
+  request: Pick<HrRequestResponse, 'state' | 'createdAt'>,
   today = todayInPhnomPenh(),
 ): string | null {
-  if (request.status !== 'PENDING' && request.status !== 'APPROVED') {
+  if (!OPEN_STATES.includes(request.state)) {
     return null;
   }
   const days = daysBetween(todayInPhnomPenh(new Date(request.createdAt)), today);

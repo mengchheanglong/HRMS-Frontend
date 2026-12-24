@@ -27,19 +27,8 @@ p {
   gap: var(--hrms-space-3);
 }
 
-.detail {
-  display: block;
-  color: var(--mat-sys-on-surface-variant);
-}
-
 .wide {
   grid-column: 1 / -1;
-}
-
-.news {
-  @media (min-width: 700px) {
-    grid-column: span 2;
-  }
 }
 
 .links {

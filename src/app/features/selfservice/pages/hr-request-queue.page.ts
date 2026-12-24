@@ -19,24 +19,25 @@ import { HrmsDateTimePipe } from '../../../shared/pipes/display.pipes';
 import { codeLabel } from '../../../shared/utils/labels';
 import { injectListQuery } from '../../../shared/utils/list-query';
 import { waitingTime } from '../components/elapsed';
-import { requestLabel } from '../components/request-label.pipe';
 import {
-  DOCUMENT_REQUEST_STATUSES,
-  DOCUMENT_REQUEST_TYPES,
-  DocumentRequestResponse,
+  CATEGORY_LABELS,
+  HR_REQUEST_CATEGORIES,
+  HR_REQUEST_STATES,
+  HrRequestResponse,
+  OPEN_STATES,
 } from '../models/selfservice.model';
 import { SelfserviceApi } from '../services/selfservice.api';
 
 const OPEN = 'OPEN';
 const ALL = 'ALL';
 
-/** "Needs action" is both open statuses; the API accepts a repeated parameter. */
-function statusFilter(value: string | undefined): readonly string[] {
-  return !value || value === ALL ? [] : value === OPEN ? ['PENDING', 'APPROVED'] : [value];
+/** "Needs action" is every open state; the API accepts a repeated parameter. */
+function stateFilter(value: string | undefined): readonly string[] {
+  return !value || value === ALL ? [] : value === OPEN ? OPEN_STATES : [value];
 }
 
 @Component({
-  selector: 'hrms-document-request-queue-page',
+  selector: 'hrms-hr-request-queue-page',
   imports: [
     ReactiveFormsModule,
     RouterLink,
@@ -52,7 +53,7 @@ function statusFilter(value: string | undefined): readonly string[] {
     HrmsDateTimePipe,
   ],
   template: `
-    <hrms-page-header heading="Document requests" />
+    <hrms-page-header heading="HR requests" />
     <hrms-filter-bar
       [form]="filters"
       [privateFields]="['employeeId']"
@@ -60,28 +61,28 @@ function statusFilter(value: string | undefined): readonly string[] {
     >
       <mat-form-field>
         <mat-label>Status</mat-label>
-        <mat-select [formControl]="filters.controls.status">
+        <mat-select [formControl]="filters.controls.state">
           <mat-option value="OPEN">Needs action</mat-option>
           <mat-option value="ALL">All requests</mat-option>
-          @for (status of statuses; track status) {
-            <mat-option [value]="status">{{ label(status) }}</mat-option>
+          @for (state of states; track state) {
+            <mat-option [value]="state">{{ label(state) }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
       <mat-form-field>
-        <mat-label>Document</mat-label>
-        <mat-select [formControl]="filters.controls.type">
-          <mat-option value="">All documents</mat-option>
-          @for (type of types; track type) {
-            <mat-option [value]="type">{{ label(type) }}</mat-option>
+        <mat-label>Category</mat-label>
+        <mat-select [formControl]="filters.controls.category">
+          <mat-option value="">All categories</mat-option>
+          @for (category of categories; track category) {
+            <mat-option [value]="category">{{ labels[category] }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
-      <hrms-department-select label="Department" [formControl]="filters.controls.departmentId" />
+      <hrms-department-select label="Unit" [formControl]="filters.controls.departmentId" />
       <hrms-employee-picker label="Employee" [formControl]="employee" />
     </hrms-filter-bar>
     <hrms-data-table
-      caption="Document requests"
+      caption="HR requests"
       [columns]="columns"
       [rows]="rows()"
       [loading]="requests.isLoading()"
@@ -94,32 +95,31 @@ function statusFilter(value: string | undefined): readonly string[] {
       (sortChange)="list.setSort($event)"
       (retry)="requests.reload()"
     >
-      <ng-template hrmsCell="document" let-row>
-        <a [routerLink]="['/document-requests', row.id]">{{ document(row) }}</a>
+      <ng-template hrmsCell="subject" let-row>
+        <a [routerLink]="['/hr-requests', row.id]">{{ row.subject }}</a>
       </ng-template>
       <ng-template hrmsCell="createdAt" let-row>{{ row.createdAt | hrmsDateTime }}</ng-template>
-      <ng-template hrmsCell="status" let-row>
+      <ng-template hrmsCell="state" let-row>
         <hrms-status-chip
-          [status]="row.status"
-          [tone]="row.status === 'FULFILLED' ? 'success' : undefined"
-          [label]="row.status === 'APPROVED' ? 'Approved, to upload' : undefined"
+          [status]="row.state"
+          [tone]="row.state === 'IN_REVIEW' ? 'warning' : undefined"
         />
       </ng-template>
     </hrms-data-table>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DocumentRequestQueuePage {
+export class HrRequestQueuePage {
   private readonly api = inject(SelfserviceApi);
 
-  protected readonly statuses = DOCUMENT_REQUEST_STATUSES;
-  protected readonly types = DOCUMENT_REQUEST_TYPES;
+  protected readonly states = HR_REQUEST_STATES;
+  protected readonly categories = HR_REQUEST_CATEGORIES;
   protected readonly label = codeLabel;
-  protected readonly document = requestLabel;
+  protected readonly labels = CATEGORY_LABELS;
   protected readonly list = injectListQuery('createdAt,desc');
   protected readonly filters = inject(NonNullableFormBuilder).group({
-    status: OPEN,
-    type: '',
+    state: OPEN,
+    category: '',
     departmentId: new FormControl<string | null>(null),
     employeeId: new FormControl<string | null>(null),
   });
@@ -136,25 +136,27 @@ export class DocumentRequestQueuePage {
             page: this.list.page(),
             size: this.list.size(),
             sort: this.list.sort(),
-            status: statusFilter(applied['status']),
-            type: applied['type'] ?? null,
+            state: stateFilter(applied['state']),
+            category: applied['category'] ?? null,
             departmentId: applied['departmentId'] ?? null,
             employeeId: applied['employeeId'] ?? null,
           }
         : undefined;
     },
-    stream: ({ params }) => this.api.documentRequests(params),
+    stream: ({ params }) => this.api.requests(params),
   });
   protected readonly rows = computed(() =>
     this.requests.hasValue() ? this.requests.value().data : [],
   );
-  protected readonly columns: TableColumn<DocumentRequestResponse>[] = [
-    { key: 'document', label: 'Document' },
+  protected readonly columns: TableColumn<HrRequestResponse>[] = [
+    { key: 'subject', label: 'Subject' },
+    { key: 'category', label: 'Category', value: (row) => CATEGORY_LABELS[row.category] },
     { key: 'employee', label: 'Employee', value: (row) => row.employee.fullName },
-    { key: 'department', label: 'Department', value: (row) => row.employee.departmentName },
+    { key: 'department', label: 'Unit', value: (row) => row.employee.departmentName },
     { key: 'createdAt', label: 'Submitted', sortable: true },
     { key: 'waiting', label: 'Waiting', value: (row) => waitingTime(row) },
-    { key: 'status', label: 'Status' },
+    { key: 'assignedTo', label: 'Officer', value: (row) => row.assignedTo?.name ?? null },
+    { key: 'state', label: 'Status' },
   ];
 
   constructor() {

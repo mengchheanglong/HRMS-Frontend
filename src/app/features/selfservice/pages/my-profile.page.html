@@ -6,28 +6,26 @@
   <hrms-loading-lines />
 } @else {
   @let person = profile.value();
-  <section aria-labelledby="employment">
-    <h2 id="employment">Employment</h2>
-    <p class="note">Contact HR to change these details.</p>
+  <section aria-labelledby="work">
+    <h2 id="work">Work profile</h2>
+    <p class="note">
+      Something is not right? <a routerLink="/me/requests">Send HR a profile correction request.</a>
+    </p>
     <dl>
       <div>
         <dt>Name</dt>
         <dd>{{ person.fullName }}</dd>
       </div>
       <div>
-        <dt>Khmer name</dt>
-        <dd><hrms-value [text]="person.khmerName" /></dd>
-      </div>
-      <div>
         <dt>Staff number</dt>
         <dd>{{ person.staffNo }}</dd>
       </div>
       <div>
-        <dt>Status</dt>
-        <dd><hrms-status-chip [status]="person.status" /></dd>
+        <dt>Work email</dt>
+        <dd><hrms-value [text]="person.workEmail" /></dd>
       </div>
       <div>
-        <dt>Department</dt>
+        <dt>Unit</dt>
         <dd><hrms-value [text]="person.department?.name" /></dd>
       </div>
       <div>
@@ -35,83 +33,23 @@
         <dd><hrms-value [text]="person.position?.name" /></dd>
       </div>
       <div>
-        <dt>Employment type</dt>
-        <dd>{{ label(person.employmentType) }}</dd>
-      </div>
-      <div>
-        <dt>Hire date</dt>
-        <dd>{{ person.hireDate | hrmsDate }}</dd>
-      </div>
-      <div>
-        <dt>Approver</dt>
-        <dd><hrms-value [text]="person.approver?.name" /></dd>
-      </div>
-      <div>
-        <dt>Work email</dt>
-        <dd><hrms-value [text]="person.workEmail" /></dd>
-      </div>
-    </dl>
-  </section>
-
-  <section aria-labelledby="contact">
-    <h2 id="contact">Contact details</h2>
-    @if (stale()) {
-      <div class="failure" role="alert">
-        <p>
-          Someone else changed this record. Reload to see the latest details. What you typed is then
-          replaced.
-        </p>
-        <button matButton="outlined" type="button" (click)="reload()">Reload</button>
-      </div>
-    }
-    <hrms-contact-form
-      [contact]="person.contact"
-      [saving]="saving()"
-      [error]="error()"
-      (save)="save($event)"
-    />
-  </section>
-}
-
-<section aria-labelledby="contract">
-  <h2 id="contract">Contract</h2>
-  @if (contract.error()) {
-    <hrms-error-state [error]="contract.error()" (retry)="contract.reload()" />
-  } @else if (contract.isLoading()) {
-    <hrms-loading-lines />
-  } @else if (contract.value(); as current) {
-    @if (contractEnds(); as when) {
-      <p class="notice">
-        Your contract ends {{ when }}, on {{ current.endDate | hrmsDate }}. Contact HR about the
-        next step.
-      </p>
-    }
-    <dl>
-      <div>
-        <dt>Contract number</dt>
-        <dd>{{ current.contractNo }}</dd>
-      </div>
-      <div>
-        <dt>Type</dt>
-        <dd>{{ label(current.type) }}</dd>
-      </div>
-      <div>
-        <dt>Start date</dt>
-        <dd>{{ current.startDate | hrmsDate }}</dd>
-      </div>
-      <div>
-        <dt>End date</dt>
-        <dd><hrms-value [text]="current.endDate | hrmsDate" /></dd>
+        <dt>Supervisor</dt>
+        <dd><hrms-value [text]="person.supervisor?.name" /></dd>
       </div>
       <div>
         <dt>Status</dt>
-        <dd><hrms-status-chip [status]="current.status" /></dd>
+        <dd>
+          <hrms-status-chip [status]="person.status" />
+          since {{ person.statusEffectiveFrom | hrmsDate }}
+        </dd>
+      </div>
+      <div>
+        <dt>Private contact</dt>
+        <dd><hrms-value [text]="person.privateContact" /></dd>
       </div>
     </dl>
-  } @else {
-    <p>You have no active contract on record. Contact HR if this is not right.</p>
-  }
-</section>
+  </section>
+}
 
 <section aria-labelledby="schedule">
   <h2 id="schedule">Work schedule</h2>

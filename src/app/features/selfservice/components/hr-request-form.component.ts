@@ -9,7 +9,6 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule } from '@angular/material/dialog';
@@ -19,16 +18,16 @@ import { MatSelectModule } from '@angular/material/select';
 import { FormFieldErrorsComponent } from '../../../shared/components/form-field-errors.component';
 import { ApiError } from '../../../shared/models/api.model';
 import { applyServerErrors, showErrors } from '../../../shared/utils/forms';
-import { codeLabel } from '../../../shared/utils/labels';
 import {
-  CreateDocumentRequest,
-  DOCUMENT_REQUEST_TYPES,
-  DocumentRequestType,
+  CATEGORY_LABELS,
+  CreateHrRequest,
+  HR_REQUEST_CATEGORIES,
+  HrRequestCategory,
 } from '../models/selfservice.model';
 
 /** Shown in a dialog. The page sends the request. */
 @Component({
-  selector: 'hrms-document-request-form',
+  selector: 'hrms-hr-request-form',
   imports: [
     ReactiveFormsModule,
     MatButtonModule,
@@ -39,49 +38,48 @@ import {
     FormFieldErrorsComponent,
   ],
   template: `
-    <h2 mat-dialog-title>Request a document</h2>
+    <h2 mat-dialog-title>New HR request</h2>
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <mat-dialog-content>
+        <p>
+          Use My leave for leave and My attendance to correct a check-in. Do not include health,
+          family or payment information.
+        </p>
         <p>Fields marked * are required.</p>
         @for (problem of problems(); track $index) {
           <p class="failure" role="alert">{{ problem }}</p>
         }
         <mat-form-field>
-          <mat-label>Document</mat-label>
-          <mat-select formControlName="type">
-            @for (type of types; track type) {
-              <mat-option [value]="type">{{ label(type) }}</mat-option>
+          <mat-label>Category</mat-label>
+          <mat-select formControlName="category">
+            @for (category of categories; track category) {
+              <mat-option [value]="category">{{ labels[category] }}</mat-option>
             }
           </mat-select>
           <mat-error>
             <hrms-form-field-errors
-              [control]="form.controls.type"
-              [messages]="{ required: 'Choose a document.' }"
+              [control]="form.controls.category"
+              [messages]="{ required: 'Choose a category.' }"
             />
           </mat-error>
         </mat-form-field>
-        @if (form.controls.otherTypeText.enabled) {
-          <mat-form-field>
-            <mat-label>Which document?</mat-label>
-            <input matInput formControlName="otherTypeText" />
-            <mat-error>
-              <hrms-form-field-errors
-                [control]="form.controls.otherTypeText"
-                [messages]="{
-                  required: 'Name the document you need.',
-                  pattern: 'Name the document you need.',
-                }"
-              />
-            </mat-error>
-          </mat-form-field>
-        }
         <mat-form-field>
-          <mat-label>Reason</mat-label>
-          <textarea matInput rows="3" formControlName="reason"></textarea>
+          <mat-label>Subject</mat-label>
+          <input matInput formControlName="subject" />
           <mat-error>
             <hrms-form-field-errors
-              [control]="form.controls.reason"
-              [messages]="{ required: 'Enter a reason.', pattern: 'Enter a reason.' }"
+              [control]="form.controls.subject"
+              [messages]="{ required: 'Enter a subject.', pattern: 'Enter a subject.' }"
+            />
+          </mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Details</mat-label>
+          <textarea matInput rows="5" formControlName="details"></textarea>
+          <mat-error>
+            <hrms-form-field-errors
+              [control]="form.controls.details"
+              [messages]="{ required: 'Enter the details.', pattern: 'Enter the details.' }"
             />
           </mat-error>
         </mat-form-field>
@@ -105,28 +103,25 @@ import {
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DocumentRequestFormComponent {
+export class HrRequestFormComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly builder = inject(NonNullableFormBuilder);
 
   readonly saving = input(false);
   readonly error = input<ApiError | null>(null);
-  readonly send = output<CreateDocumentRequest>();
+  readonly send = output<CreateHrRequest>();
 
   readonly form = this.builder.group({
-    type: this.builder.control<DocumentRequestType | ''>('', Validators.required),
-    otherTypeText: [{ value: '', disabled: true }, [Validators.required, Validators.pattern(/\S/)]],
-    reason: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(500)]],
+    category: this.builder.control<HrRequestCategory | ''>('', Validators.required),
+    subject: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(160)]],
+    details: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(4000)]],
   });
-  protected readonly types = DOCUMENT_REQUEST_TYPES;
-  protected readonly label = codeLabel;
+  protected readonly categories = HR_REQUEST_CATEGORIES;
+  protected readonly labels = CATEGORY_LABELS;
   protected readonly problems = signal<string[]>([]);
+  private readonly requestKey = crypto.randomUUID();
 
   constructor() {
-    const { type, otherTypeText } = this.form.controls;
-    type.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe((value) => (value === 'OTHER' ? otherTypeText.enable() : otherTypeText.disable()));
     effect(() => {
       const error = this.error();
       untracked(() => this.problems.set(error ? applyServerErrors(this.form, error) : []));
@@ -137,15 +132,16 @@ export class DocumentRequestFormComponent {
     if (this.saving()) {
       return;
     }
-    const { type, otherTypeText, reason } = this.form.getRawValue();
-    if (this.form.invalid || !type) {
+    const { category, subject, details } = this.form.getRawValue();
+    if (this.form.invalid || !category) {
       showErrors(this.form, this.host.nativeElement);
       return;
     }
     this.send.emit({
-      type,
-      otherTypeText: type === 'OTHER' ? otherTypeText.trim() : null,
-      reason: reason.trim(),
+      requestKey: this.requestKey,
+      category,
+      subject: subject.trim(),
+      details: details.trim(),
     });
   }
 }

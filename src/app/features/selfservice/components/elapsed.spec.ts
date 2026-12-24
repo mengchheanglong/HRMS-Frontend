@@ -8,12 +8,12 @@ describe('waitingTime', () => {
     ['2027-01-15', 'Since today'],
     ['2027-01-16', '1 day'],
     ['2027-01-20', '5 days'],
-  ])('SELF-05 on %s an open request shows "%s"', (today, expected) => {
-    expect(waitingTime({ status: 'PENDING', createdAt }, today)).toBe(expected);
-    expect(waitingTime({ status: 'APPROVED', createdAt }, today)).toBe(expected);
+  ])('FR-HRMS-14-02 on %s an open request shows "%s"', (today, expected) => {
+    expect(waitingTime({ state: 'SUBMITTED', createdAt }, today)).toBe(expected);
+    expect(waitingTime({ state: 'IN_REVIEW', createdAt }, today)).toBe(expected);
   });
 
-  it('SELF-05 a finished request is not waiting', () => {
-    expect(waitingTime({ status: 'FULFILLED', createdAt }, '2027-01-20')).toBeNull();
+  it('FR-HRMS-14-02 a finished request is not waiting', () => {
+    expect(waitingTime({ state: 'COMPLETED', createdAt }, '2027-01-20')).toBeNull();
   });
 });

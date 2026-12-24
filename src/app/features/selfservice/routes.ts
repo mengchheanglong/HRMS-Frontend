@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { Permissions } from '../../core/config/permissions';
 import { permissionGuard } from '../../core/guards/session.guards';
-import { unsavedChangesGuard } from '../../core/guards/unsaved-changes.guard';
 
 export const HOME_ROUTES: Routes = [
   {
@@ -18,34 +17,31 @@ export const PROFILE_ROUTES: Routes = [
     pathMatch: 'full',
     title: 'My profile',
     loadComponent: () => import('./pages/my-profile.page').then((m) => m.MyProfilePage),
-    canDeactivate: [unsavedChangesGuard],
   },
 ];
 
-export const DOCUMENT_ME_ROUTES: Routes = [
+export const HR_REQUEST_ME_ROUTES: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    title: 'My documents',
-    loadComponent: () =>
-      import('./pages/my-document-requests.page').then((m) => m.MyDocumentRequestsPage),
+    title: 'My requests',
+    loadComponent: () => import('./pages/my-hr-requests.page').then((m) => m.MyHrRequestsPage),
   },
 ];
 
-export const DOCUMENT_REQUEST_ROUTES: Routes = [
+export const HR_REQUEST_ROUTES: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    title: 'Document requests',
+    title: 'HR requests',
     canActivate: [permissionGuard(Permissions.DOCUMENT_REQUEST_MANAGE)],
-    loadComponent: () =>
-      import('./pages/document-request-queue.page').then((m) => m.DocumentRequestQueuePage),
+    loadComponent: () => import('./pages/hr-request-queue.page').then((m) => m.HrRequestQueuePage),
   },
   {
     path: ':id',
-    title: 'Document request detail',
+    title: 'HR request detail',
     canActivate: [permissionGuard(Permissions.DOCUMENT_REQUEST_MANAGE)],
     loadComponent: () =>
-      import('./pages/document-request-detail.page').then((m) => m.DocumentRequestDetailPage),
+      import('./pages/hr-request-detail.page').then((m) => m.HrRequestDetailPage),
   },
 ];

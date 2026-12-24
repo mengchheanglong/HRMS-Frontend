@@ -32,38 +32,37 @@ describe('HomePage', () => {
     (fixture.nativeElement as HTMLElement).querySelector(`section[aria-label="${name}"]`);
   const one = (path: string) => server.expectOne((request) => request.url === `/api/v1${path}`);
 
-  it('SELF-01 keeps the other tiles when one fails', async () => {
+  it('FR-HRMS-12-01 keeps the other tiles when one fails', async () => {
     open(true);
     one('/me/leave-balances').flush(null, { status: 500, statusText: 'Error' });
-    one('/me/checklist-tasks').flush({
-      data: [
-        { id: 't-2', title: 'Return the laptop', dueDate: '2027-02-01', overdue: false },
-        { id: 't-1', title: 'Sign the handbook', dueDate: '2027-01-04', overdue: true },
-      ],
-      meta: { page: 0, size: 20, totalElements: 2, totalPages: 1 },
+    one('/me/hr-requests').flush({
+      data: [],
+      meta: { page: 0, size: 1, totalElements: 2, totalPages: 2 },
     });
     await settle();
 
     expect(tile('Leave balance')?.textContent).toContain('This could not be loaded.');
-    expect(tile('My tasks')?.textContent).toMatch(/Sign the handbook.*Overdue.*Return the laptop/s);
+    expect(tile('My requests')?.textContent).toContain('2 open');
 
     tile('Leave balance')?.querySelector('button')?.click();
     await settle();
     one('/me/leave-balances').flush({
-      data: [{ id: 'b-1', leaveType: { id: 'l-1', name: 'Annual leave' }, availableDays: '7.50' }],
+      data: [{ id: 'b-1', leaveType: { id: 'l-1', name: 'Demo annual' }, availableDays: '7.50' }],
     });
     await settle();
     expect(tile('Leave balance')?.textContent).toContain('7.5 days');
   });
 
-  it('SELF-01 hides the employee tiles from an account without an employee', async () => {
+  it('FR-HRMS-12-01 hides the employee tiles from an account without an employee', async () => {
     open(false);
     await settle();
 
     expect(tile('Today')).toBeNull();
     expect(tile('Leave balance')).toBeNull();
-    expect(tile('My tasks')).not.toBeNull();
+    expect(tile('My requests')).toBeNull();
+    expect(tile('Notifications')).not.toBeNull();
     server.expectNone((request) => request.url === '/api/v1/me/leave-balances');
     server.expectNone((request) => request.url === '/api/v1/me/work-schedule');
+    server.expectNone((request) => request.url === '/api/v1/me/hr-requests');
   });
 });
