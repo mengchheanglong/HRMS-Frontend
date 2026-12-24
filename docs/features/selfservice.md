@@ -28,7 +28,7 @@
 
 ## Behaviour
 
-- Home shows today's schedule, leave balance, open HR requests, unread notices and quick links for the user's role. Each tile loads on its own, so one failure does not empty the page.
+- Home shows today's schedule, leave balance, open HR requests, unread notices and quick links for the user's role. The tasks and announcements tiles are extras and stay. Each tile loads on its own, so one failure does not empty the page.
 - The leave tile reads `/me/leave-balances`, which the leave owner provides.
 - Home calls the `/me` endpoints directly through `selfservice.api.ts`. It does not import other features.
 - An account without an employee profile sees Home without the employee tiles.

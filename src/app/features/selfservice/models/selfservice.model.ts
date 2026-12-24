@@ -88,9 +88,22 @@ export interface HrRequestQuery {
   employeeId?: string | null;
 }
 
-/** The field that Home shows from the leave module's `/me` endpoint. */
+/** The fields that Home shows from other modules' `/me` endpoints. */
+export interface HomeAnnouncement {
+  id: string;
+  title: string;
+  publishedAt: string;
+}
+
 export interface HomeLeaveBalance {
   id: string;
   leaveType: Ref;
   availableDays: string;
+}
+
+export interface HomeTask {
+  id: string;
+  title: string;
+  dueDate: string;
+  overdue: boolean;
 }
