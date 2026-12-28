@@ -1,0 +1,15 @@
+.grid {
+  display: grid;
+  gap: var(--hrms-space-4);
+  grid-template-columns: minmax(0, 1fr);
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.skeleton-card {
+  height: 11rem;
+  border-radius: 0.75rem;
+  background: var(--mat-sys-surface-container-highest);
+}
