@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { Permissions } from '../../core/config/permissions';
 import { permissionGuard } from '../../core/guards/session.guards';
 
-/** Replace each placeholder with the page from docs/features/report.md as you build it. */
+/** Extra report routes stay on placeholder until after the required checkpoint. */
 const placeholder = () =>
   import('../../shared/components/placeholder.page').then((m) => m.PlaceholderPage);
 
@@ -18,29 +18,27 @@ export const REPORT_ROUTES: Routes = [
         Permissions.REPORT_PAYROLL,
       ),
     ],
-    loadComponent: placeholder,
-    data: { placeholder: 'ReportHomePage', feature: 'report' },
+    loadComponent: () => import('./pages/report-home.page').then((m) => m.ReportHomePage),
   },
   {
     path: 'headcount',
     title: 'Headcount report',
     canActivate: [permissionGuard(Permissions.REPORT_HR, Permissions.REPORT_AGGREGATE)],
-    loadComponent: placeholder,
-    data: { placeholder: 'HeadcountReportPage', feature: 'report' },
+    loadComponent: () =>
+      import('./pages/headcount-report.page').then((m) => m.HeadcountReportPage),
   },
   {
     path: 'attendance',
     title: 'Attendance report',
     canActivate: [permissionGuard(Permissions.REPORT_HR, Permissions.REPORT_AGGREGATE)],
-    loadComponent: placeholder,
-    data: { placeholder: 'AttendanceReportPage', feature: 'report' },
+    loadComponent: () =>
+      import('./pages/attendance-report.page').then((m) => m.AttendanceReportPage),
   },
   {
     path: 'leave',
     title: 'Leave report',
     canActivate: [permissionGuard(Permissions.REPORT_HR, Permissions.REPORT_AGGREGATE)],
-    loadComponent: placeholder,
-    data: { placeholder: 'LeaveReportPage', feature: 'report' },
+    loadComponent: () => import('./pages/leave-report.page').then((m) => m.LeaveReportPage),
   },
   {
     path: 'payroll',
