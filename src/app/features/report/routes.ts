@@ -24,8 +24,7 @@ export const REPORT_ROUTES: Routes = [
     path: 'headcount',
     title: 'Headcount report',
     canActivate: [permissionGuard(Permissions.REPORT_HR, Permissions.REPORT_AGGREGATE)],
-    loadComponent: () =>
-      import('./pages/headcount-report.page').then((m) => m.HeadcountReportPage),
+    loadComponent: () => import('./pages/headcount-report.page').then((m) => m.HeadcountReportPage),
   },
   {
     path: 'attendance',

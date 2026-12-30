@@ -7,9 +7,7 @@ import {
   permissionGuard,
 } from '../../core/guards/session.guards';
 
-/** Replace each placeholder with the page from docs/features/auth.md as you build it. */
-const placeholder = () =>
-  import('../../shared/components/placeholder.page').then((m) => m.PlaceholderPage);
+import { unsavedChangesGuard } from '../../core/guards/unsaved-changes.guard';
 
 export const AUTH_ROUTES: Routes = [
   {
@@ -38,21 +36,20 @@ export const USER_ADMIN_ROUTES: Routes = [
     pathMatch: 'full',
     title: 'User accounts',
     canActivate: [permissionGuard(Permissions.USER_MANAGE)],
-    loadComponent: placeholder,
-    data: { placeholder: 'UserListPage', feature: 'auth' },
+    loadComponent: () => import('./pages/user-list.page').then((m) => m.UserListPage),
   },
   {
     path: 'new',
     title: 'User form',
     canActivate: [permissionGuard(Permissions.USER_MANAGE)],
-    loadComponent: placeholder,
-    data: { placeholder: 'UserFormPage', feature: 'auth' },
+    loadComponent: () => import('./pages/user-form.page').then((m) => m.UserFormPage),
+    canDeactivate: [unsavedChangesGuard],
   },
   {
     path: ':id',
     title: 'User detail',
     canActivate: [permissionGuard(Permissions.USER_MANAGE)],
-    loadComponent: placeholder,
-    data: { placeholder: 'UserDetailPage', feature: 'auth' },
+    loadComponent: () => import('./pages/user-detail.page').then((m) => m.UserDetailPage),
+    canDeactivate: [unsavedChangesGuard],
   },
 ];

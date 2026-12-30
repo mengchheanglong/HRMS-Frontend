@@ -1,0 +1,107 @@
+<hrms-page-header
+  [heading]="user()?.username ?? 'User account'"
+  [breadcrumbs]="[{ label: 'User accounts', path: '/admin/users' }]"
+>
+  @if (user(); as account) {
+    <hrms-status-chip [status]="account.status" />
+  }
+</hrms-page-header>
+
+@if (loading()) {
+  <p role="status">Loading account…</p>
+} @else if (loadError()) {
+  <hrms-error-state
+    [error]="loadError()"
+    heading="Account could not be loaded"
+    (retry)="reload()"
+  />
+} @else if (user(); as account) {
+  @if (actionError()) {
+    <div role="alert">
+      <p>{{ actionError() }}</p>
+      @if (stale()) {
+        <button matButton="outlined" type="button" [disabled]="busy()" (click)="reload()">
+          Reload account
+        </button>
+      }
+    </div>
+  }
+
+  <section class="panel" aria-label="Account status">
+    <h2>Account status</h2>
+    <dl>
+      <dt>Last sign-in</dt>
+      <dd>{{ account.lastLoginAt ? (account.lastLoginAt | hrmsDateTime) : 'Never' }}</dd>
+      @if (account.lockedUntil) {
+        <dt>Lockout ends</dt>
+        <dd>{{ account.lockedUntil | hrmsDateTime }}</dd>
+      }
+      <dt>Roles</dt>
+      <dd>{{ roleNames() || 'None' }}</dd>
+    </dl>
+    <div class="hrms-actions">
+      <button
+        matButton="outlined"
+        type="button"
+        [disabled]="busy()"
+        (click)="resetPassword(account)"
+      >
+        Reset password
+      </button>
+      @if (account.status === 'DEACTIVATED') {
+        <button matButton="outlined" type="button" [disabled]="busy()" (click)="activate(account)">
+          Activate account
+        </button>
+      } @else if (!ownAccount()) {
+        <button
+          matButton="outlined"
+          type="button"
+          [disabled]="busy()"
+          (click)="deactivate(account)"
+        >
+          Deactivate account
+        </button>
+      }
+    </div>
+  </section>
+
+  <form class="panel" (submit)="saveProfile($event, account)" novalidate>
+    <h2>Account details</h2>
+    <fieldset [disabled]="busy()" [attr.inert]="busy() ? '' : null">
+      <hrms-user-form
+        [form]="profile"
+        [canChangeEmployee]="!ownAccount()"
+        [linkedEmployee]="account.employee"
+      />
+    </fieldset>
+    <button matButton="filled" type="submit" [disabled]="busy() || stale()">
+      Save account details
+    </button>
+  </form>
+
+  @if (!ownAccount()) {
+    <ng-container *hrmsCan="Permissions.ROLE_ASSIGN">
+      @if (roleError()) {
+        <hrms-error-state
+          heading="Roles could not be loaded"
+          [error]="roleError()"
+          (retry)="reloadRoles()"
+        />
+      } @else if (roles(); as catalog) {
+        @if (catalog.length) {
+          <form class="panel" (submit)="saveRoles($event, account.id)" novalidate>
+            <h2>Edit roles</h2>
+            <fieldset [disabled]="busy()" [attr.inert]="busy() ? '' : null">
+              <hrms-role-picker [control]="selectedRoles" [roles]="catalog" />
+            </fieldset>
+            <button matButton="filled" type="submit" [disabled]="busy()">Save roles</button>
+          </form>
+        } @else {
+          <p>No roles available.</p>
+        }
+      } @else {
+        <p role="status">Loading roles…</p>
+      }
+    </ng-container>
+  }
+}

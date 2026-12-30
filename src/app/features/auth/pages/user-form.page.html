@@ -1,0 +1,32 @@
+<hrms-page-header
+  heading="New user account"
+  [breadcrumbs]="[{ label: 'User accounts', path: '/admin/users' }]"
+/>
+
+@if (loading()) {
+  <p role="status">Loading roles…</p>
+} @else if (loadError()) {
+  <hrms-error-state
+    heading="Roles could not be loaded"
+    [error]="loadError()"
+    (retry)="loadRoles()"
+  />
+} @else if (!roles().length) {
+  <hrms-empty-state heading="No roles available" message="An account needs at least one role." />
+} @else {
+  <form class="panel" (submit)="submit($event)" novalidate>
+    <fieldset [disabled]="busy()" [attr.inert]="busy() ? '' : null">
+      <hrms-user-form [form]="profile" />
+      <hrms-role-picker [control]="selectedRoles" [roles]="roles()" [required]="true" />
+    </fieldset>
+    @if (failure()) {
+      <p role="alert">{{ failure() }}</p>
+    }
+    <div class="hrms-actions">
+      <button matButton="filled" type="submit" [disabled]="busy()">
+        {{ busy() ? 'Creating account…' : 'Create account' }}
+      </button>
+      <a matButton routerLink="/admin/users">Cancel</a>
+    </div>
+  </form>
+}

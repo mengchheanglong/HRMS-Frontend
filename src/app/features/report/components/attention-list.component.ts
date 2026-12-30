@@ -25,7 +25,11 @@ import { AttentionItemResponse } from '../models/report.model';
             <mat-card appearance="outlined">
               <mat-card-content class="row">
                 <div>
-                  <hrms-status-chip [status]="item.kind" [label]="kindLabel(item.kind)" tone="warning" />
+                  <hrms-status-chip
+                    [status]="item.kind"
+                    [label]="kindLabel(item.kind)"
+                    tone="warning"
+                  />
                   @if (item.employee; as emp) {
                     <p class="subject">{{ emp.fullName }} ({{ emp.staffNo }})</p>
                   }

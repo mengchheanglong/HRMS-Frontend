@@ -120,13 +120,23 @@ export class LeaveReportPage {
         { key: 'groupLabel', label: 'Unit', value: (r) => r.groupLabel },
         { key: 'leaveType', label: 'Leave type', value: (r) => r.leaveType },
         { key: 'used', label: 'Used', align: 'end' },
-        { key: 'cancelledRequests', label: 'Cancelled', value: (r) => r.cancelledRequests, align: 'end' },
+        {
+          key: 'cancelledRequests',
+          label: 'Cancelled',
+          value: (r) => r.cancelledRequests,
+          align: 'end',
+        },
       ];
     }
     return [
       { key: 'groupLabel', label: 'Unit', value: (r) => r.groupLabel },
       { key: 'used', label: 'Used', align: 'end' },
-      { key: 'cancelledRequests', label: 'Cancelled', value: (r) => r.cancelledRequests, align: 'end' },
+      {
+        key: 'cancelledRequests',
+        label: 'Cancelled',
+        value: (r) => r.cancelledRequests,
+        align: 'end',
+      },
     ];
   });
 
