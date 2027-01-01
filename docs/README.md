@@ -33,16 +33,12 @@ Each file lists the screens, components and behaviour. The linked backend file d
 | [report](features/report.md) | Long Mengchheang | [report](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/report.md) |
 | [integration](features/integration.md) | Long Mengchheang | [integration](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/integration.md) |
 
-### Extras
+### Extras (kept — 5 features)
 
-Kept from the first scope and built after the required part. Overtime, academic profiles, the leave calendar, announcements and the other reports are described inside their required feature.
+Kept from the first scope (see [decision D27](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/decisions.md#decisions)) and built after the required part. Announcements, leave calendar, academic profiles, and overtime are described inside their required feature.
 
 | Feature | Owner | Backend contract |
 | --- | --- | --- |
-| [recruitment](features/recruitment.md) | Mom Sothireak | [recruitment](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/recruitment.md) |
 | [lifecycle](features/lifecycle.md) | Mom Sothireak | [lifecycle](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/lifecycle.md) |
-| [performance](features/performance.md) | Mom Sothireak | [performance](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/performance.md) |
-| [training](features/training.md) | Mom Sothireak | [training](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/training.md) |
-| [promotion](features/promotion.md) | Khemrak Pasey | [promotion](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/promotion.md) |
-| [benefit](features/benefit.md) | Long Mengchheang | [benefit](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/benefit.md) |
-| [payroll](features/payroll.md) | Long Mengchheang | [payroll](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/features/payroll.md) |
+
+**Deferred / out of scope for this release (specs kept for reference only):** `benefit`, `report-extras`, `recruitment`, `training`, `promotion`, `performance`, and `payroll` (on hold).

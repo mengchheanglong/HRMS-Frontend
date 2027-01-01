@@ -9,8 +9,8 @@ Angular 22 web client for the KIT HRMS. The backend is a **separate repository**
 ## Scope
 
 - **Required:** the 13 features marked so in `docs/README.md`. They come first.
-- **Extras:** features kept from the first scope, such as announcements, overtime, recruitment and training. Keep them working. Do not remove one, or start a new one before the required part is finished, unless the user asks.
-- **On hold:** payroll and every screen that shows salary.
+- **Extras (5 kept per D27):** announcements, leave calendar, academic profiles, overtime, and `lifecycle`. Keep existing extras working. Do not start a new extra before the required part is finished, unless the user asks.
+- **Deferred / On hold:** `benefit`, `report-extras`, `recruitment`, `training`, `promotion`, `performance`, and `payroll` (and every screen that shows salary). Do not build these unless the user explicitly re-approves them.
 - Never remove or replace an existing screen because a document does not mention it. Ask first.
 
 ## Before you write code

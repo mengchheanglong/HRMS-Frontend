@@ -6,13 +6,13 @@ Each owner builds a feature in both repositories. Feature names are the same as 
 
 13 features are **required** by the detailed HRMS specification of December 2026 and come first. The others are **extras**: they stay in the application with the same owner, and grow after the required part is finished.
 
-| Owner | Required | Extras | Shared responsibility |
+| Owner | Required | Extras (5 kept per D27) | Shared responsibility |
 | --- | --- | --- | --- |
-| Long Mengchheang | `integration` (new), `report` | `benefit`, other reports, `payroll` (on hold) | Cross-module review |
+| Long Mengchheang | `integration` (new), `report` | None (`benefit`, `report-extras`, `payroll` deferred/on hold) | Cross-module review |
 | Vy Seoul | `selfservice`, `notification` | Announcements | `core/`, `shared/`, `layouts/`, routes, styles, build files |
-| Khemrak Pasey | `employee`, `organization`, `employment` (new) | Academic profiles, `promotion` | |
+| Khemrak Pasey | `employee`, `organization`, `employment` (new) | Academic profiles | |
 | Hong Thanbrathna | `auth`, `administration`, `leave` | Leave calendar | Reviews guards and interceptors |
-| Mom Sothireak | `attendance`, `contract`, `document` (new) | Overtime, `recruitment`, `lifecycle`, `performance`, `training` | |
+| Mom Sothireak | `attendance`, `contract`, `document` (new) | Overtime, `lifecycle` | |
 
 Each owner has 15 to 18 required requirements; the count is in the [backend ownership document](https://github.com/mengchheanglong/HRMS-Backend/blob/main/docs/module-ownership.md#1-owners).
 
