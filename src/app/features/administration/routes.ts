@@ -2,10 +2,6 @@ import { Routes } from '@angular/router';
 import { Permissions } from '../../core/config/permissions';
 import { permissionGuard } from '../../core/guards/session.guards';
 
-/** Replace each placeholder with the page from docs/features/administration.md as you build it. */
-const placeholder = () =>
-  import('../../shared/components/placeholder.page').then((m) => m.PlaceholderPage);
-
 export const SETTINGS_ROUTES: Routes = [
   {
     path: '',
@@ -18,8 +14,7 @@ export const SETTINGS_ROUTES: Routes = [
         Permissions.SETTING_PAYROLL,
       ),
     ],
-    loadComponent: placeholder,
-    data: { placeholder: 'SettingsPage', feature: 'administration' },
+    loadComponent: () => import('./pages/settings.page').then((m) => m.SettingsPage),
   },
 ];
 
@@ -31,16 +26,14 @@ export const AUDIT_ROUTES: Routes = [
     canActivate: [
       permissionGuard(Permissions.AUDIT_READ_BUSINESS, Permissions.AUDIT_READ_TECHNICAL),
     ],
-    loadComponent: placeholder,
-    data: { placeholder: 'AuditLogPage', feature: 'administration' },
+    loadComponent: () => import('./pages/audit-log.page').then((m) => m.AuditLogPage),
   },
   {
     path: ':id',
-    title: 'Audit detail',
+    title: 'Audit event',
     canActivate: [
       permissionGuard(Permissions.AUDIT_READ_BUSINESS, Permissions.AUDIT_READ_TECHNICAL),
     ],
-    loadComponent: placeholder,
-    data: { placeholder: 'AuditDetailPage', feature: 'administration' },
+    loadComponent: () => import('./pages/audit-detail.page').then((m) => m.AuditDetailPage),
   },
 ];
