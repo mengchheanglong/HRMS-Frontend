@@ -2,10 +2,6 @@ import { Routes } from '@angular/router';
 import { Permissions } from '../../core/config/permissions';
 import { permissionGuard } from '../../core/guards/session.guards';
 
-/** Stands in for the pages of docs/features/selfservice.md that are not built yet. */
-const placeholder = () =>
-  import('../../shared/components/placeholder.page').then((m) => m.PlaceholderPage);
-
 export const HOME_ROUTES: Routes = [
   {
     path: '',
@@ -56,8 +52,7 @@ export const TEAM_ROUTES: Routes = [
     pathMatch: 'full',
     title: 'My team',
     canActivate: [permissionGuard(Permissions.TEAM_READ)],
-    loadComponent: placeholder,
-    data: { placeholder: 'MyTeamPage', feature: 'selfservice' },
+    loadComponent: () => import('./pages/my-team.page').then((m) => m.MyTeamPage),
   },
 ];
 
@@ -67,7 +62,6 @@ export const DECISION_ROUTES: Routes = [
     pathMatch: 'full',
     title: 'Decisions',
     canActivate: [permissionGuard(Permissions.TEAM_READ, Permissions.LEAVE_DECIDE_ALL)],
-    loadComponent: placeholder,
-    data: { placeholder: 'DecisionInboxPage', feature: 'selfservice' },
+    loadComponent: () => import('./pages/decision-inbox.page').then((m) => m.DecisionInboxPage),
   },
 ];
