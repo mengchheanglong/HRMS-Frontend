@@ -2,17 +2,13 @@ import { Routes } from '@angular/router';
 import { Permissions } from '../../core/config/permissions';
 import { permissionGuard } from '../../core/guards/session.guards';
 
-/** Replace each placeholder with the page from docs/features/attendance.md as you build it. */
-const placeholder = () =>
-  import('../../shared/components/placeholder.page').then((m) => m.PlaceholderPage);
-
 export const ATTENDANCE_ME_ROUTES: Routes = [
   {
     path: '',
     pathMatch: 'full',
     title: 'My attendance',
-    loadComponent: placeholder,
-    data: { placeholder: 'MyAttendancePage', feature: 'attendance' },
+    loadComponent: () =>
+      import('./pages/my-attendance.page').then((m) => m.MyAttendancePage),
   },
 ];
 
@@ -21,8 +17,8 @@ export const OVERTIME_ME_ROUTES: Routes = [
     path: '',
     pathMatch: 'full',
     title: 'My overtime',
-    loadComponent: placeholder,
-    data: { placeholder: 'MyOvertimePage', feature: 'attendance' },
+    loadComponent: () =>
+      import('./pages/my-overtime.page').then((m) => m.MyOvertimePage),
   },
 ];
 
@@ -34,8 +30,8 @@ export const ATTENDANCE_ROUTES: Routes = [
     canActivate: [
       permissionGuard(Permissions.ATTENDANCE_READ_ALL, Permissions.ATTENDANCE_READ_TEAM),
     ],
-    loadComponent: placeholder,
-    data: { placeholder: 'AttendanceListPage', feature: 'attendance' },
+    loadComponent: () =>
+      import('./pages/attendance-list.page').then((m) => m.AttendanceListPage),
   },
   {
     path: 'corrections',
@@ -43,8 +39,8 @@ export const ATTENDANCE_ROUTES: Routes = [
     canActivate: [
       permissionGuard(Permissions.ATTENDANCE_CORRECT, Permissions.ATTENDANCE_READ_TEAM),
     ],
-    loadComponent: placeholder,
-    data: { placeholder: 'CorrectionQueuePage', feature: 'attendance' },
+    loadComponent: () =>
+      import('./pages/correction-queue.page').then((m) => m.CorrectionQueuePage),
   },
   {
     path: ':employeeId/:date',
@@ -52,8 +48,8 @@ export const ATTENDANCE_ROUTES: Routes = [
     canActivate: [
       permissionGuard(Permissions.ATTENDANCE_READ_ALL, Permissions.ATTENDANCE_READ_TEAM),
     ],
-    loadComponent: placeholder,
-    data: { placeholder: 'AttendanceDetailPage', feature: 'attendance' },
+    loadComponent: () =>
+      import('./pages/attendance-detail.page').then((m) => m.AttendanceDetailPage),
   },
 ];
 
@@ -62,8 +58,8 @@ export const OVERTIME_ROUTES: Routes = [
     path: '',
     pathMatch: 'full',
     title: 'Overtime approvals',
-    loadComponent: placeholder,
-    data: { placeholder: 'OvertimeApprovalPage', feature: 'attendance' },
+    loadComponent: () =>
+      import('./pages/overtime-approval.page').then((m) => m.OvertimeApprovalPage),
   },
 ];
 
@@ -73,8 +69,8 @@ export const SCHEDULE_ROUTES: Routes = [
     pathMatch: 'full',
     title: 'Work schedules',
     canActivate: [permissionGuard(Permissions.SCHEDULE_MANAGE)],
-    loadComponent: placeholder,
-    data: { placeholder: 'WorkSchedulePage', feature: 'attendance' },
+    loadComponent: () =>
+      import('./pages/work-schedule.page').then((m) => m.WorkSchedulePage),
   },
 ];
 
@@ -84,7 +80,7 @@ export const HOLIDAY_ROUTES: Routes = [
     pathMatch: 'full',
     title: 'Holidays',
     canActivate: [permissionGuard(Permissions.CALENDAR_MANAGE)],
-    loadComponent: placeholder,
-    data: { placeholder: 'HolidayPage', feature: 'attendance' },
+    loadComponent: () =>
+      import('./pages/holiday.page').then((m) => m.HolidayPage),
   },
 ];
