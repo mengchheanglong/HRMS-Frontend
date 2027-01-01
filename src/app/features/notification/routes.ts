@@ -3,10 +3,6 @@ import { Permissions } from '../../core/config/permissions';
 import { permissionGuard } from '../../core/guards/session.guards';
 import { unsavedChangesGuard } from '../../core/guards/unsaved-changes.guard';
 
-/** Stands in for the page of docs/features/notification.md that is not built yet. */
-const placeholder = () =>
-  import('../../shared/components/placeholder.page').then((m) => m.PlaceholderPage);
-
 export const NOTIFICATION_ROUTES: Routes = [
   {
     path: '',
@@ -49,7 +45,7 @@ export const REMINDER_ROUTES: Routes = [
     pathMatch: 'full',
     title: 'Reminders',
     canActivate: [permissionGuard(Permissions.REMINDER_READ)],
-    loadComponent: placeholder,
-    data: { placeholder: 'ReminderPage', feature: 'notification' },
+    loadComponent: () =>
+      import('./pages/reminder.page').then((m) => m.ReminderPage),
   },
 ];
