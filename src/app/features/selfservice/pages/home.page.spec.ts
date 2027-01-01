@@ -37,8 +37,10 @@ describe('HomePage', () => {
   it('FR-HRMS-12-01 keeps the other tiles when one fails', async () => {
     open(true);
     one('/me/leave-balances').flush(null, { status: 500, statusText: 'Error' });
-    one('/me/hr-requests').flush({
-      data: [],
+    const requests = one('/me/hr-requests');
+    expect(requests.request.params.get('size')).toBe('3');
+    requests.flush({
+      data: [{ id: 'r-1', subject: 'Employment letter', state: 'IN_REVIEW' }],
       meta: { page: 0, size: 1, totalElements: 2, totalPages: 2 },
     });
     one('/me/checklist-tasks').flush({
@@ -58,6 +60,7 @@ describe('HomePage', () => {
     expect(tile('Announcements')?.textContent).toContain('Orientation');
     expect(tile('Leave balance')?.textContent).toContain('This could not be loaded.');
     expect(tile('My requests')?.textContent).toContain('2 open');
+    expect(tile('My requests')?.textContent).toMatch(/Employment letter.*In review/s);
 
     tile('Leave balance')?.querySelector('button')?.click();
     await settle();

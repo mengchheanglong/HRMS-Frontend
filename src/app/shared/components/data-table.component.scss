@@ -85,3 +85,34 @@ th {
     color: var(--mat-sys-on-surface-variant);
   }
 }
+
+:host {
+  display: block;
+  overflow-x: auto;
+}
+@media (min-width: 600px) {
+  table {
+    box-shadow: var(--hrms-shadow);
+  }
+  th {
+    background: var(--mat-sys-surface-container-high);
+    color: var(--mat-sys-primary);
+    font-weight: 600;
+  }
+  th:first-child {
+    border-start-start-radius: var(--mat-sys-corner-medium);
+  }
+  th:last-child {
+    border-start-end-radius: var(--mat-sys-corner-medium);
+  }
+  tbody tr:is(:hover, :focus-within) {
+    background: var(--mat-sys-background);
+  }
+  td {
+    vertical-align: middle;
+  }
+  td a {
+    font-weight: 600;
+    text-underline-offset: 0.2em;
+  }
+}

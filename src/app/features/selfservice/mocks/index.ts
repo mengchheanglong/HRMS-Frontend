@@ -3,7 +3,7 @@ import { HrRequestResponse, MyProfileResponse } from '../models/selfservice.mode
 
 /** Development answers for endpoints that are not ready. Remove each one when its endpoint is merged. */
 
-const employee = {
+export const employee = {
   id: 'e-1',
   staffNo: 'DEMO-E-0001',
   fullName: 'Demo Employee',
@@ -76,6 +76,8 @@ const page = <T>(data: T[]) => ({
   data,
   meta: { page: 0, size: 20, totalElements: data.length, totalPages: 1 },
 });
+
+export const demoRequests = [submitted, inReview].map(own);
 
 export const SELFSERVICE_MOCKS: MockEndpoint[] = [
   { method: 'GET', path: /\/me/, body: { data: profile } },

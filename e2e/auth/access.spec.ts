@@ -14,7 +14,7 @@ test('AUTH-02, AUTH-03 and AUTH-05 manage an account and revoke its sessions', a
 
   await page.goto('/admin/users');
   await page.getByLabel('Username or email').fill('admin');
-  await page.getByLabel('Password').fill(demoPassword);
+  await page.getByLabel(/^Password\b/).fill(demoPassword);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.getByRole('link', { name: 'New account' }).click();
   await page.getByRole('heading', { name: 'New user account' }).waitFor();
@@ -68,7 +68,7 @@ test('AUTH-02, AUTH-03 and AUTH-05 manage an account and revoke its sessions', a
     const user = await other.newPage();
     await user.goto('/login');
     await user.getByLabel('Username or email').fill(username);
-    await user.getByLabel('Password').fill(temporaryPassword);
+    await user.getByLabel(/^Password\b/).fill(temporaryPassword);
     await user.getByRole('button', { name: 'Sign in' }).click();
     await expect(user).toHaveURL(/\/change-password/);
     await user.getByLabel('Current password').fill(temporaryPassword);
@@ -88,7 +88,7 @@ test('AUTH-02, AUTH-03 and AUTH-05 manage an account and revoke its sessions', a
     await expect(page.getByText('Active', { exact: true })).toBeVisible();
 
     await user.getByLabel('Username or email').fill(updatedEmail);
-    await user.getByLabel('Password').fill(replacement);
+    await user.getByLabel(/^Password\b/).fill(replacement);
     await user.getByRole('button', { name: 'Sign in' }).click();
     await expect(user).toHaveURL(/\/home/);
 
@@ -103,10 +103,10 @@ test('AUTH-02, AUTH-03 and AUTH-05 manage an account and revoke its sessions', a
     await user.reload();
     await expect(user).toHaveURL(/\/login/);
     await user.getByLabel('Username or email').fill(username);
-    await user.getByLabel('Password').fill(replacement);
+    await user.getByLabel(/^Password\b/).fill(replacement);
     await user.getByRole('button', { name: 'Sign in' }).click();
     await expect(user.getByRole('alert')).toContainText('incorrect');
-    await user.getByLabel('Password').fill(resetPassword);
+    await user.getByLabel(/^Password\b/).fill(resetPassword);
     await user.getByRole('button', { name: 'Sign in' }).click();
     await expect(user).toHaveURL(/\/change-password/);
   } finally {

@@ -1,3 +1,4 @@
+import { environment } from '../../environments/environment';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import {
   ChangeDetectionStrategy,
@@ -14,11 +15,13 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { PageFinderComponent } from './page-finder.component';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { EMPTY, fromEvent, map, startWith, switchMap, timer } from 'rxjs';
-import { NAVIGATION } from '../core/config/navigation';
+import { NAVIGATION, NavigationGroup } from '../core/config/navigation';
 import { AuthService } from '../core/services/auth.service';
 import { NotificationCountStore } from '../core/services/notification-count.store';
 import { SessionStore } from '../core/services/session.store';
@@ -28,6 +31,7 @@ const COUNT_INTERVAL = 60_000;
 /** Navigation, account menu and content for every signed-in page. */
 @Component({
   selector: 'hrms-workspace-layout',
+  host: { '(document:keydown)': 'shortcut($event)' },
   imports: [
     RouterOutlet,
     RouterLink,
@@ -49,6 +53,9 @@ export class WorkspaceLayout {
   private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
 
   protected readonly session = inject(SessionStore);
+  protected readonly isDemo = computed(
+    () => !!environment.demo && this.session.user() === environment.demo.user,
+  );
   private readonly notifications = inject(NotificationCountStore);
   protected readonly unread = this.notifications.count;
   protected readonly isWide = toSignal(
@@ -68,6 +75,52 @@ export class WorkspaceLayout {
       ),
     })).filter((group) => group.items.length > 0),
   );
+
+  private readonly menu = viewChild.required(MatSidenav);
+  private readonly dialogs = inject(MatDialog);
+  private readonly router = inject(Router);
+  protected readonly initials = computed(() =>
+    this.session
+      .displayName()
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((word) => Array.from(word)[0])
+      .join('')
+      .toUpperCase(),
+  );
+
+  protected shortcut(event: KeyboardEvent): void {
+    if (
+      (event.ctrlKey || event.metaKey) &&
+      event.key.toLowerCase() === 'k' &&
+      !event.altKey &&
+      !event.shiftKey &&
+      !event.isComposing
+    ) {
+      event.preventDefault();
+      if (!event.repeat) this.findPage();
+    }
+  }
+
+  protected findPage(): void {
+    if (this.dialogs.openDialogs.length) return;
+    this.dialogs
+      .open<PageFinderComponent, readonly NavigationGroup[], string>(PageFinderComponent, {
+        data: this.groups(),
+        ariaLabel: 'Search workspace',
+        width: '34rem',
+        maxWidth: '94vw',
+        autoFocus: 'input',
+      })
+      .afterClosed()
+      .subscribe((path) => {
+        if (path) {
+          if (!this.isWide()) void this.menu().close();
+          void this.router.navigateByUrl(path);
+        }
+      });
+  }
 
   constructor() {
     // Asks at once and every 60 seconds, but only while the page is visible.

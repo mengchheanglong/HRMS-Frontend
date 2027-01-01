@@ -13,26 +13,38 @@ html {
     )
   );
 
-  // KIT green on white cards and a soft grey page.
+  --hrms-display: Georgia, 'Times New Roman', serif;
+  --hrms-forest: 4 48 37;
+  --hrms-accent: #229e69;
+  --hrms-gold: #e4c06a;
+  --hrms-shadow: 0 2px 5px rgb(var(--hrms-forest) / 4%);
+
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: 0.5rem,
+      outlined-outline-color: #a5b9b1,
+      outlined-hover-outline-color: #0d4b34,
+    )
+  );
   @include mat.theme-overrides(
     (
-      primary: #14532d,
+      primary: #0d4b34,
       on-primary: #ffffff,
-      primary-container: #e8f3ec,
-      on-primary-container: #14532d,
-      secondary-container: #e8f3ec,
-      on-secondary-container: #14532d,
-      background: #f8fafc,
-      on-background: #0f172a,
+      primary-container: #e4f4ec,
+      on-primary-container: #0d4b34,
+      secondary-container: #e4f4ec,
+      on-secondary-container: #0d4b34,
+      background: #f5f7f5,
+      on-background: #13271f,
       surface: #ffffff,
-      on-surface: #0f172a,
-      on-surface-variant: #475569,
+      on-surface: #13271f,
+      on-surface-variant: #4a5c55,
       surface-container-low: #ffffff,
       surface-container: #ffffff,
-      surface-container-high: #f1f5f9,
-      surface-container-highest: #e2e8f0,
-      outline: #64748b,
-      outline-variant: #e2e8f0,
+      surface-container-high: #edf3f0,
+      surface-container-highest: #d8e5df,
+      outline: #748981,
+      outline-variant: #d8e5df,
     )
   );
   @include mat.button-overrides(
@@ -50,7 +62,7 @@ html {
   );
 
   // Status colours. Each pair has a contrast of at least 4.5 to 1.
-  --hrms-success: #14532d;
+  --hrms-success: #0d4b34;
   --hrms-success-surface: #dcfce7;
   --hrms-warning: #713f12;
   --hrms-warning-surface: #fef3c7;

@@ -1,23 +1,78 @@
 h1 {
-  margin: 0 0 var(--hrms-space-4);
-  font: var(--mat-sys-headline-small);
+  margin: 0 0 0.75rem;
+  font: 600 clamp(2rem, 3vw, 2.75rem)/1.15 var(--hrms-display);
+  color: var(--mat-sys-primary);
+  letter-spacing: -0.025em;
 }
 
 form {
   display: grid;
-  gap: var(--hrms-space-4);
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
 }
-
-.note {
-  margin: 0;
+.intro,
+.note,
+aside,
+mat-icon {
   color: var(--mat-sys-on-surface-variant);
 }
-
+.intro {
+  margin: 0 0 2rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.note,
 .failure {
   margin: 0;
+}
+.failure {
   color: var(--mat-sys-error);
-
   &:empty {
     display: none;
   }
+}
+label {
+  font-weight: 600;
+  margin-bottom: -0.5rem;
+}
+label:not(:first-of-type) {
+  margin-top: 0.375rem;
+}
+mat-icon {
+  font-size: 1.3rem;
+  line-height: 1.5rem;
+  text-align: center;
+}
+.submit {
+  margin-top: 0.75rem;
+  height: 3.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.submit mat-icon {
+  color: inherit;
+  line-height: 1;
+}
+aside {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  line-height: 1.6;
+}
+aside mat-icon {
+  flex: none;
+  color: var(--mat-sys-primary);
+}
+strong {
+  display: block;
+  color: var(--mat-sys-on-surface);
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+.demo {
+  width: 100%;
+  margin-top: 0.875rem;
+  height: 2.875rem;
 }

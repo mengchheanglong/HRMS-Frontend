@@ -31,14 +31,23 @@ export type FilterValues = Record<string, string>;
   styles: `
     div {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
       align-items: start;
       gap: var(--hrms-space-3);
       margin-bottom: var(--hrms-space-4);
+      padding: 1rem 1rem 0;
+      background: var(--mat-sys-surface);
+      border: 1px solid var(--mat-sys-outline-variant);
+      border-radius: var(--mat-sys-corner-medium);
     }
     button {
       justify-self: start;
+      margin-bottom: 1rem;
       margin-top: var(--hrms-space-2);
+      @media (max-width: 599px) {
+        margin-top: -1rem;
+        justify-self: end;
+      }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

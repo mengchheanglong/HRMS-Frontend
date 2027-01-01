@@ -1,69 +1,257 @@
-.tiles {
+:host,
+.column {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(max(18rem, 30%), 100%), 1fr));
-  gap: var(--hrms-space-4);
+  gap: 1.25rem;
+  align-content: start;
 }
-
-ul {
-  display: grid;
-  gap: var(--hrms-space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.welcome {
+  border-radius: var(--mat-sys-corner-medium);
+  padding: 1.75rem 2rem;
+  color: var(--mat-sys-on-primary);
+  background:
+    linear-gradient(
+      90deg,
+      var(--mat-sys-primary) 36%,
+      rgb(var(--hrms-forest) / 82%) 53%,
+      rgb(var(--hrms-forest) / 10%) 90%
+    ),
+    url('../../../../assets/campus.png') right 42% / 65% auto no-repeat var(--mat-sys-primary);
 }
-
-p {
-  margin: 0;
-}
-
-.fact {
-  font: var(--mat-sys-headline-small);
-  font-weight: 700;
-}
-
-.split {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--hrms-space-3);
-}
-
-.detail {
-  display: block;
-  color: var(--mat-sys-on-surface-variant);
-}
-
-.wide {
-  grid-column: 1 / -1;
-}
-
-.news {
-  @media (min-width: 700px) {
-    grid-column: span 2;
-  }
-}
-
+.date,
+.shift,
+.shift span,
+a,
+.due,
 .links {
-  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
-}
-
-.quick {
   display: flex;
   align-items: center;
-  gap: var(--hrms-space-3);
-  padding: var(--hrms-space-3);
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: var(--mat-sys-corner-small);
-  color: var(--mat-sys-on-surface);
+  gap: 0.5rem;
+}
+.date {
   font-weight: 500;
+}
+.date mat-icon {
+  color: var(--hrms-gold);
+}
+mat-icon {
+  font-size: 1.125rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+}
+h1 {
+  font: 500 clamp(2rem, 2.8vw, 3rem)/1.15 var(--hrms-display);
+  letter-spacing: -0.025em;
+  margin: 0.75rem 0 0;
+  max-width: 62%;
+  overflow-wrap: anywhere;
+}
+.shift,
+.links {
+  flex-wrap: wrap;
+}
+.shift {
+  margin-top: 1.25rem;
+  gap: clamp(0.625rem, 2vw, 1.25rem);
+}
+.shift span {
+  font-size: clamp(0.875rem, 2vw, 1rem);
+  font-weight: 500;
+}
+a,
+button {
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-primary);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  padding: 0.625rem 0.875rem;
   text-decoration: none;
+  cursor: pointer;
+}
+.links a:hover,
+.shift a:hover,
+button:hover {
+  background: var(--mat-sys-primary-container);
+}
+.welcome :focus-visible {
+  outline-color: var(--hrms-gold);
+}
+.links a {
+  border: 1px solid var(--mat-sys-outline-variant);
+}
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(18.75rem, 1fr);
+  gap: 1.25rem;
+}
+.column {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-height: 3.625rem;
+  padding: 0.875rem 0;
+}
+li + li {
+  border-top: 1px solid var(--mat-sys-surface-container-high);
+}
+.title {
+  font-weight: 550;
+}
+.due,
+.empty {
+  color: var(--mat-sys-on-surface-variant);
+}
+.due {
+  font-size: 0.8125rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.urgent {
+  color: var(--hrms-warning);
+  background: var(--hrms-warning-surface);
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.45rem;
+  font-weight: 550;
+  font-size: 0.75rem;
+}
 
-  &:hover {
-    background: var(--mat-sys-primary-container);
+.balances {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr));
+  gap: 0.75rem;
+  padding: 1rem 0;
+}
+.balances li:not(.empty) {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+
+  background: var(--mat-sys-background);
+  padding: 1rem;
+  border: 0;
+  border-radius: 0.625rem;
+  font-size: 0.8125rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+strong {
+  font-weight: 650;
+  font-size: clamp(1.15rem, 1.6vw, 1.5rem);
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  color: var(--mat-sys-primary);
+  font-variant-numeric: tabular-nums;
+}
+.request,
+.news {
+  padding: 0;
+}
+details,
+.news a {
+  width: 100%;
+}
+summary,
+.news a {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  list-style: none;
+  cursor: pointer;
+  padding: 1rem 0;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary .title,
+.news .title {
+  flex: 1;
+  min-width: 0;
+}
+summary mat-icon,
+.news mat-icon {
+  color: var(--mat-sys-on-surface-variant);
+  transition: transform 0.18s ease;
+}
+details[open] summary mat-icon {
+  transform: rotate(180deg);
+}
+summary:hover .title,
+.news a:hover .title {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+small,
+time {
+  display: block;
+  margin-top: 0.175rem;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+.progress {
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border-radius: 0.625rem;
+  background: var(--mat-sys-background);
+}
+.stamp {
+  display: grid;
+  text-align: center;
+  min-width: 3rem;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-primary);
+  border-radius: 0.5rem;
+  padding: 0.4rem;
+  font-size: 0.675rem;
+  line-height: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.stamp b {
+  font-size: 1.125rem;
+}
+@media (max-width: 745px) {
+  .dashboard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 650px) {
+  :host,
+  .column,
+  .dashboard {
+    gap: 1rem;
+  }
+  .welcome {
+    padding: 1.25rem;
+    background-image:
+      linear-gradient(100deg, rgb(var(--hrms-forest) / 96%), rgb(var(--hrms-forest) / 58%)),
+      url('../../../../assets/campus.png');
+    background-size: cover;
+    background-position: center;
+  }
+  h1 {
+    font-size: 1.8rem;
+    max-width: 100%;
   }
 
-  // The icon font has no size of its own, so it would follow the text.
-  mat-icon {
-    color: var(--mat-sys-primary);
-    font-size: 1.5rem;
+  .due {
+    max-width: 100%;
+    justify-content: start;
   }
 }

@@ -18,7 +18,18 @@ import { MatIconModule } from '@angular/material/icon';
       display: block;
       padding: var(--hrms-space-8) var(--hrms-space-4);
       text-align: center;
+      background: var(--mat-sys-surface);
+      border: 1px solid var(--mat-sys-outline-variant);
+      border-radius: var(--mat-sys-corner-medium);
       color: var(--mat-sys-on-surface-variant);
+    }
+    mat-icon {
+      padding: 0.75rem;
+      box-sizing: content-box;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      color: var(--mat-sys-primary);
+      background: var(--mat-sys-primary-container);
     }
     h2 {
       margin: var(--hrms-space-2) 0;
@@ -26,7 +37,12 @@ import { MatIconModule } from '@angular/material/icon';
       color: var(--mat-sys-on-surface);
     }
     p {
-      margin: 0 0 var(--hrms-space-4);
+      margin: 0 auto;
+      max-width: 28rem;
+      line-height: 1.6;
+      &:not(:last-child) {
+        margin-bottom: var(--hrms-space-4);
+      }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

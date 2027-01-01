@@ -1,3 +1,5 @@
+import { environment } from '../../../../environments/environment';
+import { SessionStore } from '../../../core/services/session.store';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,6 +11,7 @@ import {
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -24,6 +27,7 @@ import { safePath } from '../../../shared/utils/safe-path';
     ReactiveFormsModule,
     MatButtonModule,
     MatFormFieldModule,
+    MatIconModule,
     MatInputModule,
     FormFieldErrorsComponent,
   ],
@@ -32,6 +36,14 @@ import { safePath } from '../../../shared/utils/safe-path';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginPage {
+  private readonly session = inject(SessionStore);
+  protected readonly demo = environment.demo;
+  protected openDemo(): void {
+    if (!this.demo || this.busy()) return;
+    this.session.setUser(this.demo.user);
+    void this.router.navigateByUrl('/home');
+  }
+
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -43,6 +55,7 @@ export class LoginPage {
     username: ['', Validators.required],
     password: ['', Validators.required],
   });
+  protected readonly visible = signal(false);
   protected readonly busy = signal(false);
   protected readonly failure = signal('');
 
@@ -63,6 +76,7 @@ export class LoginPage {
       .subscribe({
         next: () => void this.router.navigateByUrl(safePath(this.returnUrl()) ?? '/home'),
         error: (error: unknown) => {
+          this.visible.set(false);
           this.form.controls.password.reset();
           this.failure.set(message(error));
         },

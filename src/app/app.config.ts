@@ -33,7 +33,12 @@ export const appConfig: ApplicationConfig = {
     ),
     // authInterceptor sees the ApiError that errorInterceptor creates, so the order matters.
     provideHttpClient(
-      withInterceptors([authInterceptor, errorInterceptor, mockInterceptor(environment.mocks)]),
+      withInterceptors([
+        ...(environment.demo ? [environment.demo.intercept] : []),
+        authInterceptor,
+        errorInterceptor,
+        mockInterceptor(environment.mocks),
+      ]),
     ),
     provideAppInitializer(() => {
       inject(MatIconRegistry).setDefaultFontSetClass('material-icons-outlined');

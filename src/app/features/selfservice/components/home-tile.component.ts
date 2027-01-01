@@ -11,10 +11,14 @@ import { LoadingLinesComponent } from './loading-lines.component';
   template: `
     <section [attr.aria-label]="heading()">
       <header>
+        <mat-icon aria-hidden="true">{{ icon() }}</mat-icon>
         <h2>{{ heading() }}</h2>
-        @if (icon(); as name) {
-          <mat-icon aria-hidden="true">{{ name }}</mat-icon>
+        @if (summary() && !loading() && !failed()) {
+          <span>{{ summary() }}</span>
         }
+        <a [routerLink]="link()" [attr.aria-label]="linkLabel()">
+          {{ action() }}<mat-icon aria-hidden="true">arrow_forward</mat-icon>
+        </a>
       </header>
       <div class="content">
         @if (failed()) {
@@ -33,63 +37,9 @@ import { LoadingLinesComponent } from './loading-lines.component';
           <ng-content />
         }
       </div>
-      @if (link(); as path) {
-        <a [routerLink]="path">{{ linkLabel() }}</a>
-      }
     </section>
   `,
-  styles: `
-    :host {
-      display: block;
-    }
-    section {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      padding: var(--hrms-space-4);
-      border: 1px solid var(--mat-sys-outline-variant);
-      border-radius: var(--mat-sys-corner-medium);
-      background: var(--mat-sys-surface);
-      overflow-wrap: anywhere;
-    }
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 2.25rem;
-      margin-bottom: var(--hrms-space-3);
-    }
-    h2 {
-      margin: 0;
-      font: var(--mat-sys-title-small);
-      font-weight: 600;
-    }
-    mat-icon {
-      box-sizing: content-box;
-      width: 1.25rem;
-      height: 1.25rem;
-      padding: var(--hrms-space-2);
-      border-radius: var(--mat-sys-corner-small);
-      background: var(--mat-sys-primary-container);
-      color: var(--mat-sys-on-primary-container);
-      font-size: 1.25rem;
-    }
-    a {
-      align-self: start;
-      font-weight: 600;
-      text-decoration: none;
-    }
-    a:hover {
-      text-decoration: underline;
-    }
-    .content {
-      flex: 1;
-      margin-bottom: var(--hrms-space-3);
-    }
-    p {
-      margin: 0;
-    }
-  `,
+  styleUrl: './home-tile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeTileComponent {
@@ -97,6 +47,8 @@ export class HomeTileComponent {
   readonly icon = input('');
   readonly link = input<string>();
   readonly linkLabel = input('');
+  readonly summary = input('');
+  readonly action = input('View all');
   readonly loading = input(false);
   readonly failed = input(false);
   readonly retry = output();

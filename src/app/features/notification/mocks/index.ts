@@ -7,7 +7,7 @@ import {
 
 /** Development answers for endpoints that are not ready. Remove each one when its endpoint is merged. */
 
-const notifications: NotificationResponse[] = [
+export const notifications: NotificationResponse[] = [
   {
     id: 'n-1',
     type: 'LEAVE_DECIDED',

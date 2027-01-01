@@ -44,6 +44,14 @@ export interface Breadcrumb {
       padding: 0 var(--hrms-space-2);
       color: var(--mat-sys-on-surface-variant);
     }
+    .hrms-actions:empty {
+      display: none;
+    }
+    @media (max-width: 599px) {
+      .hrms-actions {
+        width: 100%;
+      }
+    }
     .row {
       display: flex;
       flex-wrap: wrap;
@@ -53,8 +61,9 @@ export interface Breadcrumb {
     }
     h1 {
       margin: 0;
-      font: var(--mat-sys-headline-small);
-      font-weight: 700;
+      font: 600 clamp(1.65rem, 2.3vw, 2.125rem)/1.25 var(--hrms-display);
+      color: var(--mat-sys-primary);
+
       overflow-wrap: anywhere;
     }
   `,

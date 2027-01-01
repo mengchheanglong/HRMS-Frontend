@@ -4,7 +4,7 @@ const PASSWORD = process.env['DEMO_PASSWORD'] ?? '';
 
 async function signIn(page: Page, username: string, password = PASSWORD): Promise<void> {
   await page.getByLabel('Username or email').fill(username);
-  await page.getByLabel('Password').fill(password);
+  await page.getByLabel(/^Password\b/).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
 }
 

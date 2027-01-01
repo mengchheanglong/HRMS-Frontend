@@ -6,7 +6,7 @@ async function openAs(browser: Browser, username: string, path: string): Promise
   const page = await (await browser.newContext()).newPage();
   await page.goto(path);
   await page.getByLabel('Username or email').fill(username);
-  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByLabel(/^Password\b/).fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
   return page;
 }

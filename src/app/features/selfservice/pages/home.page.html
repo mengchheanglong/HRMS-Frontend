@@ -1,138 +1,168 @@
-<hrms-page-header [heading]="'Welcome, ' + session.displayName()" />
-
-<div class="tiles">
+<header class="welcome">
+  <div class="date">
+    <mat-icon>calendar_today</mat-icon>{{ calendarDate | date: 'EEEE, d MMMM y' }}
+  </div>
+  <h1>Welcome, {{ session.displayName() }}</h1>
   @if (session.isEmployee()) {
+    <section aria-label="Today" class="shift">
+      @if (schedule.error()) {
+        <span role="alert">Schedule unavailable</span>
+        <button type="button" (click)="schedule.reload()">Retry</button>
+      } @else if (schedule.isLoading()) {
+        <span role="status">Loading schedule…</span>
+      } @else {
+        <span><mat-icon>schedule</mat-icon>{{ todayText() }}</span>
+      }
+      <a routerLink="/me/attendance" aria-label="Open my attendance"
+        >My attendance <mat-icon>arrow_forward</mat-icon></a
+      >
+    </section>
+  }
+</header>
+@if (links().length) {
+  <nav class="links" aria-label="Quick links">
+    @for (link of links(); track link.path) {
+      <a [routerLink]="link.path"
+        ><mat-icon>{{ link.icon }}</mat-icon
+        >{{ link.label }}</a
+      >
+    }
+  </nav>
+}
+<div class="dashboard">
+  <div class="column">
     <hrms-home-tile
-      heading="Today"
-      icon="schedule"
-      link="/me/attendance"
-      linkLabel="Open my attendance"
-      [loading]="schedule.isLoading()"
-      [failed]="!!schedule.error()"
-      (retry)="schedule.reload()"
+      heading="My tasks"
+      icon="checklist"
+      link="/me/tasks"
+      linkLabel="Open my tasks"
+      [summary]="tasks.hasValue() ? tasks.value().meta.totalElements + ' pending' : ''"
+      [loading]="tasks.isLoading()"
+      [failed]="!!tasks.error()"
+      (retry)="tasks.reload()"
     >
-      <p>{{ today | hrmsDate }}</p>
-      <p class="fact">{{ todayText() }}</p>
+      <ul>
+        @for (task of nextTasks(); track task.id) {
+          <li>
+            <span class="title">{{ task.title }}</span>
+            <span class="due" [class.urgent]="task.dueDate === today && !task.overdue">
+              @if (task.overdue) {
+                <hrms-status-chip status="OVERDUE" />
+              }
+              <mat-icon>event</mat-icon>
+              {{ task.dueDate === today ? 'Due today' : 'Due ' + (task.dueDate | hrmsDate) }}
+            </span>
+          </li>
+        } @empty {
+          <li class="empty">You have no pending tasks.</li>
+        }
+      </ul>
     </hrms-home-tile>
 
+    @if (session.isEmployee()) {
+      <hrms-home-tile
+        heading="My requests"
+        icon="description"
+        link="/me/requests"
+        linkLabel="Open my requests"
+        [summary]="openRequests.hasValue() ? openRequests.value().meta.totalElements + ' open' : ''"
+        [loading]="openRequests.isLoading()"
+        [failed]="!!openRequests.error()"
+        (retry)="openRequests.reload()"
+      >
+        @if (openRequests.hasValue()) {
+          <ul>
+            @for (request of openRequests.value().data.slice(0, previewSize); track request.id) {
+              <li class="request">
+                <details>
+                  <summary>
+                    <span class="title"
+                      >{{ request.subject }}<small>{{ categories[request.category] }}</small></span
+                    >
+                    <hrms-status-chip [status]="request.state" />
+                    <mat-icon>expand_more</mat-icon>
+                  </summary>
+                  <div class="progress"><hrms-request-timeline [request]="request" /></div>
+                </details>
+              </li>
+            } @empty {
+              <li class="empty">You have no open requests.</li>
+            }
+          </ul>
+        }
+      </hrms-home-tile>
+    }
+  </div>
+  <div class="column">
+    @if (session.isEmployee()) {
+      <hrms-home-tile
+        heading="Leave balance"
+        icon="event_available"
+        link="/me/leave"
+        linkLabel="Open my leave"
+        action="My leave"
+        [loading]="balances.isLoading()"
+        [failed]="!!balances.error()"
+        (retry)="balances.reload()"
+      >
+        @if (balances.hasValue()) {
+          <ul class="balances">
+            @for (balance of balances.value(); track balance.id) {
+              <li>
+                <span>{{ balance.leaveType.name }}</span><strong>{{
+                  balance.availableDays | hrmsDays
+                }}</strong>
+              </li>
+            } @empty {
+              <li class="empty">No leave balance for this year yet.</li>
+            }
+          </ul>
+        }
+      </hrms-home-tile>
+    }
     <hrms-home-tile
-      heading="Leave balance"
-      icon="event_available"
-      link="/me/leave"
-      linkLabel="Open my leave"
-      [loading]="balances.isLoading()"
-      [failed]="!!balances.error()"
-      (retry)="balances.reload()"
+      heading="Announcements"
+      icon="campaign"
+      link="/announcements"
+      linkLabel="Open announcements"
+      [loading]="announcements.isLoading()"
+      [failed]="!!announcements.error()"
+      (retry)="announcements.reload()"
     >
-      @if (balances.hasValue()) {
+      @if (announcements.hasValue()) {
         <ul>
-          @for (balance of balances.value(); track balance.id) {
-            <li class="split">
-              <span>{{ balance.leaveType.name }}</span>
-              <strong>{{ balance.availableDays | hrmsDays }}</strong>
+          @for (item of announcements.value(); track item.id) {
+            <li class="news">
+              <a routerLink="/announcements">
+                <span class="stamp" aria-hidden="true"
+                  >{{ item.publishedAt | date: 'MMM' : '+0700'
+                  }}<b>{{ item.publishedAt | date: 'dd' : '+0700' }}</b></span
+                >
+                <span class="title"
+                  >{{ item.title
+                  }}<time [attr.datetime]="item.publishedAt">{{
+                    item.publishedAt | hrmsDateTime
+                  }}</time></span
+                >
+                <mat-icon>chevron_right</mat-icon>
+              </a>
             </li>
           } @empty {
-            <li>No leave balance for this year yet.</li>
+            <li class="empty">No announcements right now.</li>
           }
         </ul>
       }
     </hrms-home-tile>
-
     <hrms-home-tile
-      heading="My requests"
-      icon="description"
-      link="/me/requests"
-      linkLabel="Open my requests"
-      [loading]="openRequests.isLoading()"
-      [failed]="!!openRequests.error()"
-      (retry)="openRequests.reload()"
-    >
-      @if (openRequests.hasValue()) {
-        @let open = openRequests.value().meta.totalElements;
-        <p class="fact">{{ open ? open + ' open' : 'Nothing open' }}</p>
-      }
-    </hrms-home-tile>
-  }
-
-  <hrms-home-tile
-    heading="My tasks"
-    icon="checklist"
-    link="/me/tasks"
-    linkLabel="Open my tasks"
-    [loading]="tasks.isLoading()"
-    [failed]="!!tasks.error()"
-    (retry)="tasks.reload()"
-  >
-    <ul>
-      @for (task of nextTasks(); track task.id) {
-        <li>
-          {{ task.title }}
-          <span class="detail">
-            Due {{ task.dueDate | hrmsDate }}
-            @if (task.overdue) {
-              <hrms-status-chip status="OVERDUE" />
-            }
-          </span>
-        </li>
-      } @empty {
-        <li>Nothing to do right now.</li>
-      }
-    </ul>
-    @if (moreTasks() > 0) {
-      <p class="detail">And {{ moreTasks() }} more</p>
-    }
-  </hrms-home-tile>
-
-  <hrms-home-tile
-    heading="Notifications"
-    icon="notifications"
-    link="/notifications"
-    linkLabel="Open notifications"
-    [loading]="unread.isLoading()"
-    [failed]="!!unread.error()"
-    (retry)="unread.reload()"
-  >
-    @if (unread.hasValue()) {
-      <p class="fact">{{ unread.value() ? unread.value() + ' unread' : 'Nothing unread' }}</p>
-    }
-  </hrms-home-tile>
-
-  <hrms-home-tile
-    class="news"
-    heading="Announcements"
-    icon="campaign"
-    link="/announcements"
-    linkLabel="Open announcements"
-    [loading]="announcements.isLoading()"
-    [failed]="!!announcements.error()"
-    (retry)="announcements.reload()"
-  >
-    @if (announcements.hasValue()) {
-      <ul>
-        @for (item of announcements.value(); track item.id) {
-          <li>
-            {{ item.title }}
-            <span class="detail">{{ item.publishedAt | hrmsDateTime }}</span>
-          </li>
-        } @empty {
-          <li>No announcements right now.</li>
-        }
-      </ul>
-    }
-  </hrms-home-tile>
-
-  @if (links().length) {
-    <hrms-home-tile class="wide" heading="Quick links">
-      <ul class="links">
-        @for (link of links(); track link.path) {
-          <li>
-            <a class="quick" [routerLink]="link.path">
-              <mat-icon aria-hidden="true">{{ link.icon }}</mat-icon>
-              {{ link.label }}
-            </a>
-          </li>
-        }
-      </ul>
-    </hrms-home-tile>
-  }
+      class="compact"
+      heading="Notifications"
+      icon="notifications"
+      link="/notifications"
+      linkLabel="Open notifications"
+      [summary]="unread.hasValue() ? unread.value() + ' unread' : ''"
+      [loading]="unread.isLoading()"
+      [failed]="!!unread.error()"
+      (retry)="unread.reload()"
+    />
+  </div>
 </div>
