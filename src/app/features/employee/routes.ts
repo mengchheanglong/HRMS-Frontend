@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 import { Permissions } from '../../core/config/permissions';
 import { permissionGuard } from '../../core/guards/session.guards';
 
-/** Replace each placeholder with the page from docs/features/employee.md as you build it. */
 const placeholder = () =>
   import('../../shared/components/placeholder.page').then((m) => m.PlaceholderPage);
 
@@ -12,29 +11,25 @@ export const EMPLOYEE_ROUTES: Routes = [
     pathMatch: 'full',
     title: 'Employees',
     canActivate: [permissionGuard(Permissions.EMPLOYEE_READ_ALL)],
-    loadComponent: placeholder,
-    data: { placeholder: 'EmployeeListPage', feature: 'employee' },
+    loadComponent: () => import('./pages/employee-list.page').then((m) => m.EmployeeListPage),
   },
   {
     path: 'new',
-    title: 'Employee form',
+    title: 'New employee',
     canActivate: [permissionGuard(Permissions.EMPLOYEE_WRITE)],
-    loadComponent: placeholder,
-    data: { placeholder: 'EmployeeFormPage', feature: 'employee' },
+    loadComponent: () => import('./pages/employee-form.page').then((m) => m.EmployeeFormPage),
   },
   {
     path: ':id',
-    title: 'Employee detail',
+    title: 'Employee',
     canActivate: [permissionGuard(Permissions.EMPLOYEE_READ_ALL)],
-    loadComponent: placeholder,
-    data: { placeholder: 'EmployeeDetailPage', feature: 'employee' },
+    loadComponent: () => import('./pages/employee-detail.page').then((m) => m.EmployeeDetailPage),
   },
   {
     path: ':id/edit',
-    title: 'Employee form',
+    title: 'Edit employee',
     canActivate: [permissionGuard(Permissions.EMPLOYEE_WRITE)],
-    loadComponent: placeholder,
-    data: { placeholder: 'EmployeeFormPage', feature: 'employee' },
+    loadComponent: () => import('./pages/employee-form.page').then((m) => m.EmployeeFormPage),
   },
 ];
 
