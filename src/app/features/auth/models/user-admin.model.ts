@@ -15,30 +15,6 @@ export interface UserResponse {
   version: number;
 }
 
-export interface CreateUserRequest {
-  username: string;
-  email: string;
-  employeeId: string | null;
-  roles: string[];
-}
-
-export interface CreateUserResponse {
-  user: UserResponse;
-  temporaryPassword: string;
-}
-
-export interface UpdateUserRequest {
-  username: string;
-  email: string;
-  employeeId: string | null;
-  version: number;
-}
-
-export interface ResetPasswordResponse {
-  user: UserResponse;
-  temporaryPassword: string;
-}
-
 export interface RoleResponse {
   code: string;
   name: string;
@@ -46,11 +22,34 @@ export interface RoleResponse {
   permissions: string[];
 }
 
-export type UserQuery = {
+interface UserProfile {
+  username: string;
+  email: string;
+  employeeId: string | null;
+}
+
+export interface CreateUserRequest extends UserProfile {
+  roles: string[];
+}
+
+export interface UpdateUserRequest extends UserProfile {
+  version: number;
+}
+
+export interface UpdateRolesRequest {
+  roles: string[];
+}
+
+export interface TemporaryPasswordResponse {
+  user: UserResponse;
+  temporaryPassword: string;
+}
+
+export interface UserQuery {
+  page: number;
+  size: number;
+  sort: string;
   q?: string;
   status?: string;
   role?: string;
-  page?: number;
-  size?: number;
-  sort?: string;
-};
+}

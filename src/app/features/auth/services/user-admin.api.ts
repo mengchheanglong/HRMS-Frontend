@@ -1,14 +1,14 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
-import { map, Observable } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { map } from 'rxjs';
 import { API_URL } from '../../../core/config/api';
 import { ApiResponse, PagedResponse } from '../../../shared/models/api.model';
 import { toHttpParams } from '../../../shared/utils/http-params';
 import {
   CreateUserRequest,
-  CreateUserResponse,
-  ResetPasswordResponse,
   RoleResponse,
+  TemporaryPasswordResponse,
+  UpdateRolesRequest,
   UpdateUserRequest,
   UserQuery,
   UserResponse,
@@ -17,58 +17,61 @@ import {
 @Injectable({ providedIn: 'root' })
 export class UserAdminApi {
   private readonly http = inject(HttpClient);
+  private readonly usersUrl = `${API_URL}/users`;
 
-  list(query: UserQuery): Observable<PagedResponse<UserResponse>> {
-    return this.http.get<PagedResponse<UserResponse>>(`${API_URL}/users`, {
-      params: toHttpParams(query),
+  list(query: UserQuery) {
+    return this.http.get<PagedResponse<UserResponse>>(this.usersUrl, {
+      params: toHttpParams({ ...query }),
     });
   }
 
-  get(id: string): Observable<UserResponse> {
-    return this.http
-      .get<ApiResponse<UserResponse>>(`${API_URL}/users/${id}`)
-      .pipe(map((r) => r.data));
+  get(id: string) {
+    return this.http.get<ApiResponse<UserResponse>>(this.userUrl(id)).pipe(map(({ data }) => data));
   }
 
-  create(req: CreateUserRequest): Observable<CreateUserResponse> {
+  create(request: CreateUserRequest) {
     return this.http
-      .post<ApiResponse<CreateUserResponse>>(`${API_URL}/users`, req)
-      .pipe(map((r) => r.data));
+      .post<ApiResponse<TemporaryPasswordResponse>>(this.usersUrl, request)
+      .pipe(map(({ data }) => data));
   }
 
-  update(id: string, req: UpdateUserRequest): Observable<UserResponse> {
+  update(id: string, request: UpdateUserRequest) {
     return this.http
-      .put<ApiResponse<UserResponse>>(`${API_URL}/users/${id}`, req)
-      .pipe(map((r) => r.data));
+      .put<ApiResponse<UserResponse>>(this.userUrl(id), request)
+      .pipe(map(({ data }) => data));
   }
 
-  deactivate(id: string): Observable<UserResponse> {
+  activate(id: string) {
     return this.http
-      .post<ApiResponse<UserResponse>>(`${API_URL}/users/${id}/deactivate`, {})
-      .pipe(map((r) => r.data));
+      .post<ApiResponse<UserResponse>>(`${this.userUrl(id)}/activate`, {})
+      .pipe(map(({ data }) => data));
   }
 
-  activate(id: string): Observable<UserResponse> {
+  deactivate(id: string) {
     return this.http
-      .post<ApiResponse<UserResponse>>(`${API_URL}/users/${id}/activate`, {})
-      .pipe(map((r) => r.data));
+      .post<ApiResponse<UserResponse>>(`${this.userUrl(id)}/deactivate`, {})
+      .pipe(map(({ data }) => data));
   }
 
-  resetPassword(id: string): Observable<ResetPasswordResponse> {
+  resetPassword(id: string) {
     return this.http
-      .post<ApiResponse<ResetPasswordResponse>>(`${API_URL}/users/${id}/reset-password`, {})
-      .pipe(map((r) => r.data));
+      .post<ApiResponse<TemporaryPasswordResponse>>(`${this.userUrl(id)}/reset-password`, {})
+      .pipe(map(({ data }) => data));
   }
 
-  updateRoles(id: string, roles: string[]): Observable<UserResponse> {
+  replaceRoles(id: string, request: UpdateRolesRequest) {
     return this.http
-      .put<ApiResponse<UserResponse>>(`${API_URL}/users/${id}/roles`, { roles })
-      .pipe(map((r) => r.data));
+      .put<ApiResponse<UserResponse>>(`${this.userUrl(id)}/roles`, request)
+      .pipe(map(({ data }) => data));
   }
 
-  listRoles(): Observable<RoleResponse[]> {
+  roles() {
     return this.http
       .get<ApiResponse<RoleResponse[]>>(`${API_URL}/roles`)
-      .pipe(map((r) => r.data));
+      .pipe(map(({ data }) => data));
+  }
+
+  private userUrl(id: string): string {
+    return `${this.usersUrl}/${encodeURIComponent(id)}`;
   }
 }

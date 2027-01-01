@@ -1,345 +1,333 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   DestroyRef,
+  ElementRef,
+  computed,
   inject,
-  OnInit,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { FormControl } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute } from '@angular/router';
+import { catchError, defer, EMPTY, finalize, map, Observable, of, switchMap } from 'rxjs';
+import { Permissions } from '../../../core/config/permissions';
+import { HasUnsavedChanges } from '../../../core/guards/unsaved-changes.guard';
+import { AuthService } from '../../../core/services/auth.service';
 import { SessionStore } from '../../../core/services/session.store';
-import { Dialogs } from '../../../shared/components/dialogs';
-import { EmployeePickerComponent } from '../../../shared/components/employee-picker.component';
+import { Dialogs, DialogText } from '../../../shared/components/dialogs';
 import { ErrorStateComponent } from '../../../shared/components/error-state.component';
-import { FormFieldErrorsComponent } from '../../../shared/components/form-field-errors.component';
-import { Breadcrumb, PageHeaderComponent } from '../../../shared/components/page-header.component';
+import { PageHeaderComponent } from '../../../shared/components/page-header.component';
 import { StatusChipComponent } from '../../../shared/components/status-chip.component';
-import { ApiError, EmployeeSummary } from '../../../shared/models/api.model';
-import { applyServerErrors } from '../../../shared/utils/forms';
-import { TemporaryPasswordDialog } from '../components/temporary-password.dialog';
-import { RoleResponse, UserResponse } from '../models/user-admin.model';
+import { CanDirective } from '../../../shared/directives/can.directive';
+import { ApiError } from '../../../shared/models/api.model';
+import { HrmsDateTimePipe } from '../../../shared/pipes/display.pipes';
+import { showErrors } from '../../../shared/utils/forms';
+import { codeLabel } from '../../../shared/utils/labels';
+import { RolePickerComponent } from '../components/role-picker.component';
+import { showTemporaryPassword } from '../components/temporary-password-dialog.component';
+import {
+  profileErrors,
+  profileRequest,
+  resetProfile,
+  UserFormComponent,
+  userProfileForm,
+} from '../components/user-form.component';
+import { UserResponse } from '../models/user-admin.model';
 import { UserAdminApi } from '../services/user-admin.api';
+import { userAdminError } from '../services/user-admin-errors';
 
 @Component({
   selector: 'hrms-user-detail-page',
   imports: [
-    ReactiveFormsModule,
     MatButtonModule,
-    MatCardModule,
-    MatCheckboxModule,
-    MatFormFieldModule,
-    MatInputModule,
-    EmployeePickerComponent,
-    ErrorStateComponent,
-    FormFieldErrorsComponent,
     PageHeaderComponent,
+    ErrorStateComponent,
     StatusChipComponent,
+    UserFormComponent,
+    RolePickerComponent,
+    CanDirective,
+    HrmsDateTimePipe,
   ],
-  template: `
-    <hrms-page-header [heading]="user()?.username ?? 'User account'" [breadcrumbs]="breadcrumbs">
-      @if (user(); as u) {
-        <hrms-status-chip [status]="u.status" />
-        @if (!isSelf()) {
-          <button matButton="outlined" type="button" (click)="resetPassword()">Reset password</button>
-          @if (u.status === 'ACTIVE') {
-            <button matButton="outlined" type="button" (click)="deactivate()">Deactivate</button>
-          } @else {
-            <button matButton="filled" type="button" (click)="activate()">Activate</button>
-          }
-        }
-      }
-    </hrms-page-header>
-
-    @if (loading()) {
-      <p aria-busy="true">Loading account...</p>
-    } @else if (error(); as err) {
-      <hrms-error-state [error]="err" (retry)="load()" />
-    } @else if (user(); as u) {
-      <div class="sections">
-        <mat-card appearance="outlined">
-          <mat-card-header><mat-card-title>Account details</mat-card-title></mat-card-header>
-          <mat-card-content>
-            <form [formGroup]="form" (ngSubmit)="saveDetails()" class="hrms-form" novalidate>
-              <mat-form-field appearance="outline">
-                <mat-label>Username</mat-label>
-                <input matInput formControlName="username" required />
-                <mat-error><hrms-form-field-errors [control]="form.controls.username" /></mat-error>
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Email</mat-label>
-                <input matInput type="email" formControlName="email" required />
-                <mat-error><hrms-form-field-errors [control]="form.controls.email" /></mat-error>
-              </mat-form-field>
-              @if (!isSelf()) {
-                <div class="hrms-form-wide">
-                  <hrms-employee-picker label="Linked employee" formControlName="employee" />
-                </div>
-              }
-              <div class="hrms-form-wide hrms-actions">
-                <button matButton="filled" type="submit" [disabled]="saving()">Save details</button>
-              </div>
-            </form>
-          </mat-card-content>
-        </mat-card>
-
-        @if (!isSelf()) {
-          <mat-card appearance="outlined">
-            <mat-card-header><mat-card-title>Roles</mat-card-title></mat-card-header>
-            <mat-card-content>
-              <div class="roles-list">
-                @for (role of roles(); track role.code) {
-                  <mat-checkbox
-                    [checked]="selectedRoles().has(role.code)"
-                    [disabled]="isAddOnDisabled(role.code)"
-                    (change)="toggleRole(role.code, $event.checked)"
-                  >
-                    <strong>{{ role.name }}</strong> — {{ role.description }}
-                  </mat-checkbox>
-                }
-              </div>
-              <div class="hrms-actions">
-                <button matButton="filled" type="button" (click)="saveRoles()" [disabled]="saving()">
-                  Save roles
-                </button>
-              </div>
-            </mat-card-content>
-          </mat-card>
-        }
-      </div>
-    }
-  `,
-  styles: `
-    .sections {
-      display: grid;
-      gap: var(--hrms-space-6);
-    }
-    .roles-list {
-      display: grid;
-      gap: var(--hrms-space-2);
-      margin-bottom: var(--hrms-space-4);
-    }
-  `,
+  templateUrl: './user-detail.page.html',
+  styleUrl: './user-admin.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class UserDetailPage implements OnInit {
+export class UserDetailPage implements HasUnsavedChanges {
   private readonly api = inject(UserAdminApi);
-  private readonly route = inject(ActivatedRoute);
   private readonly session = inject(SessionStore);
-  private readonly dialogs = inject(Dialogs);
+  private readonly auth = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
   private readonly dialog = inject(MatDialog);
-  private readonly snackBar = inject(MatSnackBar);
+  private readonly dialogs = inject(Dialogs);
+  private readonly messages = inject(MatSnackBar);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly id = toSignal(
+    this.route.paramMap.pipe(map((params) => params.get('id') ?? '')),
+    {
+      initialValue: this.route.snapshot.paramMap.get('id') ?? '',
+    },
+  );
+  private readonly loadCount = signal(0);
+  private readonly roleLoadCount = signal(0);
 
-  protected readonly breadcrumbs: readonly Breadcrumb[] = [
-    { label: 'User accounts', path: '/admin/users' },
-  ];
-  protected readonly loading = signal(true);
-  protected readonly saving = signal(false);
-  protected readonly error = signal<unknown>(null);
   protected readonly user = signal<UserResponse | null>(null);
-  protected readonly roles = signal<readonly RoleResponse[]>([]);
-  protected readonly selectedRoles = signal<ReadonlySet<string>>(new Set());
-  protected readonly isSelf = computed(() => this.user()?.id === this.session.user()?.id);
-
-  protected readonly form = new FormGroup({
-    username: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    email: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.email],
-    }),
-    employee: new FormControl<EmployeeSummary | null>(null),
+  protected readonly profile = userProfileForm();
+  protected readonly selectedRoles = new FormControl<string[]>([], {
+    nonNullable: true,
   });
+  protected readonly loading = signal(true);
+  protected readonly busy = signal(false);
+  protected readonly loadError = signal<unknown>(null);
+  protected readonly actionError = signal('');
+  protected readonly stale = signal(false);
+  protected readonly ownAccount = computed(() => this.id() === this.session.user()?.id);
+  protected readonly Permissions = Permissions;
+  protected readonly roleNames = computed(() => this.user()?.roles.map(codeLabel).join(', ') ?? '');
+  protected readonly roleError = signal<unknown>(null);
+  protected readonly roles = toSignal(
+    toObservable(
+      computed(() => ({
+        allowed: !this.ownAccount() && this.session.hasAny([Permissions.ROLE_ASSIGN]),
+        retry: this.roleLoadCount(),
+      })),
+    ).pipe(
+      switchMap(({ allowed }) => {
+        this.roleError.set(null);
+        return allowed
+          ? this.api.roles().pipe(
+              catchError((error: unknown) => {
+                this.roleError.set(error);
+                return of([]);
+              }),
+            )
+          : of([]);
+      }),
+    ),
+    { initialValue: null },
+  );
 
-  private static readonly HR_ADD_ONS = new Set(['HR_CONTRACT', 'HR_RESTRICTED', 'HR_SETUP']);
-  private userId = '';
-
-  ngOnInit(): void {
-    this.userId = this.route.snapshot.paramMap.get('id') ?? '';
-    this.api
-      .listRoles()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({ next: (list) => this.roles.set(list) });
-    this.load();
-  }
-
-  protected load(): void {
-    this.loading.set(true);
-    this.error.set(null);
-    this.api
-      .get(this.userId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (u) => {
-          this.applyUser(u);
-          this.loading.set(false);
-        },
-        error: (err: unknown) => {
-          this.error.set(err);
-          this.loading.set(false);
-        },
+  constructor() {
+    toObservable(computed(() => ({ id: this.id(), count: this.loadCount() })))
+      .pipe(
+        switchMap(({ id }) => {
+          this.loading.set(true);
+          this.loadError.set(null);
+          return this.api.get(id).pipe(
+            catchError((error: unknown) => {
+              this.loadError.set(error);
+              return EMPTY;
+            }),
+            finalize(() => this.loading.set(false)),
+          );
+        }),
+        takeUntilDestroyed(),
+      )
+      .subscribe((user) => {
+        this.user.set(user);
+        resetProfile(this.profile, user);
+        this.selectedRoles.reset(user.roles);
+        this.stale.set(false);
+        this.actionError.set('');
       });
   }
 
-  protected isAddOnDisabled(code: string): boolean {
-    return UserDetailPage.HR_ADD_ONS.has(code) && !this.selectedRoles().has('HR_OFFICER');
+  hasUnsavedChanges(): boolean {
+    return this.busy() || this.profile.dirty || this.selectedRoles.dirty;
   }
 
-  protected toggleRole(code: string, checked: boolean): void {
-    const next = new Set(this.selectedRoles());
-    if (checked) {
-      next.add(code);
-    } else {
-      next.delete(code);
-      if (code === 'HR_OFFICER') {
-        for (const addon of UserDetailPage.HR_ADD_ONS) {
-          next.delete(addon);
+  protected reload(): void {
+    this.loadCount.update((count) => count + 1);
+  }
+
+  protected reloadRoles(): void {
+    this.roleLoadCount.update((count) => count + 1);
+  }
+
+  protected saveProfile(event: Event, user: UserResponse): void {
+    event.preventDefault();
+    if (this.profile.invalid) {
+      showErrors(this.profile, this.host.nativeElement);
+      return;
+    }
+    this.run(
+      () =>
+        this.api.update(user.id, {
+          ...profileRequest(this.profile, user.employee?.id),
+          version: user.version,
+        }),
+      (updated) => {
+        this.user.set(updated);
+        resetProfile(this.profile, updated);
+        if (!this.selectedRoles.dirty) {
+          this.selectedRoles.reset(updated.roles);
         }
-      }
-    }
-    this.selectedRoles.set(next);
+        this.notify('Account details saved.');
+      },
+      (error) => {
+        if (error instanceof ApiError && error.fieldErrors.length) {
+          this.actionError.set(profileErrors(this.profile, error).join(' '));
+          showErrors(this.profile, this.host.nativeElement);
+        } else {
+          this.handleFailure(error);
+        }
+      },
+    );
   }
 
-  protected saveDetails(): void {
-    const u = this.user();
-    if (!u || this.form.invalid) {
-      this.form.markAllAsTouched();
+  protected saveRoles(event: Event, id: string): void {
+    event.preventDefault();
+    if (this.selectedRoles.invalid) {
+      this.selectedRoles.markAsTouched();
+      this.host.nativeElement.querySelector<HTMLElement>('mat-select.ng-invalid')?.focus();
       return;
     }
-    this.saving.set(true);
-    const val = this.form.getRawValue();
-    this.api
-      .update(u.id, {
-        username: val.username.trim(),
-        email: val.email.trim(),
-        employeeId: this.isSelf() ? (u.employee?.id ?? null) : (val.employee?.id ?? null),
-        version: u.version,
-      })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (updated) => {
-          this.applyUser(updated);
-          this.saving.set(false);
-          this.snackBar.open('Account updated.', 'Close', { duration: 3000 });
-        },
-        error: (err: unknown) => {
-          this.saving.set(false);
-          if (err instanceof ApiError) {
-            applyServerErrors(this.form, err);
-            this.snackBar.open(err.message, 'Close', { duration: 4000 });
-          }
-        },
-      });
+    this.run(
+      () => this.api.replaceRoles(id, { roles: this.selectedRoles.value }),
+      (updated) => {
+        this.setActionResult(updated);
+        this.selectedRoles.reset(updated.roles);
+        this.notify('Roles saved.');
+      },
+      (error) => {
+        if (error instanceof ApiError && error.fieldErrors.some(({ field }) => field === 'roles')) {
+          this.selectedRoles.setErrors({ server: error.fieldErrors[0]?.message ?? error.message });
+          this.selectedRoles.markAsTouched();
+        } else {
+          this.handleFailure(error);
+        }
+      },
+    );
   }
 
-  protected saveRoles(): void {
-    const u = this.user();
-    if (!u || this.selectedRoles().size === 0) {
+  protected activate(user: UserResponse): void {
+    this.run(
+      () => this.api.activate(user.id),
+      (updated) => {
+        this.setActionResult(updated);
+        this.notify('Account activated.');
+      },
+    );
+  }
+
+  protected deactivate(user: UserResponse): void {
+    this.run(
+      () =>
+        this.confirm(
+          {
+            heading: 'Deactivate account?',
+            message:
+              'This user will be signed out on all devices and lose access until the account is activated.',
+            action: 'Deactivate account',
+          },
+          () => this.api.deactivate(user.id),
+        ),
+      (updated) => {
+        this.setActionResult(updated);
+        this.notify('Account deactivated.');
+      },
+    );
+  }
+
+  protected resetPassword(user: UserResponse): void {
+    this.run(
+      () =>
+        this.confirm(
+          {
+            heading: 'Reset password?',
+            message:
+              'The current password will stop working and this user will be signed out on all devices.',
+            action: 'Reset password',
+          },
+          () => this.api.resetPassword(user.id),
+        ).pipe(
+          switchMap(({ user, temporaryPassword }) =>
+            showTemporaryPassword(this.dialog, temporaryPassword).pipe(map(() => user)),
+          ),
+        ),
+      (updated) => {
+        this.setActionResult(updated);
+        this.notify('Password reset.');
+        if (this.ownAccount()) {
+          this.profile.markAsPristine();
+          this.selectedRoles.markAsPristine();
+          this.busy.set(false);
+          this.auth.signOut();
+        }
+      },
+    );
+  }
+
+  private confirm<T>(text: DialogText, request: () => Observable<T>): Observable<T> {
+    return this.dialogs
+      .confirm(text)
+      .pipe(switchMap((confirmed) => (confirmed ? request() : EMPTY)));
+  }
+
+  private run<T>(
+    request: () => Observable<T>,
+    onSuccess: (value: T) => void,
+    onFailure: (error: unknown) => void = (error) => this.handleFailure(error),
+  ): void {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.actionError.set('');
+    defer(request)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.busy.set(false)),
+      )
+      .subscribe({ next: onSuccess, error: onFailure });
+  }
+
+  private setActionResult(updated: UserResponse): void {
+    const previous = this.user();
+    if (!this.profile.dirty) {
+      this.user.set(updated);
+      resetProfile(this.profile, updated);
       return;
     }
-    this.saving.set(true);
-    this.api
-      .updateRoles(u.id, [...this.selectedRoles()])
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (updated) => {
-          this.applyUser(updated);
-          this.saving.set(false);
-          this.snackBar.open('Roles updated.', 'Close', { duration: 3000 });
-        },
-        error: (err: unknown) => {
-          this.saving.set(false);
-          if (err instanceof ApiError) {
-            this.snackBar.open(err.message, 'Close', { duration: 4000 });
+
+    // A status or password change advances the version. Adopt it only if the original edit fields still match.
+    const profileChanged =
+      previous &&
+      (updated.username !== previous.username ||
+        updated.email !== previous.email ||
+        updated.employee?.id !== previous.employee?.id);
+    this.user.set(
+      profileChanged
+        ? {
+            ...updated,
+            username: previous.username,
+            email: previous.email,
+            employee: previous.employee,
+            version: previous.version,
           }
-        },
-      });
+        : updated,
+    );
   }
 
-  protected deactivate(): void {
-    const u = this.user();
-    if (!u) return;
-    this.dialogs
-      .confirm({
-        heading: `Deactivate ${u.username}?`,
-        message: 'Active sessions will end immediately and the user will not be able to sign in.',
-        action: 'Deactivate account',
-      })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((ok) => {
-        if (!ok) return;
-        this.api
-          .deactivate(u.id)
-          .pipe(takeUntilDestroyed(this.destroyRef))
-          .subscribe({
-            next: (updated) => {
-              this.applyUser(updated);
-              this.snackBar.open('Account deactivated.', 'Close', { duration: 3000 });
-            },
-            error: (err: unknown) => {
-              if (err instanceof ApiError) this.snackBar.open(err.message, 'Close', { duration: 4000 });
-            },
-          });
-      });
+  private handleFailure(error: unknown): void {
+    this.actionError.set(userAdminError(error));
+    if (error instanceof ApiError && error.code === 'STALE_VERSION') {
+      this.stale.set(true);
+    }
+    if (error instanceof ApiError && error.code === 'INVALID_STATE') {
+      this.api
+        .get(this.id())
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (updated) => this.setActionResult(updated),
+          error: () => undefined,
+        });
+    }
   }
 
-  protected activate(): void {
-    const u = this.user();
-    if (!u) return;
-    this.api
-      .activate(u.id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (updated) => {
-          this.applyUser(updated);
-          this.snackBar.open('Account activated.', 'Close', { duration: 3000 });
-        },
-      });
-  }
-
-  protected resetPassword(): void {
-    const u = this.user();
-    if (!u) return;
-    this.dialogs
-      .confirm({
-        heading: `Reset password for ${u.username}?`,
-        message: 'All current sessions will be signed out and a one-time temporary password will be issued.',
-        action: 'Reset password',
-      })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((ok) => {
-        if (!ok) return;
-        this.api
-          .resetPassword(u.id)
-          .pipe(takeUntilDestroyed(this.destroyRef))
-          .subscribe({
-            next: (res) => {
-              this.applyUser(res.user);
-              this.dialog.open(TemporaryPasswordDialog, {
-                data: { username: res.user.username, temporaryPassword: res.temporaryPassword },
-                disableClose: true,
-              });
-            },
-          });
-      });
-  }
-
-  private applyUser(u: UserResponse): void {
-    this.user.set(u);
-    this.selectedRoles.set(new Set(u.roles));
-    this.form.reset({
-      username: u.username,
-      email: u.email,
-      employee: u.employee,
-    });
+  private notify(message: string): void {
+    this.messages.open(message, 'Close', { duration: 5000 });
   }
 }

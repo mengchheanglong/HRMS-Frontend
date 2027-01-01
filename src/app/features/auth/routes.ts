@@ -7,6 +7,8 @@ import {
   permissionGuard,
 } from '../../core/guards/session.guards';
 
+import { unsavedChangesGuard } from '../../core/guards/unsaved-changes.guard';
+
 export const AUTH_ROUTES: Routes = [
   {
     path: 'login',
@@ -38,14 +40,16 @@ export const USER_ADMIN_ROUTES: Routes = [
   },
   {
     path: 'new',
-    title: 'Create account',
+    title: 'User form',
     canActivate: [permissionGuard(Permissions.USER_MANAGE)],
     loadComponent: () => import('./pages/user-form.page').then((m) => m.UserFormPage),
+    canDeactivate: [unsavedChangesGuard],
   },
   {
     path: ':id',
-    title: 'User account',
+    title: 'User detail',
     canActivate: [permissionGuard(Permissions.USER_MANAGE)],
     loadComponent: () => import('./pages/user-detail.page').then((m) => m.UserDetailPage),
+    canDeactivate: [unsavedChangesGuard],
   },
 ];

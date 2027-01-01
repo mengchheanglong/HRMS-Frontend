@@ -98,7 +98,10 @@ describe('report pages', () => {
   it('FR-HRMS-24-02 AttendanceReportPage hides person filter for leadership viewer', async () => {
     setPermissions(['report:aggregate']);
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/reports/attendance?from=2026-12-07&to=2026-12-18', AttendanceReportPage);
+    await harness.navigateByUrl(
+      '/reports/attendance?from=2026-12-07&to=2026-12-18',
+      AttendanceReportPage,
+    );
     harness.detectChanges();
 
     http.expectOne('/api/v1/reports/attendance?from=2026-12-07&to=2026-12-18').flush({

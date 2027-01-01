@@ -132,7 +132,12 @@ export class AttendanceReportPage {
     const metrics: TableColumn<AttendanceTableRow>[] = [
       { key: 'scheduledDays', label: 'Scheduled', value: (r) => r.scheduledDays, align: 'end' },
       { key: 'complete', label: 'Complete', value: (r) => r.complete, align: 'end' },
-      { key: 'missingCheckOut', label: 'Missing out', value: (r) => r.missingCheckOut, align: 'end' },
+      {
+        key: 'missingCheckOut',
+        label: 'Missing out',
+        value: (r) => r.missingCheckOut,
+        align: 'end',
+      },
       { key: 'noRecord', label: 'No record', value: (r) => r.noRecord, align: 'end' },
       { key: 'onLeave', label: 'On leave', value: (r) => r.onLeave, align: 'end' },
       { key: 'lateDays', label: 'Late', value: (r) => r.lateDays, align: 'end' },

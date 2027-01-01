@@ -2,202 +2,138 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   inject,
-  OnInit,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
-import { EmployeePickerComponent } from '../../../shared/components/employee-picker.component';
-import { FormFieldErrorsComponent } from '../../../shared/components/form-field-errors.component';
-import { Breadcrumb, PageHeaderComponent } from '../../../shared/components/page-header.component';
-import { ApiError, EmployeeSummary } from '../../../shared/models/api.model';
-import { applyServerErrors } from '../../../shared/utils/forms';
-import { TemporaryPasswordDialog } from '../components/temporary-password.dialog';
+import { finalize, switchMap, tap } from 'rxjs';
+import { HasUnsavedChanges } from '../../../core/guards/unsaved-changes.guard';
+import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
+import { ErrorStateComponent } from '../../../shared/components/error-state.component';
+import { PageHeaderComponent } from '../../../shared/components/page-header.component';
+import { ApiError } from '../../../shared/models/api.model';
+import { showErrors } from '../../../shared/utils/forms';
+import { RolePickerComponent } from '../components/role-picker.component';
+import { showTemporaryPassword } from '../components/temporary-password-dialog.component';
+import {
+  profileErrors,
+  profileRequest,
+  UserFormComponent,
+  userProfileForm,
+} from '../components/user-form.component';
 import { RoleResponse } from '../models/user-admin.model';
 import { UserAdminApi } from '../services/user-admin.api';
+import { userAdminError } from '../services/user-admin-errors';
 
 @Component({
   selector: 'hrms-user-form-page',
   imports: [
-    ReactiveFormsModule,
-    RouterLink,
     MatButtonModule,
-    MatCheckboxModule,
-    MatFormFieldModule,
-    MatInputModule,
-    EmployeePickerComponent,
-    FormFieldErrorsComponent,
+    RouterLink,
+    EmptyStateComponent,
+    ErrorStateComponent,
     PageHeaderComponent,
+    UserFormComponent,
+    RolePickerComponent,
   ],
-  template: `
-    <hrms-page-header heading="Create user account" [breadcrumbs]="breadcrumbs" />
-
-    <form [formGroup]="form" (ngSubmit)="submit()" class="hrms-form" novalidate>
-      <mat-form-field appearance="outline">
-        <mat-label>Username</mat-label>
-        <input matInput formControlName="username" required />
-        <mat-error><hrms-form-field-errors [control]="form.controls.username" /></mat-error>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Email</mat-label>
-        <input matInput type="email" formControlName="email" required />
-        <mat-error><hrms-form-field-errors [control]="form.controls.email" /></mat-error>
-      </mat-form-field>
-
-      <div class="hrms-form-wide">
-        <hrms-employee-picker label="Linked employee (optional)" formControlName="employee" />
-      </div>
-
-      <fieldset class="hrms-form-wide roles-box">
-        <legend>Roles (select at least one)</legend>
-        @for (role of roles(); track role.code) {
-          <mat-checkbox
-            [checked]="selectedRoles().has(role.code)"
-            [disabled]="isAddOnDisabled(role.code)"
-            (change)="toggleRole(role.code, $event.checked)"
-          >
-            <strong>{{ role.name }}</strong> — {{ role.description }}
-          </mat-checkbox>
-        }
-      </fieldset>
-
-      @if (submitError(); as err) {
-        <p class="hrms-form-wide error" role="alert">{{ err }}</p>
-      }
-
-      <div class="hrms-form-wide hrms-actions">
-        <button matButton="filled" type="submit" [disabled]="saving()">
-          {{ saving() ? 'Creating account' : 'Create account' }}
-        </button>
-        <a matButton="outlined" routerLink="/admin/users">Cancel</a>
-      </div>
-    </form>
-  `,
-  styles: `
-    .roles-box {
-      display: grid;
-      gap: var(--hrms-space-2);
-      padding: var(--hrms-space-4);
-      border: 1px solid var(--mat-sys-outline-variant);
-      border-radius: 0.5rem;
-    }
-    .error {
-      color: var(--hrms-danger);
-    }
-  `,
+  templateUrl: './user-form.page.html',
+  styleUrl: './user-admin.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class UserFormPage implements OnInit {
+export class UserFormPage implements HasUnsavedChanges {
   private readonly api = inject(UserAdminApi);
-  private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
-  private readonly snackBar = inject(MatSnackBar);
+  private readonly messages = inject(MatSnackBar);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  protected readonly breadcrumbs: readonly Breadcrumb[] = [
-    { label: 'User accounts', path: '/admin/users' },
-  ];
-  protected readonly roles = signal<readonly RoleResponse[]>([]);
-  protected readonly selectedRoles = signal<ReadonlySet<string>>(new Set(['EMPLOYEE']));
-  protected readonly saving = signal(false);
-  protected readonly submitError = signal<string | null>(null);
-
-  protected readonly form = new FormGroup({
-    username: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.pattern(/^[A-Za-z0-9._-]{3,60}$/)],
-    }),
-    email: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.email],
-    }),
-    employee: new FormControl<EmployeeSummary | null>(null),
+  protected readonly profile = userProfileForm();
+  protected readonly selectedRoles = new FormControl<string[]>([], {
+    nonNullable: true,
+    validators: [Validators.required],
   });
+  protected readonly roles = signal<RoleResponse[]>([]);
+  protected readonly loading = signal(true);
+  protected readonly busy = signal(false);
+  protected readonly loadError = signal<unknown>(null);
+  protected readonly failure = signal('');
 
-  private static readonly HR_ADD_ONS = new Set(['HR_CONTRACT', 'HR_RESTRICTED', 'HR_SETUP']);
+  constructor() {
+    this.loadRoles();
+  }
 
-  ngOnInit(): void {
+  hasUnsavedChanges(): boolean {
+    return this.busy() || this.profile.dirty || this.selectedRoles.dirty;
+  }
+
+  protected loadRoles(): void {
+    this.loading.set(true);
+    this.loadError.set(null);
     this.api
-      .listRoles()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({ next: (list) => this.roles.set(list) });
-  }
-
-  protected isAddOnDisabled(code: string): boolean {
-    return UserFormPage.HR_ADD_ONS.has(code) && !this.selectedRoles().has('HR_OFFICER');
-  }
-
-  protected toggleRole(code: string, checked: boolean): void {
-    const next = new Set(this.selectedRoles());
-    if (checked) {
-      next.add(code);
-    } else {
-      next.delete(code);
-      if (code === 'HR_OFFICER') {
-        for (const addon of UserFormPage.HR_ADD_ONS) {
-          next.delete(addon);
-        }
-      }
-    }
-    this.selectedRoles.set(next);
-  }
-
-  protected submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    if (this.selectedRoles().size === 0) {
-      this.submitError.set('Select at least one role.');
-      return;
-    }
-    this.saving.set(true);
-    this.submitError.set(null);
-    const val = this.form.getRawValue();
-    this.api
-      .create({
-        username: val.username.trim(),
-        email: val.email.trim(),
-        employeeId: val.employee?.id ?? null,
-        roles: [...this.selectedRoles()],
-      })
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .roles()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.loading.set(false)),
+      )
       .subscribe({
-        next: (created) => {
-          this.saving.set(false);
-          this.dialog
-            .open(TemporaryPasswordDialog, {
-              data: {
-                username: created.user.username,
-                temporaryPassword: created.temporaryPassword,
-              },
-              disableClose: true,
-            })
-            .afterClosed()
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(() => {
-              this.snackBar.open('Account created.', 'Close', { duration: 3000 });
-              void this.router.navigate(['/admin/users', created.user.id]);
-            });
-        },
-        error: (err: unknown) => {
-          this.saving.set(false);
-          if (err instanceof ApiError) {
-            applyServerErrors(this.form, err);
-            this.submitError.set(err.message);
-          } else {
-            this.submitError.set('Could not create the account.');
-          }
-        },
+        next: (roles) => this.roles.set(roles),
+        error: (error: unknown) => this.loadError.set(error),
       });
+  }
+
+  protected submit(event: Event): void {
+    event.preventDefault();
+    if (this.busy()) return;
+    this.failure.set('');
+    if (this.profile.invalid || this.selectedRoles.invalid) {
+      this.selectedRoles.markAsTouched();
+      showErrors(this.profile, this.host.nativeElement);
+      return;
+    }
+    this.busy.set(true);
+    this.api
+      .create({ ...profileRequest(this.profile), roles: this.selectedRoles.value })
+      .pipe(
+        tap(() => {
+          this.profile.markAsPristine();
+          this.selectedRoles.markAsPristine();
+          this.messages.open('User account created.', 'Close', { duration: 5000 });
+        }),
+        switchMap(({ user, temporaryPassword }) =>
+          showTemporaryPassword(this.dialog, temporaryPassword).pipe(
+            tap(() => {
+              this.busy.set(false);
+              void this.router.navigate(['/admin/users', user.id]);
+            }),
+          ),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.busy.set(false)),
+      )
+      .subscribe({ error: (error: unknown) => this.showFailure(error) });
+  }
+
+  private showFailure(error: unknown): void {
+    if (error instanceof ApiError && error.fieldErrors.length) {
+      const messages = profileErrors(this.profile, error);
+      const roleError = error.fieldErrors.find(
+        ({ field }) => field === 'roles' || field?.startsWith('roles['),
+      );
+      if (roleError) {
+        this.selectedRoles.setErrors({ server: roleError.message });
+        this.selectedRoles.markAsTouched();
+      }
+      showErrors(this.profile, this.host.nativeElement);
+      this.failure.set(roleError ? '' : messages.join(' '));
+    } else {
+      this.failure.set(userAdminError(error));
+    }
   }
 }
