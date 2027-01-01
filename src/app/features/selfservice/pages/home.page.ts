@@ -18,13 +18,10 @@ const SHOWN = 3;
 const QUICK_LINKS = [
   '/me/attendance',
   '/me/leave',
-  '/me/payslips',
   '/me/requests',
   '/hr-requests',
   '/employees',
   '/attendance',
-  '/payroll',
-  '/recruitment/applicants',
   '/reports',
   '/admin/users',
   '/admin/audit',

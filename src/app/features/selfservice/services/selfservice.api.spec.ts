@@ -33,4 +33,50 @@ describe('SelfserviceApi', () => {
     expect((form.get('data') as Blob).type).toBe('application/json');
     expect(request.headers.has('Content-Type')).toBe(false);
   });
+
+  it('normalizes the backend schedule array into ScheduleDay entries', () => {
+    let result: unknown;
+    api.schedule('2027-01-01', '2027-01-04').subscribe((value) => (result = value));
+
+    server.expectOne('/api/v1/me/work-schedule?from=2027-01-01&to=2027-01-04').flush({
+      data: [
+        {
+          date: '2027-01-01',
+          kind: 'NON_WORKING',
+          intervals: [],
+          source: 'CALENDAR',
+          calendarName: 'New Year',
+        },
+        {
+          date: '2027-01-02',
+          kind: 'WORKDAY',
+          intervals: [{ start: '08:00:00', end: '17:00:00' }],
+          source: 'PATTERN',
+          calendarName: null,
+        },
+        {
+          date: '2027-01-03',
+          kind: 'NON_WORKING',
+          intervals: [],
+          source: 'PATTERN',
+          calendarName: null,
+        },
+        {
+          date: '2027-01-04',
+          kind: 'NOT_SCHEDULED',
+          intervals: [],
+          source: null,
+          calendarName: null,
+        },
+      ],
+    });
+
+    expect(result).toEqual({
+      days: [
+        { date: '2027-01-01', kind: 'HOLIDAY', start: null, end: null },
+        { date: '2027-01-02', kind: 'WORKDAY', start: '08:00', end: '17:00' },
+        { date: '2027-01-03', kind: 'OFF', start: null, end: null },
+      ],
+    });
+  });
 });

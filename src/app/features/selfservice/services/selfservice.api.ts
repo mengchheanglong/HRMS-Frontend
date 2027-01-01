@@ -14,7 +14,48 @@ import {
   HrRequestResponse,
   MyProfileResponse,
   MyScheduleResponse,
+  ScheduleDay,
 } from '../models/selfservice.model';
+
+interface BackendScheduleDay {
+  date: string;
+  kind: 'WORKDAY' | 'NON_WORKING' | 'NOT_SCHEDULED' | 'HOLIDAY' | 'OFF';
+  intervals?: readonly { start: string; end: string }[] | null;
+  source?: string | null;
+  calendarName?: string | null;
+}
+
+function normalizeSchedule(
+  payload: MyScheduleResponse | readonly BackendScheduleDay[] | null | undefined,
+): MyScheduleResponse {
+  if (!payload) {
+    return { days: [] };
+  }
+  if (!Array.isArray(payload)) {
+    return { days: Array.isArray((payload as MyScheduleResponse).days) ? (payload as MyScheduleResponse).days : [] };
+  }
+  const days: ScheduleDay[] = [];
+  for (const day of payload) {
+    if (day.kind === 'NOT_SCHEDULED') {
+      continue;
+    }
+    const kind: ScheduleDay['kind'] =
+      day.kind === 'WORKDAY'
+        ? 'WORKDAY'
+        : day.kind === 'HOLIDAY' || day.source === 'CALENDAR' || !!day.calendarName
+          ? 'HOLIDAY'
+          : 'OFF';
+    const first = day.intervals?.[0];
+    const last = day.intervals?.[day.intervals.length - 1];
+    days.push({
+      date: day.date,
+      kind,
+      start: first?.start ? first.start.slice(0, 5) : null,
+      end: last?.end ? last.end.slice(0, 5) : null,
+    });
+  }
+  return { days };
+}
 
 @Injectable({ providedIn: 'root' })
 export class SelfserviceApi {
@@ -27,10 +68,13 @@ export class SelfserviceApi {
 
   schedule(from: string, to: string): Observable<MyScheduleResponse> {
     return this.data(
-      this.http.get<ApiResponse<MyScheduleResponse>>(`${API_URL}/me/work-schedule`, {
-        params: toHttpParams({ from, to }),
-      }),
-    );
+      this.http.get<ApiResponse<MyScheduleResponse | BackendScheduleDay[]>>(
+        `${API_URL}/me/work-schedule`,
+        {
+          params: toHttpParams({ from, to }),
+        },
+      ),
+    ).pipe(map((payload) => normalizeSchedule(payload)));
   }
 
   myRequests(query: HrRequestQuery): Observable<PagedResponse<HrRequestResponse>> {

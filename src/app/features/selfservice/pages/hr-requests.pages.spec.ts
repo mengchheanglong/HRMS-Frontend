@@ -140,6 +140,13 @@ describe('HR request pages', () => {
     await settle();
 
     expect(element().textContent).toContain('Demo Employee');
+
+    const link = element().querySelector('table a') as HTMLAnchorElement;
+    expect(link).toBeTruthy();
+    link.click();
+    await settle();
+    expect(TestBed.inject(Router).url).toBe('/hr-requests/r-1');
+    server.expectOne('/api/v1/hr-requests/r-1').flush({ data: submitted });
   });
 
   it('FR-HRMS-14-02 filters the HR queue by employee, and Clear filters empties the field', async () => {

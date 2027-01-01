@@ -18,6 +18,10 @@ tbody tr:last-child td {
   border-bottom: 0;
 }
 
+td a {
+  display: inline-block;
+}
+
 th {
   font: var(--mat-sys-label-large);
   color: var(--mat-sys-on-surface-variant);
