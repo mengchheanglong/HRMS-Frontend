@@ -49,34 +49,6 @@ export const NAVIGATION: readonly NavigationGroup[] = [
         permissions: [],
         employeeOnly: true,
       },
-      {
-        path: '/me/payslips',
-        label: 'My payslips',
-        icon: 'receipt_long',
-        permissions: [],
-        employeeOnly: true,
-      },
-      {
-        path: '/me/benefits',
-        label: 'My benefits',
-        icon: 'card_giftcard',
-        permissions: [],
-        employeeOnly: true,
-      },
-      {
-        path: '/me/training',
-        label: 'My training',
-        icon: 'school',
-        permissions: [],
-        employeeOnly: true,
-      },
-      {
-        path: '/me/reviews',
-        label: 'My reviews',
-        icon: 'star_outline',
-        permissions: [],
-        employeeOnly: true,
-      },
       { path: '/me/tasks', label: 'My tasks', icon: 'checklist', permissions: [] },
       {
         path: '/me/requests',
@@ -113,12 +85,6 @@ export const NAVIGATION: readonly NavigationGroup[] = [
       },
       { path: '/leave/approvals', label: 'Leave approvals', icon: 'rule', permissions: [] },
       { path: '/overtime', label: 'Overtime approvals', icon: 'more_time', permissions: [] },
-      {
-        path: '/promotions',
-        label: 'Promotions',
-        icon: 'trending_up',
-        permissions: [Permissions.PROMOTION_REQUEST_ALL, Permissions.PROMOTION_REQUEST_DEPARTMENT],
-      },
       {
         path: '/hr-requests',
         label: 'HR requests',
@@ -252,99 +218,13 @@ export const NAVIGATION: readonly NavigationGroup[] = [
     ],
   },
   {
-    label: 'Pay',
-    items: [
-      {
-        path: '/payroll',
-        label: 'Payroll',
-        icon: 'payments',
-        permissions: [Permissions.PAYROLL_MANAGE],
-      },
-      {
-        path: '/compensations',
-        label: 'Compensation',
-        icon: 'account_balance_wallet',
-        permissions: [Permissions.COMPENSATION_MANAGE],
-      },
-      {
-        path: '/promotions/salary-reviews',
-        label: 'Salary reviews',
-        icon: 'price_check',
-        permissions: [Permissions.PROMOTION_SALARY_REVIEW],
-      },
-      {
-        path: '/benefits',
-        label: 'Benefits',
-        icon: 'card_giftcard',
-        permissions: [Permissions.BENEFIT_READ],
-      },
-    ],
-  },
-  {
-    label: 'Hiring',
-    items: [
-      {
-        path: '/recruitment/openings',
-        label: 'Job openings',
-        icon: 'work_outline',
-        permissions: [Permissions.RECRUITMENT_MANAGE],
-      },
-      {
-        path: '/recruitment/applicants',
-        label: 'Applicants',
-        icon: 'person_search',
-        permissions: [Permissions.RECRUITMENT_MANAGE],
-      },
-      {
-        path: '/recruitment/interviews',
-        label: 'Interviews',
-        icon: 'event',
-        permissions: [Permissions.RECRUITMENT_MANAGE],
-      },
-    ],
-  },
-  {
-    label: 'Growth',
-    items: [
-      { path: '/training', label: 'Training programs', icon: 'school', permissions: [] },
-      {
-        path: '/training/manage/participants',
-        label: 'Training participants',
-        icon: 'how_to_reg',
-        permissions: [Permissions.TRAINING_MANAGE],
-      },
-      {
-        path: '/performance/reviews',
-        label: 'Reviews',
-        icon: 'star_outline',
-        permissions: [Permissions.PERFORMANCE_MANAGE, Permissions.PERFORMANCE_REVIEW_DEPARTMENT],
-      },
-      {
-        path: '/performance/cycles',
-        label: 'Review cycles',
-        icon: 'autorenew',
-        permissions: [Permissions.PERFORMANCE_MANAGE, Permissions.PERFORMANCE_REVIEW_DEPARTMENT],
-      },
-      {
-        path: '/performance/plans',
-        label: 'Improvement plans',
-        icon: 'flag',
-        permissions: [Permissions.PERFORMANCE_MANAGE, Permissions.PERFORMANCE_REVIEW_DEPARTMENT],
-      },
-    ],
-  },
-  {
     label: 'Reports',
     items: [
       {
         path: '/reports',
         label: 'Reports',
         icon: 'bar_chart',
-        permissions: [
-          Permissions.REPORT_HR,
-          Permissions.REPORT_AGGREGATE,
-          Permissions.REPORT_PAYROLL,
-        ],
+        permissions: [Permissions.REPORT_HR, Permissions.REPORT_AGGREGATE],
       },
     ],
   },
@@ -361,11 +241,7 @@ export const NAVIGATION: readonly NavigationGroup[] = [
         path: '/admin/settings',
         label: 'Settings',
         icon: 'settings',
-        permissions: [
-          Permissions.SETTING_SYSTEM,
-          Permissions.SETTING_HR,
-          Permissions.SETTING_PAYROLL,
-        ],
+        permissions: [Permissions.SETTING_SYSTEM, Permissions.SETTING_HR],
       },
       {
         path: '/admin/audit',

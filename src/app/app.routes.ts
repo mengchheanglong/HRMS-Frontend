@@ -6,11 +6,6 @@ import { StatusPage } from './shared/components/status.page';
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
   {
-    path: 'careers',
-    loadComponent: () => import('./layouts/public.layout').then((m) => m.PublicLayout),
-    loadChildren: () => import('./features/recruitment/routes').then((m) => m.CAREERS_ROUTES),
-  },
-  {
     path: '',
     loadComponent: () => import('./layouts/workspace.layout').then((m) => m.WorkspaceLayout),
     canActivate: [authGuard],
@@ -61,15 +56,6 @@ export const routes: Routes = [
       {
         path: 'admin/users',
         loadChildren: () => import('./features/auth/routes').then((m) => m.USER_ADMIN_ROUTES),
-      },
-      {
-        path: 'benefits',
-        loadChildren: () => import('./features/benefit/routes').then((m) => m.BENEFIT_ROUTES),
-      },
-      {
-        path: 'me/benefits',
-        canActivate: [employeeGuard],
-        loadChildren: () => import('./features/benefit/routes').then((m) => m.BENEFIT_ME_ROUTES),
       },
       {
         path: 'appointments',
@@ -148,38 +134,6 @@ export const routes: Routes = [
           import('./features/organization/routes').then((m) => m.ORGANIZATION_ROUTES),
       },
       {
-        path: 'compensations',
-        loadChildren: () => import('./features/payroll/routes').then((m) => m.COMPENSATION_ROUTES),
-      },
-      {
-        path: 'me/payslips',
-        canActivate: [employeeGuard],
-        loadChildren: () => import('./features/payroll/routes').then((m) => m.PAYROLL_ME_ROUTES),
-      },
-      {
-        path: 'payroll',
-        loadChildren: () => import('./features/payroll/routes').then((m) => m.PAYROLL_ROUTES),
-      },
-      {
-        path: 'me/reviews',
-        canActivate: [employeeGuard],
-        loadChildren: () => import('./features/performance/routes').then((m) => m.REVIEW_ME_ROUTES),
-      },
-      {
-        path: 'performance',
-        loadChildren: () =>
-          import('./features/performance/routes').then((m) => m.PERFORMANCE_ROUTES),
-      },
-      {
-        path: 'promotions',
-        loadChildren: () => import('./features/promotion/routes').then((m) => m.PROMOTION_ROUTES),
-      },
-      {
-        path: 'recruitment',
-        loadChildren: () =>
-          import('./features/recruitment/routes').then((m) => m.RECRUITMENT_ROUTES),
-      },
-      {
         path: 'reports',
         loadChildren: () => import('./features/report/routes').then((m) => m.REPORT_ROUTES),
       },
@@ -210,15 +164,6 @@ export const routes: Routes = [
         path: 'me/profile',
         canActivate: [employeeGuard],
         loadChildren: () => import('./features/selfservice/routes').then((m) => m.PROFILE_ROUTES),
-      },
-      {
-        path: 'me/training',
-        canActivate: [employeeGuard],
-        loadChildren: () => import('./features/training/routes').then((m) => m.TRAINING_ME_ROUTES),
-      },
-      {
-        path: 'training',
-        loadChildren: () => import('./features/training/routes').then((m) => m.TRAINING_ROUTES),
       },
       {
         path: 'no-access',
