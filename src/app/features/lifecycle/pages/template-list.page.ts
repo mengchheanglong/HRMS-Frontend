@@ -25,16 +25,16 @@ import { LifecycleApi } from '../services/lifecycle.api';
     ErrorStateComponent,
   ],
   template: `
-    <hrms-page-header title="Checklist templates" backLink="/lifecycle/checklists" backLabel="Back to checklists">
+    <hrms-page-header heading="Checklist templates">
       <a mat-flat-button color="primary" routerLink="/lifecycle/templates/new">New template</a>
     </hrms-page-header>
 
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load templates.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (templates().length === 0) {
-      <hrms-empty-state icon="list_alt" title="No templates" message="Create an onboarding or offboarding template." />
+      <hrms-empty-state icon="list_alt" heading="No templates" message="Create an onboarding or offboarding template." />
     } @else {
       <table mat-table [dataSource]="templates()" class="full-width">
         <ng-container matColumnDef="name">
@@ -71,7 +71,7 @@ export class TemplateListPage implements OnInit {
 
   readonly cols = ['name', 'type', 'items', 'default'];
   readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly templates = signal<ChecklistTemplateResponse[]>([]);
 
   ngOnInit(): void {
@@ -87,7 +87,7 @@ export class TemplateListPage implements OnInit {
         this.loading.set(false);
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

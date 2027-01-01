@@ -40,12 +40,10 @@ import { ContractApi } from '../services/contract.api';
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load contract.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (contract(); as c) {
       <hrms-page-header
-        [title]="c.contractType + ' — ' + c.employee.fullName"
-        backLink="/contracts"
-        backLabel="Back to contracts"
+        [heading]="c.contractType + ' — ' + c.employee.fullName"
       >
         <hrms-status-chip [status]="c.state" />
         @if (c.state === 'DRAFT') {
@@ -206,7 +204,7 @@ export class ContractDetailPage implements OnInit {
 
   readonly loading = signal(true);
   readonly saving = signal(false);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly contract = signal<ContractResponse | null>(null);
   readonly file = signal<File | null>(null);
 
@@ -230,7 +228,7 @@ export class ContractDetailPage implements OnInit {
         this.loading.set(false);
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

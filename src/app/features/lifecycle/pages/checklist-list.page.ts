@@ -38,7 +38,7 @@ import { LifecycleApi } from '../services/lifecycle.api';
     ErrorStateComponent,
   ],
   template: `
-    <hrms-page-header title="Onboarding & exit checklists">
+    <hrms-page-header heading="Onboarding & exit checklists">
       <a mat-stroked-button routerLink="/lifecycle/templates">Templates</a>
       <a mat-stroked-button routerLink="/lifecycle/departures">Departures</a>
       <a mat-stroked-button routerLink="/lifecycle/equipment">Equipment</a>
@@ -66,9 +66,9 @@ import { LifecycleApi } from '../services/lifecycle.api';
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load checklists.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (checklists().length === 0) {
-      <hrms-empty-state icon="checklist" title="No checklists" message="No onboarding or offboarding checklists exist yet." />
+      <hrms-empty-state icon="checklist" heading="No checklists" message="No onboarding or offboarding checklists exist yet." />
     } @else {
       <table mat-table [dataSource]="checklists()" class="full-width">
         <ng-container matColumnDef="employee">
@@ -115,7 +115,7 @@ export class ChecklistListPage implements OnInit {
   readonly cols = ['employee', 'type', 'startDate', 'progress', 'status'];
   readonly loading = signal(true);
   readonly saving = signal(false);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly checklists = signal<ChecklistResponse[]>([]);
   readonly employees = signal<EmployeeSummary[]>([]);
 
@@ -138,7 +138,7 @@ export class ChecklistListPage implements OnInit {
         this.loading.set(false);
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

@@ -74,10 +74,10 @@ import { EmployeeApi } from '../services/employee.api';
             <dl class="grid">
               <div><dt>Staff number</dt><dd>{{ emp.staffNo }}</dd></div>
               <div><dt>External ID</dt><dd>{{ emp.externalId }}</dd></div>
-              <div><dt>Work email</dt><dd><hrms-value [value]="emp.workEmail" /></dd></div>
-              <div><dt>Unit</dt><dd><hrms-value [value]="emp.department?.name ?? null" /></dd></div>
-              <div><dt>Position</dt><dd><hrms-value [value]="emp.position?.name ?? null" /></dd></div>
-              <div><dt>Direct supervisor</dt><dd><hrms-value [value]="emp.supervisor?.name ?? null" /></dd></div>
+              <div><dt>Work email</dt><dd><hrms-value [text]="emp.workEmail" /></dd></div>
+              <div><dt>Unit</dt><dd><hrms-value [text]="emp.department?.name ?? null" /></dd></div>
+              <div><dt>Position</dt><dd><hrms-value [text]="emp.position?.name ?? null" /></dd></div>
+              <div><dt>Direct supervisor</dt><dd><hrms-value [text]="emp.supervisor?.name ?? null" /></dd></div>
               <div><dt>Status effective</dt><dd>{{ emp.statusEffectiveFrom | hrmsDate }}</dd></div>
               <div><dt>Published revision</dt><dd>{{ emp.revision }}</dd></div>
             </dl>

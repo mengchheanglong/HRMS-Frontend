@@ -30,8 +30,7 @@ import { LeaveApi } from '../services/leave.api';
   ],
   template: `
     <hrms-page-header
-      title="Leave calendar"
-      subtitle="Who is away (no leave types or reasons shown)."
+      heading="Leave calendar"
     />
 
     <form [formGroup]="filters" (ngSubmit)="load()" class="filters">
@@ -49,9 +48,9 @@ import { LeaveApi } from '../services/leave.api';
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load leave calendar.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (items().length === 0) {
-      <hrms-empty-state icon="calendar_month" title="Everyone is in" message="No pending or approved leave in this range." />
+      <hrms-empty-state icon="calendar_month" heading="Everyone is in" message="No pending or approved leave in this range." />
     } @else {
       <table mat-table [dataSource]="items()" class="full-width">
         <ng-container matColumnDef="employee">
@@ -88,7 +87,7 @@ export class LeaveCalendarPage implements OnInit {
 
   readonly cols = ['employee', 'dates', 'dayPart', 'status'];
   readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly items = signal<LeaveCalendarItem[]>([]);
 
   private readonly startIso = new Date().toISOString().slice(0, 10);
@@ -113,7 +112,7 @@ export class LeaveCalendarPage implements OnInit {
         this.loading.set(false);
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

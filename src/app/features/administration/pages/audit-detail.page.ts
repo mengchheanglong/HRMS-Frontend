@@ -43,11 +43,11 @@ import { AdministrationApi } from '../services/administration.api';
         <mat-card-content>
           <dl class="meta-grid">
             <div><dt>Occurred</dt><dd>{{ ev.occurredAt | hrmsDateTime }}</dd></div>
-            <div><dt>Actor</dt><dd><hrms-value [value]="ev.actor?.name ?? ev.service" /></dd></div>
+            <div><dt>Actor</dt><dd><hrms-value [text]="ev.actor?.name ?? ev.service" /></dd></div>
             <div><dt>Category</dt><dd>{{ ev.category }}</dd></div>
             <div><dt>Record</dt><dd>{{ ev.recordType }} ({{ ev.recordId }})</dd></div>
-            <div><dt>Subject</dt><dd><hrms-value [value]="ev.subjectEmployee?.name ?? null" /></dd></div>
-            <div><dt>Correlation ID</dt><dd><hrms-value [value]="ev.correlationId" /></dd></div>
+            <div><dt>Subject</dt><dd><hrms-value [text]="ev.subjectEmployee?.name ?? null" /></dd></div>
+            <div><dt>Correlation ID</dt><dd><hrms-value [text]="ev.correlationId" /></dd></div>
           </dl>
         </mat-card-content>
       </mat-card>

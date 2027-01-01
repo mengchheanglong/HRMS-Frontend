@@ -37,7 +37,7 @@ import { AttendanceApi } from '../services/attendance.api';
     HrmsDateTimePipe,
   ],
   template: `
-    <hrms-page-header title="Attendance">
+    <hrms-page-header heading="Attendance">
       <a mat-stroked-button routerLink="/attendance/corrections">Corrections queue</a>
     </hrms-page-header>
 
@@ -67,9 +67,9 @@ import { AttendanceApi } from '../services/attendance.api';
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load attendance.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (rows().length === 0) {
-      <hrms-empty-state icon="schedule" title="No records" message="No attendance records found in this range." />
+      <hrms-empty-state icon="schedule" heading="No records" message="No attendance records found in this range." />
     } @else {
       <table mat-table [dataSource]="rows()" class="full-width">
         <ng-container matColumnDef="employee">
@@ -124,7 +124,7 @@ export class AttendanceListPage implements OnInit {
 
   readonly cols = ['employee', 'date', 'status', 'in', 'out', 'work'];
   readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly rows = signal<AttendanceDayResponse[]>([]);
   readonly total = signal(0);
   readonly page = signal(0);
@@ -167,7 +167,7 @@ export class AttendanceListPage implements OnInit {
           this.loading.set(false);
         },
         error: (err: ApiError) => {
-          this.error.set(err.message);
+          this.error.set(err);
           this.loading.set(false);
         },
       });

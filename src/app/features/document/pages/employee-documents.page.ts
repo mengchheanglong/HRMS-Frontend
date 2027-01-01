@@ -50,9 +50,7 @@ import { DocumentApi } from '../services/document.api';
   ],
   template: `
     <hrms-page-header
-      title="Employee documents"
-      [backLink]="['/employees', id()]"
-      backLabel="Back to employee"
+      heading="Employee documents"
     >
       <button mat-flat-button color="primary" type="button" (click)="showUpload.set(!showUpload())">
         <mat-icon>upload_file</mat-icon>
@@ -134,9 +132,9 @@ import { DocumentApi } from '../services/document.api';
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load documents.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (documents().length === 0) {
-      <hrms-empty-state icon="folder_open" title="No documents" message="No documents match the current filters." />
+      <hrms-empty-state icon="folder_open" heading="No documents" message="No documents match the current filters." />
     } @else {
       <table mat-table [dataSource]="documents()" class="full-width">
         <ng-container matColumnDef="title">
@@ -228,7 +226,7 @@ export class EmployeeDocumentsPage implements OnInit {
 
   readonly loading = signal(true);
   readonly uploading = signal(false);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly documents = signal<DocumentResponse[]>([]);
   readonly restrictedNotShown = signal(false);
   readonly showUpload = signal(false);
@@ -264,7 +262,7 @@ export class EmployeeDocumentsPage implements OnInit {
           this.loading.set(false);
         },
         error: (err: ApiError) => {
-          this.error.set(err.message);
+          this.error.set(err);
           this.loading.set(false);
         },
       });

@@ -34,7 +34,7 @@ import { LifecycleApi } from '../services/lifecycle.api';
     ErrorStateComponent,
   ],
   template: `
-    <hrms-page-header title="Equipment" backLink="/lifecycle/checklists" backLabel="Back to checklists" />
+    <hrms-page-header heading="Equipment" />
 
     <mat-card class="card">
       <h3>Issue equipment</h3>
@@ -66,9 +66,9 @@ import { LifecycleApi } from '../services/lifecycle.api';
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load equipment.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (items().length === 0) {
-      <hrms-empty-state icon="laptop" title="No equipment" message="No equipment has been issued yet." />
+      <hrms-empty-state icon="laptop" heading="No equipment" message="No equipment has been issued yet." />
     } @else {
       <table mat-table [dataSource]="items()" class="full-width">
         <ng-container matColumnDef="employee">
@@ -117,7 +117,7 @@ export class EquipmentPage implements OnInit {
   readonly cols = ['employee', 'item', 'issued', 'returned', 'actions'];
   readonly loading = signal(true);
   readonly saving = signal(false);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly items = signal<EquipmentResponse[]>([]);
   readonly employees = signal<EmployeeSummary[]>([]);
 
@@ -142,7 +142,7 @@ export class EquipmentPage implements OnInit {
         this.loading.set(false);
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

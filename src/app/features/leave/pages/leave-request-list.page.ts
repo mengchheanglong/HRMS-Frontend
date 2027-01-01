@@ -29,7 +29,8 @@ import { LeaveApi } from '../services/leave.api';
     ErrorStateComponent,
   ],
   template: `
-    <hrms-page-header title="Leave requests" subtitle="Demonstration policy, not an official entitlement." />
+    <hrms-page-header heading="Leave requests" />
+    <p class="hrms-subtitle">Demonstration policy, not an official entitlement.</p>
 
     <div class="filters">
       <mat-form-field>
@@ -48,9 +49,9 @@ import { LeaveApi } from '../services/leave.api';
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load leave requests.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (items().length === 0) {
-      <hrms-empty-state icon="event_note" title="No leave requests" message="No leave requests match this filter." />
+      <hrms-empty-state icon="event_note" heading="No leave requests" message="No leave requests match this filter." />
     } @else {
       <table mat-table [dataSource]="items()" class="full-width">
         <ng-container matColumnDef="employee">
@@ -100,7 +101,7 @@ export class LeaveRequestListPage implements OnInit {
 
   readonly cols = ['employee', 'type', 'dates', 'qty', 'state'];
   readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly items = signal<LeaveRequestResponse[]>([]);
   readonly total = signal(0);
   readonly page = signal(0);
@@ -121,7 +122,7 @@ export class LeaveRequestListPage implements OnInit {
         this.loading.set(false);
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

@@ -26,12 +26,10 @@ import { LeaveApi } from '../services/leave.api';
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load leave request.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (req(); as r) {
       <hrms-page-header
-        [title]="(r.leaveType?.name ?? 'Leave request') + ' (' + r.quantity + ' days)'"
-        backLink="/me/leave"
-        backLabel="Back to my leave"
+        [heading]="(r.leaveType?.name ?? 'Leave request') + ' (' + r.quantity + ' days)'"
       >
         <hrms-status-chip [status]="r.state" />
         @if (r.canWithdraw) {
@@ -74,7 +72,7 @@ export class MyLeaveDetailPage implements OnInit {
   private readonly snack = inject(MatSnackBar);
 
   readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly req = signal<LeaveRequestResponse | null>(null);
 
   ngOnInit(): void {
@@ -90,7 +88,7 @@ export class MyLeaveDetailPage implements OnInit {
         this.loading.set(false);
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

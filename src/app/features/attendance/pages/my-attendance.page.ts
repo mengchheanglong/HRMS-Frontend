@@ -35,12 +35,12 @@ import { AttendanceApi } from '../services/attendance.api';
     HrmsDateTimePipe,
   ],
   template: `
-    <hrms-page-header title="My attendance" subtitle="Daily check-in, work history, and correction requests." />
+    <hrms-page-header heading="My attendance" />
 
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load attendance.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else {
       @if (today(); as t) {
         <mat-card class="today-card">
@@ -171,7 +171,7 @@ export class MyAttendancePage implements OnInit {
 
   readonly loading = signal(true);
   readonly busy = signal(false);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly today = signal<TodayResponse | null>(null);
   readonly days = signal<AttendanceDayResponse[]>([]);
   readonly corrections = signal<CorrectionResponse[]>([]);
@@ -204,7 +204,7 @@ export class MyAttendancePage implements OnInit {
         this.api.myCorrections().subscribe((list) => this.corrections.set(list));
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

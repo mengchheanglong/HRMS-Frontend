@@ -31,7 +31,7 @@ import { AttendanceApi } from '../services/attendance.api';
     HrmsDateTimePipe,
   ],
   template: `
-    <hrms-page-header title="Attendance corrections" backLink="/attendance" backLabel="Back to attendance" />
+    <hrms-page-header heading="Attendance corrections" />
 
     <div class="filters">
       <mat-form-field>
@@ -48,9 +48,9 @@ import { AttendanceApi } from '../services/attendance.api';
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load corrections.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (items().length === 0) {
-      <hrms-empty-state icon="fact_check" title="No corrections" message="No attendance corrections match this filter." />
+      <hrms-empty-state icon="fact_check" heading="No corrections" message="No attendance corrections match this filter." />
     } @else {
       <table mat-table [dataSource]="items()" class="full-width">
         <ng-container matColumnDef="employee">
@@ -100,7 +100,7 @@ export class CorrectionQueuePage implements OnInit {
 
   readonly cols = ['employee', 'date', 'proposed', 'reason', 'state', 'actions'];
   readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly items = signal<CorrectionResponse[]>([]);
   readonly state = signal<string | null>('PENDING');
 
@@ -117,7 +117,7 @@ export class CorrectionQueuePage implements OnInit {
         this.loading.set(false);
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

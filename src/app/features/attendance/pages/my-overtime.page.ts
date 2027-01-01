@@ -33,7 +33,7 @@ import { AttendanceApi } from '../services/attendance.api';
     ErrorStateComponent,
   ],
   template: `
-    <hrms-page-header title="My overtime" subtitle="Submit and track overtime requests outside scheduled hours." />
+    <hrms-page-header heading="My overtime" />
 
     <div class="grid">
       <mat-card class="card">
@@ -66,9 +66,9 @@ import { AttendanceApi } from '../services/attendance.api';
         @if (loading()) {
           <div class="loading"><mat-spinner diameter="32" /></div>
         } @else if (error()) {
-          <hrms-error-state [message]="error() ?? 'Failed to load overtime requests.'" (retry)="load()" />
+          <hrms-error-state [error]="error()" (retry)="load()" />
         } @else if (items().length === 0) {
-          <hrms-empty-state icon="more_time" title="No overtime requests" message="You have not submitted any overtime requests." />
+          <hrms-empty-state icon="more_time" heading="No overtime requests" message="You have not submitted any overtime requests." />
         } @else {
           <table mat-table [dataSource]="items()" class="full-width">
             <ng-container matColumnDef="date">
@@ -116,7 +116,7 @@ export class MyOvertimePage implements OnInit {
   readonly cols = ['date', 'time', 'status', 'actions'];
   readonly loading = signal(true);
   readonly saving = signal(false);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly items = signal<OvertimeResponse[]>([]);
 
   readonly form = this.fb.group({
@@ -139,7 +139,7 @@ export class MyOvertimePage implements OnInit {
         this.loading.set(false);
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

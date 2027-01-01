@@ -33,7 +33,7 @@ import { AttendanceApi } from '../services/attendance.api';
     ErrorStateComponent,
   ],
   template: `
-    <hrms-page-header title="Holidays & calendar" subtitle="Campus non-working dates for all staff." />
+    <hrms-page-header heading="Holidays & calendar" />
 
     <div class="grid">
       <mat-card class="card">
@@ -63,9 +63,9 @@ import { AttendanceApi } from '../services/attendance.api';
         @if (loading()) {
           <div class="loading"><mat-spinner diameter="32" /></div>
         } @else if (error()) {
-          <hrms-error-state [message]="error() ?? 'Failed to load calendar entries.'" (retry)="load()" />
+          <hrms-error-state [error]="error()" (retry)="load()" />
         } @else if (entries().length === 0) {
-          <hrms-empty-state icon="event" title="No holidays" message="No calendar entries recorded for this year." />
+          <hrms-empty-state icon="event" heading="No holidays" message="No calendar entries recorded for this year." />
         } @else {
           <table mat-table [dataSource]="entries()" class="full-width">
             <ng-container matColumnDef="date">
@@ -115,7 +115,7 @@ export class HolidayPage implements OnInit {
   readonly year = signal(new Date().getFullYear());
   readonly loading = signal(true);
   readonly saving = signal(false);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly entries = signal<CalendarEntryResponse[]>([]);
 
   readonly form = this.fb.group({
@@ -141,7 +141,7 @@ export class HolidayPage implements OnInit {
         this.loading.set(false);
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

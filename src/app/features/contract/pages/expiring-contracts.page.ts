@@ -24,18 +24,15 @@ import { ContractApi } from '../services/contract.api';
   ],
   template: `
     <hrms-page-header
-      title="Expiring contracts"
-      subtitle="Current contracts within the reminder window or already expired."
-      backLink="/contracts"
-      backLabel="Back to contracts"
+      heading="Expiring contracts"
     />
 
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load expiring contracts.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (contracts().length === 0) {
-      <hrms-empty-state icon="event_available" title="No expiring contracts" message="No current contracts are due for renewal soon." />
+      <hrms-empty-state icon="event_available" heading="No expiring contracts" message="No current contracts are due for renewal soon." />
     } @else {
       <table mat-table [dataSource]="contracts()" class="full-width">
         <ng-container matColumnDef="employee">
@@ -84,7 +81,7 @@ export class ExpiringContractsPage implements OnInit {
 
   readonly displayedColumns = ['employee', 'type', 'endDate', 'daysLeft', 'renewal'];
   readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly contracts = signal<ContractResponse[]>([]);
 
   ngOnInit(): void {
@@ -100,7 +97,7 @@ export class ExpiringContractsPage implements OnInit {
         this.loading.set(false);
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

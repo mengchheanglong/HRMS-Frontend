@@ -38,12 +38,10 @@ import { AttendanceApi } from '../services/attendance.api';
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load day detail.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (day(); as d) {
       <hrms-page-header
-        [title]="d.employee.fullName + ' — ' + d.workDate"
-        backLink="/attendance"
-        backLabel="Back to attendance"
+        [heading]="d.employee.fullName + ' — ' + d.workDate"
       >
         <hrms-status-chip [status]="d.status" />
       </hrms-page-header>
@@ -112,7 +110,7 @@ export class AttendanceDetailPage implements OnInit {
 
   readonly loading = signal(true);
   readonly saving = signal(false);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly day = signal<AttendanceDayResponse | null>(null);
   readonly canDirectCorrect = () => this.session.hasAny([Permissions.ATTENDANCE_CORRECT]);
 
@@ -136,7 +134,7 @@ export class AttendanceDetailPage implements OnInit {
         this.loading.set(false);
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

@@ -41,7 +41,7 @@ interface LecturerQualification {
     ErrorStateComponent,
   ],
   template: `
-    <hrms-page-header title="Lecturer qualifications" subtitle="Search academic staff by rank, degree, and expiring certifications." />
+    <hrms-page-header heading="Lecturer qualifications" />
 
     <form [formGroup]="filters" (ngSubmit)="load()" class="filters">
       <mat-form-field>
@@ -78,9 +78,9 @@ interface LecturerQualification {
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load lecturer qualifications.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (items().length === 0) {
-      <hrms-empty-state icon="school" title="No matching lecturers" message="No academic profiles match your filters." />
+      <hrms-empty-state icon="school" heading="No matching lecturers" message="No academic profiles match your filters." />
     } @else {
       <table mat-table [dataSource]="items()" class="full-width">
         <ng-container matColumnDef="employee">
@@ -119,7 +119,7 @@ export class LecturerQualificationPage implements OnInit {
 
   readonly cols = ['employee', 'rank', 'degree', 'subjects'];
   readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly items = signal<LecturerQualification[]>([]);
 
   readonly filters = this.fb.group({
@@ -151,7 +151,7 @@ export class LecturerQualificationPage implements OnInit {
           this.loading.set(false);
         },
         error: (err: ApiError) => {
-          this.error.set(err.message);
+          this.error.set(err);
           this.loading.set(false);
         },
       });

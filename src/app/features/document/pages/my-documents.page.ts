@@ -27,14 +27,14 @@ import { DocumentApi } from '../services/document.api';
     HrmsDateTimePipe,
   ],
   template: `
-    <hrms-page-header title="My documents" subtitle="Documents shared with you by HR." />
+    <hrms-page-header heading="My documents" />
 
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load your documents.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (documents().length === 0) {
-      <hrms-empty-state icon="folder_open" title="No documents" message="No documents have been shared with you yet." />
+      <hrms-empty-state icon="folder_open" heading="No documents" message="No documents have been shared with you yet." />
     } @else {
       <table mat-table [dataSource]="documents()" class="full-width">
         <ng-container matColumnDef="title">
@@ -85,7 +85,7 @@ export class MyDocumentsPage implements OnInit {
 
   readonly displayedColumns = ['title', 'category', 'fileName', 'uploadedAt', 'actions'];
   readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly documents = signal<MyDocumentResponse[]>([]);
 
   ngOnInit(): void {
@@ -101,7 +101,7 @@ export class MyDocumentsPage implements OnInit {
         this.loading.set(false);
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

@@ -49,12 +49,10 @@ import { DocumentApi } from '../services/document.api';
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load document.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (doc(); as d) {
       <hrms-page-header
-        [title]="d.title"
-        [backLink]="['/employees', d.employeeId, 'documents']"
-        backLabel="Back to employee documents"
+        [heading]="d.title"
       >
         <hrms-status-chip [status]="d.state" />
       </hrms-page-header>
@@ -223,7 +221,7 @@ export class DocumentDetailPage implements OnInit {
 
   readonly loading = signal(true);
   readonly saving = signal(false);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly doc = signal<DocumentResponse | null>(null);
   readonly versionFile = signal<File | null>(null);
 
@@ -261,7 +259,7 @@ export class DocumentDetailPage implements OnInit {
         this.loading.set(false);
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

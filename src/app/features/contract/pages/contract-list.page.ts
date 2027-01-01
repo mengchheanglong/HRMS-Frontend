@@ -33,7 +33,7 @@ import { ContractApi } from '../services/contract.api';
     ErrorStateComponent,
   ],
   template: `
-    <hrms-page-header title="Contracts">
+    <hrms-page-header heading="Contracts">
       <a mat-stroked-button routerLink="/contracts/expiring">
         <mat-icon>schedule</mat-icon>
         Expiring contracts
@@ -72,9 +72,9 @@ import { ContractApi } from '../services/contract.api';
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load contracts.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (contracts().length === 0) {
-      <hrms-empty-state icon="description" title="No contracts" message="No contracts match the current filters." />
+      <hrms-empty-state icon="description" heading="No contracts" message="No contracts match the current filters." />
     } @else {
       <table mat-table [dataSource]="contracts()" class="full-width">
         <ng-container matColumnDef="employee">
@@ -139,7 +139,7 @@ export class ContractListPage implements OnInit {
 
   readonly displayedColumns = ['employee', 'type', 'period', 'state', 'renewal', 'file'];
   readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly contracts = signal<ContractResponse[]>([]);
   readonly total = signal(0);
   readonly page = signal(0);
@@ -168,7 +168,7 @@ export class ContractListPage implements OnInit {
           this.loading.set(false);
         },
         error: (err: ApiError) => {
-          this.error.set(err.message);
+          this.error.set(err);
           this.loading.set(false);
         },
       });

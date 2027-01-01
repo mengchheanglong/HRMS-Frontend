@@ -29,7 +29,7 @@ import { AttendanceApi } from '../services/attendance.api';
     ErrorStateComponent,
   ],
   template: `
-    <hrms-page-header title="Overtime approvals" subtitle="Review team and staff overtime requests." />
+    <hrms-page-header heading="Overtime approvals" />
 
     <div class="filters">
       <mat-form-field>
@@ -46,9 +46,9 @@ import { AttendanceApi } from '../services/attendance.api';
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load overtime requests.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (items().length === 0) {
-      <hrms-empty-state icon="more_time" title="No overtime requests" message="No overtime requests match this filter." />
+      <hrms-empty-state icon="more_time" heading="No overtime requests" message="No overtime requests match this filter." />
     } @else {
       <table mat-table [dataSource]="items()" class="full-width">
         <ng-container matColumnDef="employee">
@@ -98,7 +98,7 @@ export class OvertimeApprovalPage implements OnInit {
 
   readonly cols = ['employee', 'date', 'time', 'reason', 'status', 'actions'];
   readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly items = signal<OvertimeResponse[]>([]);
   readonly status = signal<string | null>('PENDING');
 
@@ -115,7 +115,7 @@ export class OvertimeApprovalPage implements OnInit {
         this.loading.set(false);
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

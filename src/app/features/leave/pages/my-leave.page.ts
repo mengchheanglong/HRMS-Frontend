@@ -30,9 +30,9 @@ import { LeaveApi } from '../services/leave.api';
   ],
   template: `
     <hrms-page-header
-      title="My leave"
-      subtitle="Demonstration policy, not an official entitlement."
+      heading="My leave"
     >
+    <p class="hrms-subtitle">Demonstration policy, not an official entitlement.</p>
       <a mat-flat-button color="primary" routerLink="/me/leave/new">
         <mat-icon>add</mat-icon>
         Request leave
@@ -42,7 +42,7 @@ import { LeaveApi } from '../services/leave.api';
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load leave.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else {
       <div class="balance-grid">
         @for (b of balances(); track b.id) {
@@ -56,7 +56,7 @@ import { LeaveApi } from '../services/leave.api';
 
       <h3>My leave requests</h3>
       @if (requests().length === 0) {
-        <hrms-empty-state icon="event_available" title="No leave requests" message="You have not submitted any leave requests yet." />
+        <hrms-empty-state icon="event_available" heading="No leave requests" message="You have not submitted any leave requests yet." />
       } @else {
         <table mat-table [dataSource]="requests()" class="full-width">
           <ng-container matColumnDef="type">
@@ -98,7 +98,7 @@ export class MyLeavePage implements OnInit {
 
   readonly cols = ['type', 'dates', 'qty', 'state'];
   readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly balances = signal<LeaveBalanceResponse[]>([]);
   readonly requests = signal<LeaveRequestResponse[]>([]);
 
@@ -119,13 +119,13 @@ export class MyLeavePage implements OnInit {
             this.loading.set(false);
           },
           error: (err: ApiError) => {
-            this.error.set(err.message);
+            this.error.set(err);
             this.loading.set(false);
           },
         });
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

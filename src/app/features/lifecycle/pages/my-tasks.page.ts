@@ -25,14 +25,14 @@ import { LifecycleApi } from '../services/lifecycle.api';
     ErrorStateComponent,
   ],
   template: `
-    <hrms-page-header title="My tasks" subtitle="Onboarding and offboarding tasks assigned to you." />
+    <hrms-page-header heading="My tasks" />
 
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load tasks.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (tasks().length === 0) {
-      <hrms-empty-state icon="checklist" title="No assigned tasks" message="You have no onboarding or offboarding tasks." />
+      <hrms-empty-state icon="checklist" heading="No assigned tasks" message="You have no onboarding or offboarding tasks." />
     } @else {
       <table mat-table [dataSource]="tasks()" class="full-width">
         <ng-container matColumnDef="title">
@@ -76,7 +76,7 @@ export class MyTasksPage implements OnInit {
 
   readonly cols = ['title', 'employee', 'dueDate', 'status', 'actions'];
   readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly tasks = signal<TaskResponse[]>([]);
 
   ngOnInit(): void {
@@ -92,7 +92,7 @@ export class MyTasksPage implements OnInit {
         this.loading.set(false);
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

@@ -42,7 +42,7 @@ interface PendingDecision {
     HrmsDateTimePipe,
   ],
   template: `
-    <hrms-page-header title="Decisions" subtitle="Pending leave requests, cancellations, and attendance corrections awaiting your decision." />
+    <hrms-page-header heading="Decisions" />
 
     <div class="filters">
       <mat-form-field>
@@ -59,9 +59,9 @@ interface PendingDecision {
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load pending decisions.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (items().length === 0) {
-      <hrms-empty-state icon="inbox" title="All caught up" message="No items are waiting for your decision." />
+      <hrms-empty-state icon="inbox" heading="All caught up" message="No items are waiting for your decision." />
     } @else {
       <table mat-table [dataSource]="items()" class="full-width">
         <ng-container matColumnDef="type">
@@ -103,7 +103,7 @@ export class DecisionInboxPage implements OnInit {
 
   readonly cols = ['type', 'employee', 'dates', 'submittedAt', 'open'];
   readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly items = signal<PendingDecision[]>([]);
   readonly typeFilter = signal<string | null>(null);
 
@@ -125,7 +125,7 @@ export class DecisionInboxPage implements OnInit {
           this.loading.set(false);
         },
         error: (err: ApiError) => {
-          this.error.set(err.message);
+          this.error.set(err);
           this.loading.set(false);
         },
       });

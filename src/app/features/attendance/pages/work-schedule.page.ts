@@ -34,12 +34,12 @@ import { AttendanceApi } from '../services/attendance.api';
     ErrorStateComponent,
   ],
   template: `
-    <hrms-page-header title="Work schedules" subtitle="Manage work patterns and employee schedule assignments." />
+    <hrms-page-header heading="Work schedules" />
 
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load work patterns.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else {
       <div class="grid">
         <mat-card class="card">
@@ -139,7 +139,7 @@ export class WorkSchedulePage implements OnInit {
   readonly cols = ['name', 'weekly', 'status', 'actions'];
   readonly loading = signal(true);
   readonly saving = signal(false);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly patterns = signal<WorkPatternResponse[]>([]);
   readonly employees = signal<EmployeeSummary[]>([]);
 
@@ -171,7 +171,7 @@ export class WorkSchedulePage implements OnInit {
         this.loading.set(false);
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

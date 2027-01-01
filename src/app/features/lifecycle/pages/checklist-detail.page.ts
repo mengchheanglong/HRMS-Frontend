@@ -26,12 +26,10 @@ import { LifecycleApi } from '../services/lifecycle.api';
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load checklist.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (checklist(); as cl) {
       <hrms-page-header
-        [title]="cl.employee.fullName + ' — ' + cl.type"
-        backLink="/lifecycle/checklists"
-        backLabel="Back to checklists"
+        [heading]="cl.employee.fullName + ' — ' + cl.type"
       >
         <hrms-status-chip [status]="cl.status" />
       </hrms-page-header>
@@ -87,7 +85,7 @@ export class ChecklistDetailPage implements OnInit {
 
   readonly cols = ['title', 'category', 'assignee', 'dueDate', 'status', 'actions'];
   readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly checklist = signal<ChecklistResponse | null>(null);
 
   ngOnInit(): void {
@@ -103,7 +101,7 @@ export class ChecklistDetailPage implements OnInit {
         this.loading.set(false);
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

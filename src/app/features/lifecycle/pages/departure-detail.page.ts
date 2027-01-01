@@ -28,12 +28,10 @@ import { LifecycleApi } from '../services/lifecycle.api';
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load departure.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (dep(); as d) {
       <hrms-page-header
-        [title]="d.employee.fullName + ' — ' + d.type"
-        backLink="/lifecycle/departures"
-        backLabel="Back to departures"
+        [heading]="d.employee.fullName + ' — ' + d.type"
       >
         <hrms-status-chip [status]="d.status" />
         <hrms-status-chip [status]="d.clearanceStatus" />
@@ -73,7 +71,7 @@ export class DepartureDetailPage implements OnInit {
   private readonly snack = inject(MatSnackBar);
 
   readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly dep = signal<DepartureResponse | null>(null);
 
   ngOnInit(): void {
@@ -89,7 +87,7 @@ export class DepartureDetailPage implements OnInit {
         this.loading.set(false);
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

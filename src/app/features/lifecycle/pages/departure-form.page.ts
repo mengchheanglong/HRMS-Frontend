@@ -27,7 +27,7 @@ import { LifecycleApi } from '../services/lifecycle.api';
     PageHeaderComponent,
   ],
   template: `
-    <hrms-page-header title="Record departure" backLink="/lifecycle/departures" backLabel="Back to departures" />
+    <hrms-page-header heading="Record departure" />
 
     <mat-card class="card">
       <form [formGroup]="form" (ngSubmit)="submit()" class="stack">

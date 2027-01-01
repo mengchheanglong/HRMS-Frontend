@@ -25,16 +25,16 @@ import { LifecycleApi } from '../services/lifecycle.api';
     ErrorStateComponent,
   ],
   template: `
-    <hrms-page-header title="Departures" backLink="/lifecycle/checklists" backLabel="Back to checklists">
+    <hrms-page-header heading="Departures">
       <a mat-flat-button color="primary" routerLink="/lifecycle/departures/new">Record departure</a>
     </hrms-page-header>
 
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load departures.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (departures().length === 0) {
-      <hrms-empty-state icon="exit_to_app" title="No departures" message="No staff departures have been recorded." />
+      <hrms-empty-state icon="exit_to_app" heading="No departures" message="No staff departures have been recorded." />
     } @else {
       <table mat-table [dataSource]="departures()" class="full-width">
         <ng-container matColumnDef="employee">
@@ -75,7 +75,7 @@ export class DepartureListPage implements OnInit {
 
   readonly cols = ['employee', 'date', 'type', 'status', 'clearance'];
   readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly departures = signal<DepartureResponse[]>([]);
 
   ngOnInit(): void {
@@ -91,7 +91,7 @@ export class DepartureListPage implements OnInit {
         this.loading.set(false);
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

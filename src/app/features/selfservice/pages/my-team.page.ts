@@ -32,14 +32,14 @@ interface TeamMember {
     ErrorStateComponent,
   ],
   template: `
-    <hrms-page-header title="My team" subtitle="Current direct reports and today's attendance status." />
+    <hrms-page-header heading="My team" />
 
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load team.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (members().length === 0) {
-      <hrms-empty-state icon="groups" title="No direct reports" message="No employees currently report directly to you." />
+      <hrms-empty-state icon="groups" heading="No direct reports" message="No employees currently report directly to you." />
     } @else {
       <mat-card class="card">
         <table mat-table [dataSource]="members()" class="full-width">
@@ -85,7 +85,7 @@ export class MyTeamPage implements OnInit {
 
   readonly cols = ['employee', 'position', 'today', 'links'];
   readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly members = signal<TeamMember[]>([]);
 
   ngOnInit(): void {
@@ -104,7 +104,7 @@ export class MyTeamPage implements OnInit {
           this.loading.set(false);
         },
         error: (err: ApiError) => {
-          this.error.set(err.message);
+          this.error.set(err);
           this.loading.set(false);
         },
       });

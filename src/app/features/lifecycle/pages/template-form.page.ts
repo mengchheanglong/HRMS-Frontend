@@ -29,9 +29,7 @@ import { LifecycleApi } from '../services/lifecycle.api';
   ],
   template: `
     <hrms-page-header
-      [title]="id() === 'new' ? 'New checklist template' : 'Edit checklist template'"
-      backLink="/lifecycle/templates"
-      backLabel="Back to templates"
+      [heading]="id() === 'new' ? 'New checklist template' : 'Edit checklist template'"
     />
 
     <mat-card class="card">

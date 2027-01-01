@@ -29,9 +29,7 @@ import { ContractApi } from '../services/contract.api';
   ],
   template: `
     <hrms-page-header
-      [title]="previousContractId() ? 'New successor contract' : 'New contract'"
-      backLink="/contracts"
-      backLabel="Back to contracts"
+      [heading]="previousContractId() ? 'New successor contract' : 'New contract'"
     />
 
     <mat-card class="form-card">

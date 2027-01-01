@@ -37,7 +37,7 @@ interface ReminderItem {
     ErrorStateComponent,
   ],
   template: `
-    <hrms-page-header title="Reminders" subtitle="Upcoming contract, probation, and appointment dates." />
+    <hrms-page-header heading="Reminders" />
 
     <div class="filters">
       <mat-form-field>
@@ -54,9 +54,9 @@ interface ReminderItem {
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load reminders.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (items().length === 0) {
-      <hrms-empty-state icon="notifications_none" title="No upcoming reminders" message="No upcoming dates require attention." />
+      <hrms-empty-state icon="notifications_none" heading="No upcoming reminders" message="No upcoming dates require attention." />
     } @else {
       <table mat-table [dataSource]="items()" class="full-width">
         <ng-container matColumnDef="kind">
@@ -110,7 +110,7 @@ export class ReminderPage implements OnInit {
 
   readonly displayedColumns = ['kind', 'employee', 'date', 'daysLeft', 'link'];
   readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly items = signal<ReminderItem[]>([]);
   readonly kindFilter = signal<string | null>(null);
 
@@ -132,7 +132,7 @@ export class ReminderPage implements OnInit {
           this.loading.set(false);
         },
         error: (err: ApiError) => {
-          this.error.set(err.message);
+          this.error.set(err);
           this.loading.set(false);
         },
       });

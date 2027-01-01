@@ -27,11 +27,9 @@ import { LeaveApi } from '../services/leave.api';
   ],
   template: `
     <hrms-page-header
-      title="New leave request"
-      subtitle="Demonstration policy, not an official entitlement."
-      backLink="/me/leave"
-      backLabel="Back to my leave"
+      heading="New leave request"
     />
+    <p class="hrms-subtitle">Demonstration policy, not an official entitlement.</p>
 
     <mat-card class="form-card">
       <form [formGroup]="form" (ngSubmit)="submit()" class="stack">

@@ -29,17 +29,17 @@ import { LeaveApi } from '../services/leave.api';
     ErrorStateComponent,
   ],
   template: `
-    <hrms-page-header title="Leave approvals" subtitle="Pending leave requests and cancellation requests." />
+    <hrms-page-header heading="Leave approvals" />
 
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load approvals.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else {
       <mat-card class="card">
         <h3>Pending leave requests</h3>
         @if (requests().length === 0) {
-          <hrms-empty-state icon="done_all" title="No pending leave" message="No leave requests are waiting for decision." />
+          <hrms-empty-state icon="done_all" heading="No pending leave" message="No leave requests are waiting for decision." />
         } @else {
           <table mat-table [dataSource]="requests()" class="full-width">
             <ng-container matColumnDef="employee">
@@ -74,7 +74,7 @@ import { LeaveApi } from '../services/leave.api';
       <mat-card class="card">
         <h3>Pending cancellations</h3>
         @if (cancellations().length === 0) {
-          <hrms-empty-state icon="event_busy" title="No pending cancellations" message="No leave cancellations are waiting." />
+          <hrms-empty-state icon="event_busy" heading="No pending cancellations" message="No leave cancellations are waiting." />
         } @else {
           <table mat-table [dataSource]="cancellations()" class="full-width">
             <ng-container matColumnDef="employee">
@@ -123,7 +123,7 @@ export class LeaveApprovalPage implements OnInit {
   readonly reqCols = ['employee', 'type', 'dates', 'actions'];
   readonly cancelCols = ['employee', 'dates', 'reason', 'state', 'actions'];
   readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly requests = signal<LeaveRequestResponse[]>([]);
   readonly cancellations = signal<CancellationResponse[]>([]);
 
@@ -143,13 +143,13 @@ export class LeaveApprovalPage implements OnInit {
             this.loading.set(false);
           },
           error: (err: ApiError) => {
-            this.error.set(err.message);
+            this.error.set(err);
             this.loading.set(false);
           },
         });
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

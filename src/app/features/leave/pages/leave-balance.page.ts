@@ -34,9 +34,9 @@ import { LeaveApi } from '../services/leave.api';
   ],
   template: `
     <hrms-page-header
-      title="Leave balances"
-      subtitle="Demonstration policy, not an official entitlement."
+      heading="Leave balances"
     />
+    <p class="hrms-subtitle">Demonstration policy, not an official entitlement.</p>
 
     @if (canAdjust()) {
       <mat-card class="card">
@@ -72,7 +72,7 @@ import { LeaveApi } from '../services/leave.api';
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load balances.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else {
       <table mat-table [dataSource]="balances()" class="full-width">
         <ng-container matColumnDef="employee">
@@ -118,7 +118,7 @@ export class LeaveBalancePage implements OnInit {
   readonly year = signal(new Date().getFullYear());
   readonly loading = signal(true);
   readonly saving = signal(false);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly balances = signal<LeaveBalanceResponse[]>([]);
   readonly types = signal<LeaveTypeResponse[]>([]);
   readonly canAdjust = () => this.session.hasAny([Permissions.LEAVE_BALANCE_ADJUST]);
@@ -144,7 +144,7 @@ export class LeaveBalancePage implements OnInit {
         this.loading.set(false);
       },
       error: (err: ApiError) => {
-        this.error.set(err.message);
+        this.error.set(err);
         this.loading.set(false);
       },
     });

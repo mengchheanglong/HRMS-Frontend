@@ -41,7 +41,7 @@ interface SubjectItem {
     ErrorStateComponent,
   ],
   template: `
-    <hrms-page-header title="Subjects" subtitle="Teachable subjects catalog for lecturer academic profiles." />
+    <hrms-page-header heading="Subjects" />
 
     <mat-card class="card">
       <h3>Add subject</h3>
@@ -61,9 +61,9 @@ interface SubjectItem {
     @if (loading()) {
       <div class="loading"><mat-spinner diameter="36" /></div>
     } @else if (error()) {
-      <hrms-error-state [message]="error() ?? 'Failed to load subjects.'" (retry)="load()" />
+      <hrms-error-state [error]="error()" (retry)="load()" />
     } @else if (subjects().length === 0) {
-      <hrms-empty-state icon="menu_book" title="No subjects" message="Add your first subject above." />
+      <hrms-empty-state icon="menu_book" heading="No subjects" message="Add your first subject above." />
     } @else {
       <table mat-table [dataSource]="subjects()" class="full-width">
         <ng-container matColumnDef="code">
@@ -105,7 +105,7 @@ export class SubjectListPage implements OnInit {
   readonly cols = ['code', 'name', 'active', 'actions'];
   readonly loading = signal(true);
   readonly saving = signal(false);
-  readonly error = signal<string | null>(null);
+  readonly error = signal<ApiError | null>(null);
   readonly subjects = signal<SubjectItem[]>([]);
 
   readonly form = this.fb.group({
@@ -129,7 +129,7 @@ export class SubjectListPage implements OnInit {
           this.loading.set(false);
         },
         error: (err: ApiError) => {
-          this.error.set(err.message);
+          this.error.set(err);
           this.loading.set(false);
         },
       });

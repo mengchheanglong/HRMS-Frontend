@@ -54,11 +54,11 @@ import { EmploymentApi } from '../services/employment.api';
             <div><dt>Employee</dt><dd>{{ a.employee.fullName }} ({{ a.employee.staffNo }})</dd></div>
             <div><dt>Type</dt><dd>{{ a.appointmentType }}</dd></div>
             <div><dt>Position</dt><dd>{{ a.position.name }}</dd></div>
-            <div><dt>Unit</dt><dd><hrms-value [value]="a.department?.name ?? null" /></dd></div>
+            <div><dt>Unit</dt><dd><hrms-value [text]="a.department?.name ?? null" /></dd></div>
             <div><dt>Start date</dt><dd>{{ a.startDate | hrmsDate }}</dd></div>
             <div><dt>End date</dt><dd>{{ a.endDate | hrmsDate }}</dd></div>
             <div><dt>Probation end</dt><dd>{{ a.probationEndDate | hrmsDate }}</dd></div>
-            <div><dt>Reason</dt><dd><hrms-value [value]="a.reason" /></dd></div>
+            <div><dt>Reason</dt><dd><hrms-value [text]="a.reason" /></dd></div>
           </dl>
         </mat-card-content>
       </mat-card>
