@@ -2,9 +2,6 @@ import { Routes } from '@angular/router';
 import { Permissions } from '../../core/config/permissions';
 import { permissionGuard } from '../../core/guards/session.guards';
 
-const placeholder = () =>
-  import('../../shared/components/placeholder.page').then((m) => m.PlaceholderPage);
-
 export const EMPLOYEE_ROUTES: Routes = [
   {
     path: '',
@@ -39,8 +36,7 @@ export const SUBJECT_ROUTES: Routes = [
     pathMatch: 'full',
     title: 'Subjects',
     canActivate: [permissionGuard(Permissions.EMPLOYEE_WRITE)],
-    loadComponent: placeholder,
-    data: { placeholder: 'SubjectListPage', feature: 'employee' },
+    loadComponent: () => import('./pages/subject-list.page').then((m) => m.SubjectListPage),
   },
 ];
 
@@ -50,7 +46,7 @@ export const LECTURER_ROUTES: Routes = [
     pathMatch: 'full',
     title: 'Lecturers',
     canActivate: [permissionGuard(Permissions.EMPLOYEE_READ_ALL)],
-    loadComponent: placeholder,
-    data: { placeholder: 'LecturerQualificationPage', feature: 'employee' },
+    loadComponent: () =>
+      import('./pages/lecturer-qualification.page').then((m) => m.LecturerQualificationPage),
   },
 ];
